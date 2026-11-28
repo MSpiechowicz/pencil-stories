@@ -6,13 +6,19 @@ import {AvatarFace, AvatarIcon, Banner, Watermark, WordmarkLogo} from './brand/B
 import {FILMS, WIDE} from './pencil/plan';
 import {LONG} from './stories/current';
 import {Book} from './book/Book';
-import {BOOK_LAB} from './book/BookLab';
+import {BOOK_LAB, BOOK_LAB_CAMERA, BOOK_LAB_MOOD} from './book/BookLab';
+import {DESK_LAB, DESK_LAB_FRAMES, DeskLab} from './book/DeskLab';
+import {AMBIENT_LAB_TOTAL, AmbientLab} from './book/AmbientLab';
+import {SURFACE_LAB_TOTAL, SurfaceLab} from './book/SurfaceLab';
 import {DAY_ONE, DAY_ONE_KOKORO, DAY_ONE_SHORT, DAY_ONE_SHORT_KOKORO, DAY_ONE_YOUTUBE} from './stories/day-one/film';
 import {MirrorLab} from './stories/day-one/MirrorLab';
 import {MISSING_PIECE, MISSING_PIECE_KOKORO, MISSING_PIECE_SHORT, MISSING_PIECE_SHORT_KOKORO, MISSING_PIECE_YOUTUBE} from './stories/missing-piece/film';
 import {NOTE_LAB, NoteLab} from './pencil/NoteLab';
+import {BOOK_LAB_TRICKS, BOOK_LAB_TRICKS_LOCKED, BOOK_LAB_TRICKS_TALL} from './pencil/TricksLab';
 import {MissingPieceCover, MissingPieceThumb} from './stories/missing-piece/ReleaseArt';
 import {DayOneCover, DayOneThumb} from './stories/day-one/ReleaseArt';
+import {Sandbox, SandboxTall, sandboxMetadata} from './book/Sandbox';
+import {SANDBOX_DEFAULTS, sandboxSchema} from './book/sandboxSchema';
 
 const even = (n: number) => Math.ceil(n / 2) * 2;
 
@@ -64,6 +70,31 @@ export const RemotionRoot: React.FC = () => (
     <Still id="DayOneMirrorLab" component={MirrorLab} width={2400} height={640} />
     <Composition id="BookLab" component={Book} defaultProps={{film: BOOK_LAB}}
       width={2560} height={1440} fps={30} durationInFrames={BOOK_LAB.total} />
+    <Composition id="BookLabCamera" component={Book} defaultProps={{film: BOOK_LAB_CAMERA, outroText: {title: 'Keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={BOOK_LAB_CAMERA.total} />
+    <Composition id="BookLabMood" component={Book} defaultProps={{film: BOOK_LAB_MOOD, outroText: {title: 'Keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={BOOK_LAB_MOOD.total} />
+    <Composition id="BookLabTricks" component={Book} defaultProps={{film: BOOK_LAB_TRICKS}}
+      width={2560} height={1440} fps={30} durationInFrames={BOOK_LAB_TRICKS.total} />
+    <Composition id="BookLabTricksTall" component={Book} defaultProps={{film: BOOK_LAB_TRICKS_TALL, layout: 'tall' as const}}
+      width={1440} height={2560} fps={30} durationInFrames={BOOK_LAB_TRICKS_TALL.total} />
+    <Composition id="BookLabTricksLocked" component={Book} defaultProps={{film: BOOK_LAB_TRICKS_LOCKED}}
+      width={2560} height={1440} fps={30} durationInFrames={BOOK_LAB_TRICKS_LOCKED.total} />
+    <Composition id="BookLabDesks" component={DeskLab}
+      width={2560} height={1440} fps={30} durationInFrames={DESK_LAB.length * DESK_LAB_FRAMES} />
+    <Composition id="BookLabAmbient" component={AmbientLab} defaultProps={{layout: 'wide' as const}}
+      width={2560} height={1440} fps={30} durationInFrames={AMBIENT_LAB_TOTAL} />
+    <Composition id="BookLabAmbientTall" component={AmbientLab} defaultProps={{layout: 'tall' as const}}
+      width={1440} height={2560} fps={30} durationInFrames={AMBIENT_LAB_TOTAL} />
+    <Composition id="BookLabSurfaces" component={SurfaceLab} defaultProps={{layout: 'wide' as const}}
+      width={2560} height={1440} fps={30} durationInFrames={SURFACE_LAB_TOTAL} />
+    <Composition id="BookLabSurfacesTall" component={SurfaceLab} defaultProps={{layout: 'tall' as const}}
+      width={1440} height={2560} fps={30} durationInFrames={SURFACE_LAB_TOTAL} />
+    {/* the sandbox: every visual setting of the book renderer in Studio's props panel (npm run sandbox) */}
+    <Composition id="Sandbox" component={Sandbox} schema={sandboxSchema} defaultProps={SANDBOX_DEFAULTS} calculateMetadata={sandboxMetadata}
+      width={1920} height={1080} fps={30} durationInFrames={300} />
+    <Composition id="SandboxTall" component={SandboxTall} schema={sandboxSchema} defaultProps={SANDBOX_DEFAULTS} calculateMetadata={sandboxMetadata}
+      width={1080} height={1920} fps={30} durationInFrames={300} />
     <Still id="DayOneThumb" component={DayOneThumb} width={1280} height={720} />
     <Still id="DayOneCover" component={DayOneCover} width={1080} height={1920} />
     <Still id="MissingPieceThumb" component={MissingPieceThumb} width={1280} height={720} />

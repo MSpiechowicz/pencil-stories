@@ -1,0 +1,217 @@
+{
+  "name": "linen-art-book",
+  "savedAt": "2026-11-28T00:00:00.000Z",
+  "layout": "wide",
+  "atmosphere": false,
+  "preset": true,
+  "description": "Art book on a natural linen tablecloth",
+  "settings": {
+    "mainObject": {
+      "kind": "art book",
+      "boardColor": "own",
+      "boardTexture": "own",
+      "startingPages": 0,
+      "paper": "plain"
+    },
+    "mainPlace": {
+      "x": 0,
+      "y": 0,
+      "size": 1,
+      "locked": false
+    },
+    "pageMoves": {
+      "moves": [
+        {
+          "move": "page change",
+          "direction": "forward",
+          "spreads": 1,
+          "framesPerTurn": 34,
+          "framesBetweenTurns": 2,
+          "asOneBlock": false,
+          "camera": {
+            "camera": "as the film"
+          }
+        }
+      ],
+      "firstPage": {
+        "camera": {
+          "camera": "as the film"
+        }
+      },
+      "holdAfterDrawing": 45,
+      "pauseBeforeDrawing": 10,
+      "endFrames": 30,
+      "endCard": {
+        "on": false,
+        "title": "Day one. Again.",
+        "subtitle": ""
+      }
+    },
+    "drawing": {
+      "character": "man",
+      "expression": "neutral",
+      "pose": "stand",
+      "size": 1,
+      "mirror": false,
+      "inkColour": "ink",
+      "characterPage": "left",
+      "handwriting": "",
+      "handwritingSize": 80,
+      "handwritingColour": "ink",
+      "drawingSpeed": 1,
+      "hair": "as the character",
+      "glasses": false,
+      "tie": false,
+      "coat": false,
+      "staffBadge": false,
+      "companions": [],
+      "characterX": 0,
+      "characterY": 0,
+      "skirt": "as the character",
+      "child": "as the character",
+      "tieColour": "ink",
+      "lineWeight": "as the stories",
+      "headOnly": false,
+      "rightPageFirst": false,
+      "handwritingTilt": 0,
+      "handwritingX": 150,
+      "handwritingY": 300,
+      "handwritingCentred": false,
+      "handwritingWeight": "bold",
+      "moreLines": []
+    },
+    "pencilTricks": {
+      "onPage": 0,
+      "eraser": {
+        "on": false,
+        "target": "character",
+        "pattern": "chaotic",
+        "seed": 4,
+        "trace": true,
+        "crumbs": true,
+        "frames": 140,
+        "onPage": -1,
+        "areaPage": "left",
+        "areaX": 120,
+        "areaY": 540,
+        "areaW": 500,
+        "areaH": 250,
+        "writeOver": ""
+      },
+      "highlighter": {
+        "on": false,
+        "part": "",
+        "colour": "#ffe14d",
+        "frames": 60,
+        "onPage": -1,
+        "partFrom": 0,
+        "partTo": 0
+      },
+      "wash": {
+        "on": false,
+        "shape": "ground under the feet",
+        "colour": "#f4b53f",
+        "from": "left",
+        "seed": 0,
+        "strength": 0.5,
+        "roughEdge": false,
+        "frames": 100,
+        "onPage": -1
+      },
+      "scribble": {
+        "on": false,
+        "target": "character",
+        "shakeFrame": false,
+        "seed": 5,
+        "colour": "as the target",
+        "frames": 56,
+        "onPage": -1,
+        "areaPage": "left",
+        "areaX": 120,
+        "areaY": 540,
+        "areaW": 500,
+        "areaH": 250
+      }
+    },
+    "camera": {
+      "mode": "locked"
+    },
+    "framing": {
+      "zoom": 1,
+      "x": 0,
+      "y": 0
+    },
+    "light": {
+      "light": "none"
+    },
+    "desk": {
+      "desk": "walnut",
+      "top": {
+        "texture": "linen",
+        "colour": "natural"
+      },
+      "objects": {
+        "layout": "desk's own"
+      },
+      "badgePhoto": "man",
+      "coffeeSpill": false,
+      "waxSpill": false,
+      "waxSeed": 1
+    },
+    "ambient": {
+      "steam": {
+        "on": false,
+        "strength": 1
+      },
+      "shavings": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 6,
+          "seed": 1
+        },
+        "radius": 230
+      },
+      "window": {
+        "on": false,
+        "at": {
+          "place": "preset",
+          "preset": "top left"
+        },
+        "shape": "four panes",
+        "strength": 0.16,
+        "colour": {
+          "from": "the mood's glow"
+        },
+        "rain": "none",
+        "seed": 23
+      },
+      "storm": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 2,
+          "seed": 1
+        },
+        "strength": 1
+      },
+      "teaLight": {
+        "on": false,
+        "strength": 1
+      },
+      "moth": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 1,
+          "seed": 1
+        },
+        "frames": 300
+      },
+      "change": {
+        "change": "none"
+      },
+      "moreChanges": []
+    }
+  }
+}

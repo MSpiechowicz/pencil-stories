@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book template mockups</title>
+<style>
+@font-face { font-family: Caveat; font-weight: 400 700; src: url(data:font/woff2;base64,{{FONT}}) format('woff2'); }
+:root { --bg: #17120f; --panel: #221a15; --line: #3a2d25; --text: #efe6da; --dim: #b3a595; --accent: #f2b33d; --red: #d2463c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header, section, footer { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 36px; }
+h1 { font: 700 54px/1 Caveat, cursive; margin: 0 0 8px; }
+h1 em { color: var(--red); font-style: normal; }
+header p { color: var(--dim); max-width: 820px; margin: 0 0 18px; }
+header p code, .lead code, .cap code { color: var(--text); background: var(--panel); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+.tag { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; align-self: center; }
+.tag.live { background: #2f553a; color: #cfeed6; }
+.tag.idea { background: #5a4318; color: #f6dfa4; }
+.stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.legend button { font: inherit; font-size: 12px; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+.legend button:hover { border-color: var(--dim); color: var(--text); }
+.legend button.on { color: var(--text); border-color: var(--accent); background: #2d2118; }
+.prow button.go { background: var(--accent); color: #1b1410; border-color: var(--accent); font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+nav a { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+nav a:hover { border-color: var(--accent); }
+section { padding-top: 46px; padding-bottom: 8px; }
+h2 { font: 700 40px/1.1 Caveat, cursive; margin: 0 0 4px; display: flex; align-items: baseline; gap: 12px; }
+h2 .n { color: var(--accent); font-size: 52px; }
+.lead { color: var(--dim); margin: 0 0 14px; max-width: 820px; }
+.stage { position: relative; aspect-ratio: 16 / 9; background: #3d2b20; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.stage svg.main { position: absolute; inset: 0; width: 100%; height: 100%; display: block; text-rendering: geometricPrecision; shape-rendering: geometricPrecision; }
+.mini { z-index: 2; position: absolute; right: 12px; top: 12px; width: 190px; background: rgba(20, 16, 13, .82); border: 1px solid #5a493c; border-radius: 6px; padding: 5px; }
+.mini svg { display: block; width: 100%; }
+.mini span { display: block; font-size: 11px; color: var(--dim); text-align: center; padding-top: 2px; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; margin: 10px 0 0; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.steps button { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+.steps button b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--line); font-size: 12px; }
+.steps button:hover { border-color: var(--dim); }
+.steps button.on { border-color: var(--accent); background: #2d2118; }
+.steps button.on b { background: var(--accent); color: #1b1410; }
+.steps button.all { margin-left: auto; background: var(--accent); color: #1b1410; border-color: var(--accent); font-weight: 600; }
+.props { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 12px 0 0; }
+.props:empty { display: none; }
+.prow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); }
+.prow code { color: var(--text); background: var(--panel); padding: 1px 6px; border-radius: 4px; }
+.prow button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.prow button i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.prow button:hover { border-color: var(--dim); }
+.prow button.on { border-color: var(--accent); background: #2d2118; }
+.track { position: relative; margin: 10px 0 0; height: 46px; }
+.track .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; border-radius: 4px; overflow: hidden; display: flex; }
+.track .strip i { flex: 1; }
+.track .turn { position: absolute; bottom: 0; height: 30px; border: 1px dashed var(--dim); border-bottom: 0; border-radius: 4px 4px 0 0; font-size: 11px; color: var(--dim); text-align: center; line-height: 9px; white-space: nowrap; }
+.track .turn span { position: relative; top: -12px; }
+.track .head { position: absolute; bottom: -3px; width: 2px; height: 28px; background: #fff; }
+.track .lab { position: absolute; left: 0; top: 0; font-size: 11px; color: var(--dim); }
+.cap { margin: 12px 0 0; padding: 12px 14px; background: var(--panel); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; min-height: 72px; }
+.cap strong { display: block; }
+.cap span { color: var(--dim); }
+.how { color: var(--dim); font-size: 14px; margin: 10px 0 0; }
+.how code { color: var(--text); background: var(--panel); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+footer { color: var(--dim); font-size: 14px; padding-top: 40px; padding-bottom: 60px; }
+body.shot header, body.shot footer, body.shot nav, body.shot h2, body.shot .lead, body.shot .steps, body.shot .cap, body.shot .how, body.shot .bar, body.shot .props, body.shot .track, body.shot .legend { display: none; }
+body.shot section { display: none; padding: 0; max-width: none; }
+body.shot section.pick { display: block; }
+body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+@media (max-width: 700px) { h1 { font-size: 40px; } .steps button.all { margin-left: 0; } .mini { width: 120px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="shared"></defs></svg>
+
+<header>
+  <h1>Book template: <em>animation lab</em></h1>
+  <p>Everything the book template can do, and everything proposed for it, on the real desk scene with real Day One and Missing Piece drawings. Click a numbered step to play just that part, or "Play all steps" to run a section through. Rows marked with a property name are settings you can change. Rebuild this page any time with <code>npm run mockups</code>.</p>
+  <nav>
+    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s6">6 Other surfaces</a>
+  </nav>
+</header>
+
+<section id="s0">
+  <h2><span class="n">0</span> What the book can already do <span class="tag live">in the code</span></h2>
+  <p class="lead">Rendered from the real template (the <code>BookLab</code> composition), not a mockup. Click a step to jump to that animation in the clip.</p>
+  <div class="stage"><video muted playsinline preload="auto"></video></div>
+  <div class="steps"></div><div class="cap"></div>
+  <p class="how">Also in the code today: the pencil drawing each stroke and line of handwriting in order, narration-led timing, three paper styles, page stacks that grow and shrink with the turns, and the 9:16 camera that follows the page being drawn.</p>
+</section>
+
+<section id="s1">
+  <h2><span class="n">1</span> A moving camera for the 16:9 cut <span class="tag idea">proposed</span></h2>
+  <p class="lead">Today the wide video is one locked frame for the whole story. Here the camera pushes in on the page being drawn, follows the pencil, and pulls back before the page turns. The small map shows what the camera frames.</p>
+  <div class="stage"><div class="mini"><svg></svg><span>camera frame</span></div></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">In the code: a <code>camera</code> setting with film-wide defaults that any step can override: <code>zoom</code> (how close, or automatic from what is being drawn), <code>angle</code> (degrees of tilt the frame settles at), <code>speed</code> (how long a move takes), <code>arc</code> (how much a move bows and breathes out), <code>drift</code> (the slow float while holding), <code>lead</code> (how far ahead of the pencil) and <code>focus</code> (a point or a marked drawing to frame). Set the angle to 0° and switch arc and drift off to see the first, straight-line version again.</p>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span> Mood lighting that follows the story <span class="tag idea">proposed</span></h2>
+  <p class="lead">One light, six moods. The drawings never change; only the light on the desk and paper does, easing over about a second and a half so nothing pops.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">In the code: a <code>mood</code> field on a story step, with <code>from</code> (where the light sits around the frame) and <code>angle</code> (which way it is thrown; by default at the middle of the book). The scene gets three overlay layers (colour, glow, desaturation) whose values, position and aim all ease between steps. Decided: when this is built, the shadows under the book, the pages and the desk objects must follow the light. In this preview they still fall down and to the right whatever the light does.</p>
+</section>
+
+<section id="s2b">
+  <h2><span class="n">2b</span> Changing mood across a page turn <span class="tag idea">proposed</span></h2>
+  <p class="lead">The mood is light on the desk, not part of a page, so it is not tied to the turn. Each change is a fade with its own length and start, and the whole mood track is smoothed the same way the camera is. The strip under the picture shows the light over time, with the page turn marked.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="track"></div><div class="steps"></div><div class="cap"></div>
+  <p class="how">In the code: <code>mood</code> on a step plus <code>moodFade</code> (frames the change takes, default about 80) and <code>moodLead</code> (frames it starts before the step, so it can begin while the old page is still up). A fade can never be shorter than a set minimum, so a one-frame blink cannot be written by accident. The page turn in this mockup is simplified; your real turn would play here.</p>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span> A desk of its own for each story <span class="tag idea">proposed</span></h2>
+  <p class="lead">Same book, same drawing engine, different world around it: wood, cover, ribbon, props and paper style. The new desks are generated from your existing desk code with new colours and new props, each with its cast shadow.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="cap"></div>
+  <p class="how">In the code: a <code>theme</code> on the film (palette + prop list + paper style) passed into <code>desk.ts</code>. In the 9:16 cut mostly the cover and paper show, so this matters most for the wide video and thumbnails.</p>
+</section>
+
+<section id="s3b">
+  <h2><span class="n">3b</span> Props, cover and paper as settings <span class="tag idea">proposed</span></h2>
+  <p class="lead">A library of desk objects that a story can lay out by hand or shuffle from a seed, so no two videos share a desk. The notebook's cover colour, what the cover is made of (leather, cloth, card or printed card), its elastic band, its ribbon marker and its paper are separate settings, free to combine with any desk.</p>
+  <div class="stage"></div>
+  <div class="props"></div><div class="legend"></div><div class="cap"></div>
+  <p class="how">In the code: <code>desk</code>, <code>cover</code> (a colour and a type) and <code>paper</code> on the film, plus a <code>propSeed</code> and, if you want, <code>props</code> to name objects that must be there or must not, and per-object options such as the badge's photo and the mug's coffee spots. The same seed always gives the same desk, so renders stay repeatable. Objects are dealt into fixed places around the book by size: big ones peek in from outside the frame, round ones sit in corners, long ones lie along the book, and loose sheets go underneath.</p>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span> More things the pencil can do <span class="tag idea">proposed</span></h2>
+  <p class="lead">Four new strokes for emotional beats. Each one is shown on its own page, close up.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">In the code: new item kinds next to <code>d</code> and <code>text</code> in <code>DrawItem</code>: <code>erase</code> (with <code>pattern</code>: chaotic scrubbing from a <code>seed</code>, or tidy rows; and <code>trace</code> and <code>crumbs</code>, both on unless you switch them off), <code>highlight</code> (with <code>color</code>), <code>wash</code> (with <code>color</code>, <code>from</code> and a <code>seed</code>, so no two washes spread the same way) and <code>scribble</code> (with <code>shake</code>, off unless you ask for it), each timed by the same pencil schedule.</p>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span> Small ambient life on the desk <span class="tag idea">proposed</span></h2>
+  <p class="lead">Faint movement around the book so held frames are not frozen. The first three steps zoom in so you can see each effect; the last shows them together at the real framing, where they should stay barely noticeable.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">In the code: looping layers over the desk drawing, each a pure function of the frame number, so renders stay identical every time. The window takes <code>x</code>, <code>y</code>, <code>angle</code> and <code>size</code> (four presets here), a <code>shape</code> (four panes, six panes, arched, round, blinds), <code>rain</code> (light by default, so it never floods the drawing) and <code>storm</code> for lightning, whose strikes come from a <code>seed</code> or from marks in the story. Decided for the real build: steam rises from wherever the mug is on that desk, and shavings fall from wherever the desk pencil's tip is, so both follow a shuffled desk and are left out when their object is not there. The tea light is a desk object like any other (<code>candle</code>, placed by name or dealt a free place like the others, with <code>wax</code> for the spilt drops round it), and it becomes the mood light's source while it burns, so the pool of light and the shadows move with it; the <code>moth</code> is its own setting and takes a <code>seed</code> or a story mark.</p>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span> Other things to draw on <span class="tag idea">idea</span></h2>
+  <p class="lead">The notebook is one choice of surface. A story could pick another: a stack of loose sheets, a spiral sketchbook with one page or two, a large art book, or a canvas. Each keeps what the template already does (the pencil, the camera that pushes in and pulls back, moving on to a fresh page) but has its own way of changing page. Each step draws a little, makes its move, and draws again; the <code>move</code> row switches between a page change, a flip-through, a bulk turn and a tear, so each can be judged and adjusted per surface.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">Pick a surface, then a move, to see how each of today's four moves would look on it. In the code this would be a <code>surface</code> on the film: <code>'notebook'</code> (today), <code>'sheets'</code>, <code>'sketchbook'</code> with <code>pages: 1 | 2</code>, <code>'artbook'</code> or <code>'canvas'</code>. Each surface supplies the same four things to the renderer: where its page or pages lie, how a page change looks, what the camera frames, and which of today's moves it has an equivalent for (turn, flip-through, bulk turn, tear). These surfaces are drawn new for this page; nothing like them exists in the films yet, and the drawings on them are the same story pages as elsewhere, so sizes and layouts are approximate.</p>
+</section>
+
+<footer>Sections marked "proposed" are previews drawn by this page, not by the film renderer: narration and music are left out and timings are compressed. The desk art is the real scene from <code>src/book/desk.ts</code>. Built by <code>scripts/mockups/build.mjs</code>.</footer>
+
+<script>
+// the real scene code (src/book/desk.ts, props.ts, theme.ts via scripts/mockups/real.ts), as REAL
+{{REAL}}
+</script>
+<script>
+const STORY = {{STORY}};
+const SCENE = {{SCENE}};
+const GRAIN = 'data:image/png;base64,{{GRAIN}}';
+</script>
+<script>
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const INK = '#2f3338', RED = '#d2463c', PAPER = '#fbfaf6';
+const VW0 = 1460 * 16 / 9, VH0 = 1460, CY = 660;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = (t) => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, '0')).join(''); };
+const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+let uid = 0;
+
+document.getElementById('shared').innerHTML = SCENE.defs + `
+  <pattern id="rules" width="1000" height="72" patternUnits="userSpaceOnUse" y="14"><rect width="1000" height="72" fill="${PAPER}"/><rect y="70" width="1000" height="2" fill="#c9d7ea"/></pattern>
+  <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse" x="0" y="25"><rect width="50" height="50" fill="${PAPER}"/><path d="M0 0 H50 M0 0 V50" stroke="#bcd0e6" stroke-width="2"/></pattern>
+  <pattern id="dots" width="50" height="50" patternUnits="userSpaceOnUse" x="0" y="0"><circle cx="25" cy="25" r="3.6" fill="#bccde2"/></pattern>
+  <pattern id="grain" width="512" height="512" patternUnits="userSpaceOnUse"><image href="${GRAIN}" width="512" height="512"/></pattern>
+  <filter id="blur12" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="blur18" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="washEdge" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="34" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="washTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.007 0.012" numOctaves="3" seed="12"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.9 0 0 0 -0.62"/><feComposite in="SourceGraphic" operator="in"/></filter>
+  <filter id="washF" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="110" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="5"/></filter>`;
+
+/* ---------------- the scene ---------------- */
+const paperSVG = (side, style) => `
+  <rect width="1000" height="1300" fill="${{ruled: 'url(#rules)', grid: 'url(#grid)'}[style] || PAPER}"/>
+  ${style === 'dots' ? '<rect x="50" y="50" width="900" height="1200" fill="url(#dots)"/>' : ''}
+  <rect width="1000" height="1300" fill="url(#grain)" opacity=".06" style="mix-blend-mode:multiply"/>
+  ${style === 'ruled' || style === 'margin' ? `<rect x="${side === 'L' ? 96 : 901}" width="3" height="1300" fill="#e3989b" opacity=".85"/>` : ''}
+  <rect width="1000" height="1300" fill="url(#dk-curl${side})"/>`;
+
+function makeStage(host, layers) {
+  const id = 'st' + (++uid);
+  const layer = (L) => `<g class="layer">
+    <image class="bgI" href="${L.bg}" x="${-VW0 / 2}" y="${CY - VH0 / 2}" width="${VW0}" height="${VH0}" preserveAspectRatio="none"/>
+    ${L.book ? `<g class="propsG"></g><image class="bookI" href="${L.book}" x="${-VW0 / 2}" y="${CY - VH0 / 2}" width="${VW0}" height="${VH0}" preserveAspectRatio="none"/><image class="bandI" href="${SCENE.band}" x="${-VW0 / 2}" y="${CY - VH0 / 2}" width="${VW0}" height="${VH0}" preserveAspectRatio="none"/><image class="ribI" href="${SCENE.ribbons.brown}" x="${-VW0 / 2}" y="${CY - VH0 / 2}" width="${VW0}" height="${VH0}" preserveAspectRatio="none"/>` : ''}
+    <g transform="translate(-1000 0)"><g class="paperL">${paperSVG('L', L.paper)}</g><g class="underL"></g><g class="inkL"></g></g>
+    <g><g class="paperR">${paperSVG('R', L.paper)}</g><g class="underR"></g><g class="inkR"></g></g>
+    <rect x="-330" y="0" width="660" height="1300" fill="url(#dk-spineU)"/><rect x="-1" width="2" height="1300" fill="#5b5046" opacity=".45"/></g>`;
+  const big = 'x="-2400" y="-1000" width="4800" height="3400"';
+  const svg = el('svg', {class: 'main', preserveAspectRatio: 'xMidYMid slice'});
+  svg.innerHTML = `<defs>
+      <radialGradient id="${id}-mul" gradientUnits="userSpaceOnUse" cx="-900" cy="-200" r="2600"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <radialGradient id="${id}-glow" gradientUnits="userSpaceOnUse" cx="-900" cy="-200" r="1900"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g class="world">${layers.map(layer).join('')}
+    <g class="fx"></g>
+    <g class="tip" opacity="0"><path d="M0 0 L10 -26 L26 -20 Z" fill="#e8c9a0"/><path d="M0 0 L4 -10 L10 -8 Z" fill="${INK}"/><path d="M10 -26 L70 -176 L86 -170 L26 -20 Z" fill="#f2b33d"/><path d="M70 -176 L78 -196 L94 -190 L86 -170 Z" fill="#d87a8a"/><path d="M10 -26 L70 -176" stroke="#d99a2b" stroke-width="3"/></g>
+    ${SCENE.vignette}
+    <g pointer-events="none">
+      <rect class="m-mul" ${big} fill="url(#${id}-mul)" style="mix-blend-mode:multiply"/>
+      <rect class="m-glow" ${big} fill="url(#${id}-glow)" style="mix-blend-mode:screen"/>
+      <rect class="m-desat" ${big} fill="#808080" opacity="0" style="mix-blend-mode:saturation"/>
+    </g>
+    <g class="fxTop" pointer-events="none"></g></g>`;
+  host.appendChild(svg);
+  const q = (s) => svg.querySelector(s);
+  const st = {svg, id, q, layers: [...svg.querySelectorAll('.layer')], fx: q('.fx'), fxTop: q('.fxTop'), tip: q('.tip'), cam: {cx: 0, cy: CY, w: VW0}};
+  const world = q('.world');
+  st.view = (cx, cy, w, roll = 0) => {
+    const h = w * 9 / 16;
+    // the rolled frame's bounding box must stay on the desk drawing
+    const a = Math.abs(roll) * Math.PI / 180;
+    let ex = (w * Math.cos(a) + h * Math.sin(a)) / 2, ey = (w * Math.sin(a) + h * Math.cos(a)) / 2;
+    if (ex > VW0 / 2 || ey > VH0 / 2) { roll = 0; ex = w / 2; ey = h / 2; }
+    cx = clamp(cx, -(VW0 / 2 - ex), VW0 / 2 - ex);
+    cy = clamp(cy, CY - (VH0 / 2 - ey), CY + (VH0 / 2 - ey));
+    st.cam = {cx, cy, w, roll};
+    svg.setAttribute('viewBox', `${(cx - w / 2).toFixed(3)} ${(cy - h / 2).toFixed(3)} ${w.toFixed(3)} ${h.toFixed(3)}`);
+    world.setAttribute('transform', `rotate(${(-roll).toFixed(4)} ${cx.toFixed(3)} ${cy.toFixed(3)})`);
+  };
+  st.setPaper = (style, i = 0) => { st.layers[i].querySelector('.paperL').innerHTML = paperSVG('L', style); st.layers[i].querySelector('.paperR').innerHTML = paperSVG('R', style); };
+  st.setTip = (pt, op = 1) => { st.tip.setAttribute('opacity', pt ? op : 0); if (pt) st.tip.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)})`); };
+  st.mood = (m) => {
+    const g1 = q(`#${id}-mul`), g2 = q(`#${id}-glow`);
+    const aim = m.a === undefined ? '' : `rotate(${m.a.toFixed(3)} ${m.x} ${m.y}) translate(${m.x} ${m.y}) scale(1.7 0.8) translate(${-m.x} ${-m.y})`;
+    for (const g of [g1, g2]) { g.setAttribute('cx', m.x); g.setAttribute('cy', m.y); g.setAttribute('gradientTransform', aim); }
+    g1.setAttribute('r', m.r);
+    g1.children[0].setAttribute('stop-color', m.c0); g1.children[1].setAttribute('stop-color', m.c1);
+    g2.children[0].setAttribute('stop-color', m.g); g2.children[0].setAttribute('stop-opacity', m.ga); g2.children[1].setAttribute('stop-color', m.g);
+    q('.m-desat').setAttribute('opacity', m.d);
+  };
+  st.view(0, CY, VW0);
+  return st;
+}
+
+/* ---------------- moods ---------------- */
+const MOODS = {
+  day:    {x: -900, y: -200, r: 2600, c0: '#ffffff', c1: '#ffffff', g: '#ffffff', ga: 0, d: 0},
+  lamp:   {x: -820, y: -150, r: 2500, c0: '#fff1d6', c1: '#96643c', g: '#ffb45e', ga: 0.2, d: 0},
+  night:  {x: -1100, y: -300, r: 2500, c0: '#bccae8', c1: '#1c2542', g: '#8fb0ff', ga: 0.07, d: 0.15},
+  low:    {x: -1100, y: -300, r: 2300, c0: '#8d9ab8', c1: '#151b30', g: '#8fb0ff', ga: 0.03, d: 0.4},
+  grey:   {x: -900, y: -200, r: 2700, c0: '#e4e7eb', c1: '#99a0aa', g: '#ffffff', ga: 0, d: 0.6},
+  dawn:   {x: -1000, y: -300, r: 2800, c0: '#fff3da', c1: '#dc9f8a', g: '#ffd08a', ga: 0.2, d: 0},
+};
+const moodMix = (a, b, t) => ({x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), r: lerp(a.r, b.r, t), c0: mix(a.c0, b.c0, t), c1: mix(a.c1, b.c1, t), g: mix(a.g, b.g, t), ga: lerp(a.ga, b.ga, t), d: lerp(a.d, b.d, t)});
+
+/* ---------------- the pencil: draws a list of story items in order ---------------- */
+class Ink {
+  constructor(hostL, hostR, items, rate = 1) {
+    this.parts = [];
+    let t = 0.3;
+    for (const it of items) {
+      const host = it.side === 'right' ? hostR : hostL;
+      const ox = it.side === 'right' ? 0 : -1000;
+      if (it.pause) t += it.pause / 30 / rate;
+      if (it.mark) t += 0.3 / rate;
+      const color = it.color || INK;
+      if (it.text !== undefined) {
+        const size = it.size || 56;
+        const g = el('g', it.rot ? {transform: `rotate(${it.rot} ${it.pivot ? it.pivot.x : it.x} ${it.pivot ? it.pivot.y : it.y})`} : {}, host);
+        const cid = 'c' + (++uid);
+        const r = el('rect', {y: it.y - size * 1.25, height: size * 1.75, width: 0}, el('clipPath', {id: cid}, g));
+        const tx = el('text', {x: it.x, y: it.y, 'text-anchor': it.center ? 'middle' : 'start', 'font-family': 'Caveat', 'font-weight': it.weight || 700, 'font-size': size, fill: color, 'clip-path': `url(#${cid})`}, g);
+        tx.textContent = it.text;
+        const w = tx.getComputedTextLength();
+        const x0 = it.center ? it.x - w / 2 : it.x;
+        r.setAttribute('x', x0 - 20);
+        const dur = w / (1320 * rate);
+        this.parts.push({kind: 'text', size, r, w: w + 40, a: {x: x0 + ox, y: it.y - size * 0.3}, b: {x: x0 + w + ox, y: it.y - size * 0.3}, start: t, end: t + dur, tx});
+        t += dur + 0.12 / rate;
+        continue;
+      }
+      const g = el('g', {opacity: it.opacity ?? 1}, host);
+      let fill = null;
+      if (it.fill && !it.tube) fill = el('path', {d: it.d, fill: it.fill, 'fill-opacity': 0, stroke: 'none'}, g);
+      let target = g;
+      if (it.clip) { const cid = 'c' + (++uid); el('path', {d: it.clip}, el('clipPath', {id: cid}, g)); target = el('g', {'clip-path': `url(#${cid})`}, g); }
+      const pieces = it.tube || it.clip ? [it.d] : it.d.split(/(?=M)/).map((x) => x.trim()).filter(Boolean);
+      const speed = (it.speed || 115) * 30 * rate;
+      let last = null;
+      for (const d of pieces) {
+        const common = {d, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'};
+        const els = it.tube
+          ? [el('path', {...common, stroke: color, 'stroke-width': it.tube}, target), el('path', {...common, stroke: it.inner || PAPER, 'stroke-width': Math.max(1, it.tube - 2 * (it.w || 5))}, target)]
+          : [el('path', {...common, stroke: color, 'stroke-width': it.w || 6.5}, target)];
+        const len = els[0].getTotalLength();
+        if (len <= 0) continue;
+        const dur = Math.max(0.03, len / speed);
+        const A = els[0].getPointAtLength(0), B = els[0].getPointAtLength(len);
+        for (const e of els) { e.setAttribute('stroke-dasharray', `${len} ${len + 10}`); e.setAttribute('stroke-dashoffset', len); e.style.visibility = 'hidden'; }
+        last = {kind: 'path', els, len, a: {x: A.x + ox, y: A.y}, b: {x: B.x + ox, y: B.y}, ox, start: t, end: t + dur};
+        this.parts.push(last);
+        t += dur + 0.02;
+      }
+      if (fill && last) last.fill = {e: fill, o: it.fillOpacity ?? 1};
+      t += 0.06 / rate;
+    }
+    this.total = t;
+  }
+  /** show everything drawn up to time t; returns where the pencil tip is (world coords) or null */
+  render(t) {
+    let tip = null, prev = null;
+    for (const p of this.parts) {
+      const k = seg(t, p.start, p.end);
+      if (p.kind === 'text') p.r.setAttribute('width', p.w * k);
+      else {
+        for (const e of p.els) { e.style.visibility = k > 0 ? 'visible' : 'hidden'; e.setAttribute('stroke-dashoffset', p.len * (1 - k)); }
+        if (p.fill) p.fill.e.setAttribute('fill-opacity', p.fill.o * seg(t, p.end, p.end + 0.27));
+      }
+      if (t >= p.start && t <= p.end) {
+        if (p.kind === 'text') tip = {x: lerp(p.a.x, p.b.x, k), y: p.a.y};
+        else { const q = p.els[0].getPointAtLength(p.len * k); tip = {x: q.x + p.ox, y: q.y}; }
+      } else if (!tip && prev && t > prev.end && t < p.start) {
+        const e = ease(seg(t, prev.end, p.start));
+        tip = {x: lerp(prev.b.x, p.a.x, e), y: lerp(prev.b.y, p.a.y, e)};
+      }
+      prev = p;
+    }
+    return tip;
+  }
+  /** the part being drawn at t, or the next one */
+  at(t) { for (const p of this.parts) if (t <= p.end) return p; return this.parts[this.parts.length - 1]; }
+}
+
+/* ---------------- the step player ---------------- */
+const SECTIONS = [];
+function section(id, steps) {
+  const root = document.getElementById(id);
+  const chips = root.querySelector('.steps'), cap = root.querySelector('.cap'), bar = root.querySelector('.bar i');
+  const S = {id, root, steps, i: 0, u: steps[0].dur, playing: false, chain: false, visible: true};
+  const btns = steps.map((s, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<b>${i + 1}</b>${s.label}`;
+    b.onclick = () => S.go(i, false);
+    chips.appendChild(b);
+    return b;
+  });
+  const all = document.createElement('button');
+  all.className = 'all'; all.textContent = '▶ Play all steps';
+  all.onclick = () => S.go(0, true);
+  chips.appendChild(all);
+  S.show = () => {
+    const s = steps[S.i];
+    s.draw(S.u, S);
+    btns.forEach((b, i) => b.classList.toggle('on', i === S.i));
+    cap.innerHTML = `<strong>Step ${S.i + 1} of ${steps.length}: ${s.label}</strong><span>${s.caption}</span>`;
+    bar.style.width = (100 * clamp(S.u / s.dur, 0, 1)) + '%';
+  };
+  S.go = (i, chain) => { if (steps[i].enter) steps[i].enter(S); S.i = i; S.u = 0; S.playing = true; S.chain = chain; S.show(); };
+  S.tick = (dt) => {
+    const s = steps[S.i];
+    if (!S.playing && !s.loop) return;
+    S.u += dt;
+    if (S.playing && S.u >= s.dur) {
+      if (S.chain && S.i < steps.length - 1) { S.go(S.i + 1, true); return; }
+      S.playing = false; S.chain = false;
+      if (!s.loop) S.u = s.dur;
+    }
+    S.show();
+  };
+  new IntersectionObserver((es) => { S.visible = es[0].isIntersecting; }).observe(root);
+  SECTIONS.push(S);
+  return S;
+}
+
+/** a row of choices for one property; `pick(value)` is called on a click */
+function propRow(root, name, options, initial, pick) {
+  const row = document.createElement('div');
+  row.className = 'prow';
+  row.innerHTML = `<code>${name}</code>`;
+  const btns = options.map(([value, label, swatch]) => {
+    const b = document.createElement('button');
+    b.innerHTML = (swatch ? `<i style="background:${swatch}"></i>` : '') + label;
+    b.classList.toggle('on', value === initial);
+    b.onclick = () => { btns.forEach((x) => x.classList.toggle('on', x === b)); pick(value); };
+    row.appendChild(b);
+    return b;
+  });
+  root.querySelector('.props').appendChild(row);
+}
+
+/* ---------------- 1. camera ---------------- */
+function buildCamera() {
+  const root = document.getElementById('s1');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  const ink = new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.forty, 1.5);
+  const END = ink.total + 3.2;
+  const N = Math.ceil(END * 30) + 1;
+  const blur = (a, r) => a.map((_, i) => { let s = 0; for (let k = -r; k <= r; k++) s += a[clamp(i + k, 0, a.length - 1)]; return s / (2 * r + 1); });
+  const sm = (a, r = 16) => blur(blur(blur(a, r), r), r);
+  const P = {zoom: true, angle: 1.5, speed: 'normal', arc: true, drift: true};
+  const SPEED = {slow: 26, normal: 16, fast: 9}; // how long a move takes: the width of the smoothing, in frames
+  let cx, cy, w, roll;
+  // the planned camera: one sample per 1/30 s, smoothed so it glides, then given its character
+  const compute = () => {
+    cx = []; cy = []; w = []; roll = [];
+    for (let f = 0; f < N; f++) {
+      const t = f / 30;
+      if (t < 0.7 || t > ink.total + 0.5) { cx.push(0); cy.push(CY); w.push(VW0); continue; }
+      const p = ink.at(t + 0.35);
+      cx.push(p.a.x < 0 ? -520 : 520); cy.push((p.a.y + p.b.y) / 2);
+      // zoom: closer on big handwritten lines, wider on drawings
+      w.push(!P.zoom ? 1820 : p.kind === 'text' ? (p.size >= 80 ? 1480 : 1660) : 1960);
+    }
+    const sp = SPEED[P.speed];
+    cx = sm(cx, sp); cy = sm(cy, sp); w = sm(w, Math.round(sp * 1.4));
+    const base = cx.slice();
+    for (let i = 0; i < N; i++) {
+      const t = i / 30;
+      const v = (base[Math.min(N - 1, i + 1)] - base[Math.max(0, i - 1)]) * 15; // sideways speed, units per second
+      const k = clamp(Math.abs(v) / 650, 0, 1);
+      const z = clamp((VW0 - w[i]) / (VW0 - 1480), 0, 1); // how far in we are: everything fades out as the camera pulls back
+      // arc: while travelling the camera breathes out and dips, so the path bows instead of sliding on a rail
+      if (P.arc) { w[i] += 0.1 * w[i] * k * z; cy[i] += 80 * k * z; }
+      // angle: the tilt the frame settles at on a page (mirrored on the facing page), leaning a little
+      // further into each move
+      let r = ((base[i] / 520) + (v / 650) * 0.7) * P.angle * z;
+      // drift: a slow float so a held frame is never dead still
+      if (P.drift) { cx[i] += 18 * Math.sin(t * 6.283 / 9.1) * z; cy[i] += 12 * Math.sin(t * 6.283 / 6.7 + 1) * z; r += 0.4 * Math.sin(t * 6.283 / 11.3 + 2) * z; }
+      roll.push(r);
+    }
+  };
+  compute();
+  // the small map
+  const mini = root.querySelector('.mini svg'), label = root.querySelector('.mini span');
+  mini.setAttribute('viewBox', `${-VW0 / 2} ${CY - VH0 / 2} ${VW0} ${VH0}`);
+  mini.innerHTML = `<rect x="${-VW0 / 2}" y="${CY - VH0 / 2}" width="${VW0}" height="${VH0}" fill="#4a3426"/><rect x="-1056" y="-34" width="2112" height="1390" rx="22" fill="#6b432b"/><rect x="-1000" width="1000" height="1300" fill="#efe9dc"/><rect width="1000" height="1300" fill="#efe9dc"/><rect x="-4" width="8" height="1300" fill="#b9ad98"/><circle class="dot" r="26" fill="${RED}"/><rect class="fr" fill="none" stroke="#f2b33d" stroke-width="26" rx="10"/>`;
+  const fr = mini.querySelector('.fr'), dot = mini.querySelector('.dot');
+  const render = (t, moving) => {
+    const tip = ink.render(t);
+    st.setTip(tip, seg(t, 0.2, 0.5) * (1 - seg(t, ink.total, ink.total + 0.3)));
+    // the path is planned 30 times a second; between samples it is interpolated, so a 60 Hz screen
+    // does not see each camera position twice
+    const fi = clamp(t * 30, 0, N - 1), i = Math.floor(fi), j = Math.min(N - 1, i + 1), k = fi - i;
+    if (moving) st.view(lerp(cx[i], cx[j], k), lerp(cy[i], cy[j], k), lerp(w[i], w[j], k), lerp(roll[i], roll[j], k)); else st.view(0, CY, VW0);
+    const c = st.cam, h = c.w * 9 / 16;
+    fr.setAttribute('x', c.cx - c.w / 2 + 13); fr.setAttribute('y', c.cy - h / 2 + 13); fr.setAttribute('width', c.w - 26); fr.setAttribute('height', h - 26);
+    fr.setAttribute('transform', `rotate(${c.roll.toFixed(3)} ${c.cx.toFixed(1)} ${c.cy.toFixed(1)})`);
+    label.textContent = `zoom ${(VW0 / c.w).toFixed(2)}x, tilt ${c.roll.toFixed(1)}°`;
+    dot.setAttribute('opacity', tip ? 1 : 0);
+    if (tip) { dot.setAttribute('cx', tip.x); dot.setAttribute('cy', tip.y); }
+  };
+  const firstRight = ink.parts.find((p) => p.a.x >= 0).start;
+  const follow = Math.min(3.2, firstRight - 1);
+  const S = section('s1', [
+    {label: 'Today: locked frame', dur: Math.min(6, firstRight), caption: 'How the wide video looks now. The pencil works in one corner while most of the frame stays still and half of it is blank paper.', draw: (u) => render(u, false)},
+    {label: 'Push in', dur: follow, caption: 'As the pencil starts, the camera eases in on the page it is drawing and settles at a slight tilt, the way a hand-held shot would.', draw: (u) => render(u, true)},
+    {label: 'Follow the pencil', dur: firstRight - follow - 0.3, caption: 'The camera drifts down the page a little ahead of the pencil, moves closer for the big handwritten line and wider for the drawing, and keeps floating slightly so it never freezes.', draw: (u) => render(follow + u, true)},
+    {label: 'Glide to the other page', dur: ink.total - firstRight + 0.3, caption: 'Crossing the spine, the camera breathes out, dips and leans into the move, then tilts the other way as it settles. The path is a curve, not a straight slide.', draw: (u) => render(firstRight - 0.3 + u, true)},
+    {label: 'Pull back for the turn', dur: 3.2, caption: 'Before a page turn the camera pulls back and levels out to the whole book, so the turn, riffle or tear plays in full view exactly as it does today.', draw: (u) => render(ink.total + u, true)},
+  ]);
+  const toggle = (key, name) => propRow(root, name, [[true, 'on'], [false, 'off']], true, (v) => { P[key] = v; compute(); S.go(key === 'arc' ? 3 : 2, false); });
+  toggle('zoom', 'zoom: auto');
+  propRow(root, 'angle', [[0, '0° (level)'], [1.5, '1.5°'], [3, '3°'], [5, '5°']], 1.5, (v) => { P.angle = v; compute(); S.go(1, false); });
+  propRow(root, 'speed', [['slow', 'slow'], ['normal', 'normal'], ['fast', 'fast']], 'normal', (v) => { P.speed = v; compute(); S.go(3, false); });
+  toggle('arc', 'arc'); toggle('drift', 'drift');
+}
+
+/* ---------------- 2. mood ---------------- */
+function buildMood() {
+  const root = document.getElementById('s2');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.forty).render(1e9);
+  const order = [
+    ['day', 'Neutral day', 'Today\'s look: flat, even light for the whole video. Used here for "His best run yet. Forty days."'],
+    ['lamp', 'Evening lamp', 'A warm pool of light from the top left, darker towards the edges. For calm, hopeful beats: "He slept through the night."'],
+    ['night', 'Night', 'The warmth drains into cold blue moonlight. For "Day forty-one..." when things start to slip.'],
+    ['low', 'The lowest point', 'Darker and almost colourless. For the night he rips the calendar off the wall.'],
+    ['grey', 'Grey morning', 'Flat, washed-out daylight with the colour pulled down. The morning after.'],
+    ['dawn', 'Dawn', 'Warm, soft light returns with a pink edge. For the turn of the story: "Day one. Again."'],
+  ];
+  // where the light comes from, and which way it is thrown. 'varied' gives every mood its own place.
+  const SPOTS = {'top left': [-1100, -300], 'top': [0, -430], 'top right': [1100, -300], 'left': [-1550, 660], 'right': [1550, 660], 'bottom left': [-1100, 1620], 'bottom': [0, 1760], 'bottom right': [1100, 1620]};
+  const VARIED = {day: 'top left', lamp: 'left', night: 'top right', low: 'top', grey: 'right', dawn: 'bottom left'};
+  const LIGHT = {from: 'varied', angle: 'auto'};
+  const lightOf = (key) => {
+    const [x, y] = SPOTS[LIGHT.from === 'varied' ? VARIED[key] : LIGHT.from];
+    return {x, y, a: LIGHT.angle === 'auto' ? Math.atan2(660 - y, -x) * 180 / Math.PI : LIGHT.angle}; // auto: aimed at the middle of the book
+  };
+  const turn = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t; // the short way round
+  let from = MOODS.day, cur = MOODS.day, key0 = 'day';
+  let lFrom = lightOf('day'), lCur = lFrom;
+  const S = section('s2', order.map(([key, label, caption]) => ({
+    label, caption, dur: 1.8,
+    enter: () => { from = cur; lFrom = lCur; key0 = key; },
+    draw: (u) => {
+      const e = ease(u / 1.6), to = lightOf(key);
+      cur = moodMix(from, MOODS[key], e);
+      // the light itself travels and swings round to its new place; it never jumps
+      lCur = {x: lerp(lFrom.x, to.x, e), y: lerp(lFrom.y, to.y, e), a: turn(lFrom.a, to.a, e)};
+      st.mood({...cur, ...lCur});
+    },
+  })));
+  const replay = () => S.go(Math.max(1, order.findIndex((o) => o[0] === key0)), false);
+  propRow(root, 'light from', [['varied', 'varied (a different place per mood)'], ...Object.keys(SPOTS).map((k) => [k, k])], 'varied', (v) => { LIGHT.from = v; replay(); });
+  propRow(root, 'light angle', [['auto', 'auto (at the book)'], ...[0, 45, 90, 135, 180, 225, 270, 315].map((d) => [d, d + '°'])], 'auto', (v) => { LIGHT.angle = v; replay(); });
+}
+
+/* ---------------- 2b. mood across a page turn ---------------- */
+function buildMoodTurn() {
+  const root = document.getElementById('s2b');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  // the turning sheet: its front is the old right page, its back the new left page
+  const sheet = el('g', {});
+  L.insertBefore(sheet, L.querySelector('rect[x="-330"]'));
+  const sid = 'sh' + (++uid);
+  sheet.innerHTML = `<path class="cast" fill="#1a1008" filter="url(#dk-castWide)"/><clipPath id="${sid}"><path class="cp"/></clipPath>
+    <g clip-path="url(#${sid})"><g class="body"><g class="front">${paperSVG('R', 'plain')}<g class="fi"></g></g><g class="back" transform="translate(-1000 0)">${paperSVG('L', 'plain')}<g class="bi"></g></g></g><path class="shade" fill="#000"/></g>`;
+  const body = sheet.querySelector('.body'), front = sheet.querySelector('.front'), back = sheet.querySelector('.back'), shade = sheet.querySelector('.shade'), cast = sheet.querySelector('.cast'), cp = sheet.querySelector('.cp');
+  new Ink(L.querySelector('.inkL'), sheet.querySelector('.fi'), STORY.forty).render(1e9);
+  const inkB = new Ink(sheet.querySelector('.bi'), L.querySelector('.inkR'), STORY.low, 2.2);
+  const T0 = 3.5, T1 = 4.7, DUR = 10;
+  // the sheet's outline is the template's own (fanSheet in src/book/turn.ts): bound at the spine at
+  // exactly the page's height, only its free edge, nearer the camera, grows a little as it stands up
+  const turn = (p) => {
+    const th = Math.PI * ease(p), c = Math.cos(th), sn = Math.sin(th);
+    const ex = 1000 * c, lift = 70 * sn, top = -lift * 0.6, bot = 1300 + lift * 0.4;
+    const k1 = ex * 0.15 + Math.sign(c || 1) * 120 * sn, k2 = ex * 0.7;
+    const d = `M0 0 C${k1.toFixed(2)} ${(top * 0.3).toFixed(2)} ${k2.toFixed(2)} ${top.toFixed(2)} ${ex.toFixed(2)} ${top.toFixed(2)} L${ex.toFixed(2)} ${bot.toFixed(2)} C${k2.toFixed(2)} ${bot.toFixed(2)} ${k1.toFixed(2)} ${(1300 + (bot - 1300) * 0.3).toFixed(2)} 0 1300 Z`;
+    for (const e of [cp, shade, cast]) e.setAttribute('d', d);
+    body.setAttribute('transform', `translate(0 ${top.toFixed(4)}) scale(${Math.max(Math.abs(c), 0.0001).toFixed(5)} ${((bot - top) / 1300).toFixed(5)})`);
+    front.style.display = c > 0 ? '' : 'none'; back.style.display = c > 0 ? 'none' : '';
+    shade.setAttribute('opacity', 0.2 * sn);
+    cast.setAttribute('opacity', 0.35 * sn);
+    cast.setAttribute('transform', `translate(${(22 * sn).toFixed(3)} ${(30 * sn).toFixed(3)})`);
+  };
+  // the mood track: every change is a fade around its own moment; overlapping fades simply blend
+  const at = (keys, t) => { let m = MOODS.lamp; for (const k of keys) m = moodMix(m, MOODS[k.mood], ease(seg(t, k.t - k.fade / 2, k.t + k.fade / 2))); return m; };
+  const track = root.querySelector('.track');
+  const strip = (keys) => {
+    let h = '<span class="lab">light over time</span><div class="strip">';
+    for (let i = 0; i < 160; i++) { const m = at(keys, (i + 0.5) / 160 * DUR); h += `<i style="background:${mix(mix(m.c0, m.c1, 0.55), '#808080', m.d * 0.6)}"></i>`; }
+    track.innerHTML = h + `</div><div class="turn" style="left:${100 * T0 / DUR}%;width:${100 * (T1 - T0) / DUR}%"><span>page turn</span></div><div class="head"></div>`;
+  };
+  const variants = [
+    ['Hard switch (the blink)', 'What to avoid: the mood jumps in one frame in the middle of the turn. The strip shows a hard edge. This cannot happen once fades have a minimum length.', [{t: 4.1, mood: 'night', fade: 0.034}]],
+    ['Ease across the turn', 'The fade starts as the page lifts and ends just after it lands, about two and a half seconds. The movement of the page covers the change, so it reads as one gesture.', [{t: 4.1, mood: 'night', fade: 2.6}]],
+    ['Slow burn', 'The light starts changing well before the turn, while the old page is still being read, and finishes while the new one is drawn. Six seconds; you feel it more than you see it.', [{t: 4.4, mood: 'night', fade: 6}]],
+    ['Two changes close together', 'Evening to night to the lowest point within three seconds. The fades overlap and blend into one continuous slide; neither one snaps.', [{t: 3.6, mood: 'night', fade: 2.4}, {t: 5.2, mood: 'low', fade: 2.4}]],
+  ];
+  section('s2b', variants.map(([label, caption, keys]) => ({
+    label, caption, dur: DUR,
+    enter: () => strip(keys),
+    draw: (u) => {
+      turn(seg(u, T0, T1));
+      st.setTip(inkB.render(u - T1 - 0.2), 1);
+      st.mood(at(keys, u));
+      const head = track.querySelector('.head');
+      if (head) head.style.left = (100 * clamp(u / DUR, 0, 1)) + '%';
+    },
+  })));
+}
+
+/* ---------------- 3. themes ---------------- */
+function buildThemes() {
+  const root = document.getElementById('s3');
+  const names = Object.keys(SCENE.themes);
+  const st = makeStage(root.querySelector('.stage'), names.map((n) => ({bg: SCENE.themes[n].bg, paper: SCENE.themes[n].paper})));
+  const content = {walnut: STORY.forty, kitchen: STORY.morning, office: STORY.work, teen: STORY.calendar};
+  st.layers.forEach((L, i) => new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), content[names[i]]).render(1e9));
+  const op = names.map((_, i) => (i ? 0 : 1));
+  let from = op.slice();
+  const caption = {
+    walnut: 'Today\'s desk: dark walnut, brown leather, red ribbon, plain paper, used notes and pencil shavings.',
+    kitchen: 'The mother\'s story: light oak, a teal cloth cover with no stitching or metal corners, yellow ribbon, ruled paper with a margin, crayons and a child\'s drawing.',
+    office: 'A work story: pale laminate, a navy cover, blue ribbon, printed sheets, a keyboard, a phone, sticky notes and a staff badge.',
+    teen: 'A daughter\'s story: a pale painted desk, a lilac printed card cover with a pink ribbon, coloured pencils, stickers, washi tape, a scrunchie and a phone in a pastel case.',
+  };
+  section('s3', names.map((n, i) => ({
+    label: SCENE.themes[n].label + (i ? '' : ' (today)'), caption: caption[n], dur: 1.4,
+    enter: () => { from = op.slice(); },
+    draw: (u) => {
+      const e = ease(u / 1.2);
+      // the chosen desk fades in on top; the others stay underneath until it is fully there
+      st.layers.forEach((L, k) => { op[k] = k === i ? lerp(from[k], 1, e) : (e >= 1 ? 0 : from[k]); L.setAttribute('opacity', op[k]); });
+      st.fx.parentNode.insertBefore(st.layers[i], st.fx);
+    },
+  })));
+}
+
+/* ---------------- 3b. props, cover and paper ---------------- */
+/** the real seeded shuffle (src/book/props.ts): `want`, objects asked for by name (always on the
+ *  desk); `drop`, objects taken off it; `alt`, per-object options ({badge: 'man' | 'woman'}). The
+ *  same settings on a film (desk, propSeed, propsOn, propsOff, propOptions) draw the same desk. */
+function arrange(theme, seed, want = new Set(), drop = new Set(), alt = {}) {
+  const spec = {propSeed: seed, propsOn: [...want], propsOff: [...drop], propOptions: alt};
+  return {used: REAL.arrangeProps(theme, seed, spec.propsOn, spec.propsOff).spots.map((s) => s.id), svg: REAL.propsSVG(theme, spec)};
+}
+let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null;
+function buildProps() {
+  const root = document.getElementById('s3b');
+  const state = {desk: 'walnut', cover: 'brown', material: 'leather', band: true, ribbon: true, paper: 'plain', seed: 1, want: new Set(), drop: new Set(), alt: {badge: 'man'}};
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bare, book: SCENE.books['brown-leather'], paper: 'plain'}]);
+  const L = st.layers[0];
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.calendar).render(1e9);
+  const legend = root.querySelector('.legend'), cap = root.querySelector('.cap');
+  const show = () => {
+    L.querySelector('.bgI').setAttribute('href', SCENE.themes[state.desk].bare);
+    L.querySelector('.bookI').setAttribute('href', SCENE.books[`${state.cover}-${state.material}`]);
+    L.querySelector('.bandI').style.display = state.band ? '' : 'none';
+    const rib = L.querySelector('.ribI'); rib.setAttribute('href', SCENE.ribbons[state.cover]); rib.style.display = state.ribbon ? '' : 'none';
+    st.setPaper(state.paper);
+    const a = arrange(state.desk, state.seed, state.want, state.drop, state.alt);
+    L.querySelector('.propsG').innerHTML = a.svg;
+    legend.innerHTML = '';
+    for (const i of SCENE.lib.items.filter((x) => x.themes.includes(state.desk))) {
+      const b = document.createElement('button');
+      const on = a.used.includes(i.id);
+      b.className = on ? 'on' : ''; b.textContent = i.label; b.title = on ? 'Take it off the desk' : 'Put it on the desk';
+      b.onclick = () => { if (on) { state.want.delete(i.id); state.drop.add(i.id); } else { state.drop.delete(i.id); state.want.add(i.id); } show(); };
+      legend.appendChild(b);
+    }
+    cap.innerHTML = `<strong>${SCENE.themes[state.desk].label}, ${SCENE.covers[state.cover].label} ${SCENE.materials[state.material].label} cover, ${state.paper} paper, prop seed ${state.seed}</strong><span>The highlighted names are the objects on the desk now. Click a name to put that object on the desk or take it off; Shuffle deals a new arrangement and keeps your choices. There are seven places around the book, so a desk holds seven objects at most.</span>`;
+  };
+  propRow(root, 'desk', Object.entries(SCENE.themes).map(([k, v]) => [k, v.label]), 'walnut', (v) => { state.desk = v; state.want.clear(); state.drop.clear(); show(); });
+  propRow(root, 'cover colour', Object.entries(SCENE.covers).map(([k, v]) => [k, v.label, v.swatch]), 'brown', (v) => { state.cover = v; show(); });
+  propRow(root, 'cover type', Object.entries(SCENE.materials).map(([k, v]) => [k, v.label]), 'leather', (v) => { state.material = v; show(); });
+  propRow(root, 'elastic band', [[true, 'on'], [false, 'off']], true, (v) => { state.band = v; show(); });
+  propRow(root, 'ribbon marker', [[true, 'on'], [false, 'off']], true, (v) => { state.ribbon = v; show(); });
+  propRow(root, 'paper', [['plain', 'blank'], ['margin', 'blank with red line'], ['ruled', 'ruled'], ['grid', 'squared'], ['dots', 'dotted']], 'plain', (v) => { state.paper = v; show(); });
+  propRow(root, 'coffee spots (by the mug)', [[false, 'off'], [true, 'on']], false, (v) => { state.alt.coffee = v; if (v) { state.drop.delete('mug'); state.want.add('mug'); } show(); });
+  propRow(root, 'badge photo (office desk)', [['man', 'the man'], ['woman', 'the woman']], 'man', (v) => { state.alt.badge = v; if (state.desk === 'office') { state.drop.delete('badge'); state.want.add('badge'); } show(); });
+  const row = document.createElement('div');
+  row.className = 'prow';
+  row.innerHTML = '<code>propSeed</code><button class="go">Shuffle the desk</button>';
+  row.querySelector('button').onclick = () => { state.seed++; show(); };
+  root.querySelector('.props').appendChild(row);
+  PROPS_SHOT = (desk, cover, paper, seed, badge, material) => { if (cover === 'red') cover = 'oxblood'; Object.assign(state, {desk, cover, paper, seed: +seed}); if (material) state.material = material; state.band = state.ribbon = seed % 2 === 0; if (badge === 'coffee') { state.alt.coffee = true; state.want.add('mug'); } else if (badge) { state.alt.badge = badge; state.want.add('badge'); } show(); };
+  show();
+}
+
+/* ---------------- 0. what is already there ---------------- */
+function buildExisting() {
+  const root = document.getElementById('s0');
+  const v = root.querySelector('video'), chips = root.querySelector('.steps'), cap = root.querySelector('.cap');
+  const lab = STORY.lab;
+  const about = {
+    peel: 'One sheet folds over from its corner, with a highlight along the fold and a soft shadow on the page beneath. Settings: <code>flip</code> (frames per turn) and <code>flipGap</code> (pause between several turns in a row).',
+    riffle: 'Many sheets fan over the spine one after another, for time passing. Settings: <code>flipThrough: {sheets, perSheet, frames}</code>, in either direction.',
+    bulk: 'One thick block of pages swings over the spine in a single move. Settings: <code>bulk: {pages, frames}</code>, in either direction.',
+    tear: 'The page rips down by the spine, bends with the pull and slides off the desk, leaving a ragged stub that stays in later turns. Settings: <code>tear: {side, frames, mark}</code>.',
+  };
+  if (!SCENE.clip) { cap.innerHTML = '<strong>Clip not rendered</strong><span>Run <code>npm run mockups -- --clips</code> to render the BookLab clip.</span>'; return; }
+  v.src = SCENE.clip;
+  v.addEventListener('loadedmetadata', () => { v.currentTime = 1.5; }, {once: true}); // show a drawn page, not a black frame
+  let stop = Infinity;
+  v.ontimeupdate = () => { if (v.currentTime >= stop) { v.pause(); stop = Infinity; } };
+  const btns = lab.segs.map((g, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<b>${i + 1}</b>${g.label}`;
+    b.onclick = () => {
+      btns.forEach((x) => x.classList.toggle('on', x === b));
+      v.currentTime = Math.max(0, g.from - 12) / lab.fps; stop = (g.to + 24) / lab.fps; v.play();
+      cap.innerHTML = `<strong>${g.label}</strong><span>${about[g.kind]}</span>`;
+    };
+    chips.appendChild(b);
+    return b;
+  });
+  const all = document.createElement('button');
+  all.className = 'all'; all.textContent = '▶ Play the whole clip';
+  all.onclick = () => { btns.forEach((x) => x.classList.remove('on')); stop = Infinity; v.currentTime = 0; v.play(); cap.innerHTML = '<strong>The whole test book</strong><span>Every turn and tear the template has, one after another.</span>'; };
+  chips.appendChild(all);
+  cap.innerHTML = '<strong>Pick an animation</strong><span>Each button jumps to where it happens in the clip and plays just that part.</span>';
+}
+
+/* ---------------- 4. pencil tricks ---------------- */
+function buildTricks() {
+  const root = document.getElementById('s4');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  const inkL = L.querySelector('.inkL'), under = L.querySelector('.underL');
+  st.view(-500, 500, 1680);
+  const T = (text, x, y, size, color = INK) => ({side: 'left', text, x, y, size, color});
+  const text = (parent, s, x, y, size, color) => { const t = el('text', {x, y, 'font-family': 'Caveat', 'font-weight': 700, 'font-size': size, fill: color}, parent); t.textContent = s; return t; };
+  const groups = ['a', 'b', 'c', 'd'].map(() => ({g: el('g', {}, inkL), u: el('g', {}, under), fx: el('g', {}, st.fx)}));
+  const [A, B, C, D] = groups;
+  const only = (k) => groups.forEach((x, i) => { for (const e of [x.g, x.u, x.fx]) e.style.display = i === k ? '' : 'none'; });
+  const wob = (u, f, a) => a * (Math.sin(u * f) * 0.6 + Math.sin(u * f * 1.7 + 1) * 0.4);
+
+  /* a: the eraser */
+  const tal = (x, y) => `M${x} ${y} l-6 96 M${x + 26} ${y - 4} l-4 100 M${x + 52} ${y + 2} l-6 94 M${x + 78} ${y - 2} l-4 98 M${x - 22} ${y + 74} L${x + 100} ${y + 22}`;
+  el('path', {d: [0, 1, 2, 3].map((i) => tal(240 + i * 150, 160)).join(' '), fill: 'none', stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round'}, A.g);
+  text(A.g, 'His best run yet.', 230, 380, 66, INK);
+  const ROWS = 'M236 446 L742 432 L242 474 L748 462 L238 504 L744 494 L246 532 L736 524';
+  // the way a hand really rubs: short back-and-forth scrubs in patches, at changing angles, jumping
+  // about the word in no order (each seed is a different run)
+  const scrub = (seed) => {
+    const q = rng(seed), cells = [];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) cells.push([q(), 296 + i * 136 + (q() - 0.5) * 56, 448 + j * 58 + (q() - 0.5) * 22]);
+    cells.sort((a, b) => a[0] - b[0]);
+    let d = '';
+    for (const [, cx, cy] of cells) {
+      const ang = (q() - 0.5) * 1.3, n = 2 + Math.floor(q() * 3), half = 62 + q() * 40;
+      for (let k = 0; k < n; k++) {
+        const sgn = k % 2 ? 1 : -1;
+        d += `${d ? ' L' : 'M'}${(cx + Math.cos(ang) * half * sgn + (q() - 0.5) * 18).toFixed(1)} ${(cy + Math.sin(ang) * half * sgn + (k - (n - 1) / 2) * 15 + (q() - 0.5) * 10).toFixed(1)}`;
+      }
+    }
+    return d;
+  };
+  const RUB = scrub(4);
+  const mid = 'er' + (++uid);
+  const mask = el('mask', {id: mid, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1000, height: 1300}, A.g);
+  el('rect', {width: 1000, height: 1300, fill: '#fff'}, mask);
+  const rubM = el('path', {d: RUB, fill: 'none', stroke: '#000', 'stroke-width': 62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, mask);
+  const wipe = el('rect', {x: 180, y: 380, width: 640, height: 190, fill: '#000', opacity: 0}, mask); // the last specks go with the final strokes
+  const smudge = el('path', {d: RUB, fill: 'none', stroke: INK, 'stroke-width': 66, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.045, filter: 'url(#blur12)'}, A.u);
+  const ghost = text(A.u, 'Forty days.', 230, 512, 116, RED);
+  text(el('g', {mask: `url(#${mid})`}, A.g), 'Forty days.', 230, 512, 116, RED);
+  const rr = rng(77);
+  // what the rubbing leaves: dust, small curls and a few thick rolls, as around the desk eraser.
+  // Each lies under the word and appears when the eraser first passes near it.
+  const crumbs = Array.from({length: 54}, () => {
+    const ax = 230 + rr() * 520, ay = 430 + rr() * 90, kind = rr();
+    const x = ax + (rr() - 0.5) * 60, y = ay + 30 + rr() * 60, col = ['#cfcac1', '#a9a59e', '#8e8a86', '#b9b5ae', '#d99a96'][Math.floor(rr() * 5)]; // white rubber, grey with graphite, a little of the red it rubbed out
+    if (kind < 0.55) return {ax, ay, at: 1, e: el('circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: (1 + rr() * 1.8).toFixed(1), fill: col, opacity: 0}, A.g)};
+    const big = kind > 0.9, len = big ? 18 + rr() * 12 : 8 + rr() * 10, t = rr() * 6.283, b = (rr() - 0.5) * 12;
+    const d = `M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(t) * len * 0.5 - Math.sin(t) * b).toFixed(1)} ${(Math.sin(t) * len * 0.5 + Math.cos(t) * b).toFixed(1)} ${(Math.cos(t) * len).toFixed(1)} ${(Math.sin(t) * len).toFixed(1)}`;
+    return {ax, ay, at: 1, e: el('path', {d, fill: 'none', stroke: col, 'stroke-width': (big ? 4.5 + rr() * 2 : 2 + rr() * 1.6).toFixed(1), 'stroke-linecap': 'round', opacity: 0}, A.g)};
+  });
+  let rubLen = 0;
+  const setRub = (d) => {
+    for (const e of [rubM, smudge]) e.setAttribute('d', d);
+    rubLen = rubM.getTotalLength();
+    for (const e of [rubM, smudge]) e.setAttribute('stroke-dasharray', `${rubLen} ${rubLen + 10}`);
+    const pts = Array.from({length: 240}, (_, k) => rubM.getPointAtLength(rubLen * k / 239));
+    for (const c of crumbs) { const k = pts.findIndex((q) => Math.hypot(q.x - c.ax, q.y - c.ay) < 75); c.at = k < 0 ? 0.95 : k / 239; }
+  };
+  setRub(RUB);
+  const inkA = new Ink(el('g', {}, A.g), null, [T('Day one.', 230, 512, 116)], 0.75);
+  const eraser = el('g', {}, A.fx);
+  eraser.innerHTML = SCENE.eraser; // the same eraser that lies on the desk in the films
+  const ER = {trace: true, crumbs: true};
+  const stepA = (u) => {
+    only(0);
+    ghost.setAttribute('opacity', ER.trace ? 0.07 : 0); smudge.setAttribute('opacity', ER.trace ? 0.045 : 0);
+    const p = ease(seg(u, 1.2, 4.6));
+    for (const e of [rubM, smudge]) e.setAttribute('stroke-dashoffset', rubLen * (1 - p));
+    wipe.setAttribute('opacity', seg(p, 0.9, 1));
+    for (const c of crumbs) c.e.setAttribute('opacity', ER.crumbs ? 0.9 * seg(p, c.at, c.at + 0.04) : 0);
+    const P = rubM.getPointAtLength(p * rubLen);
+    const inn = ease(seg(u, 0.5, 1.2)), out = ease(seg(u, 4.6, 5.3));
+    const ex = lerp(lerp(1500, P.x, inn), 1500, out) - 1000, ey = lerp(lerp(120, P.y, inn), 760, out);
+    eraser.setAttribute('transform', `translate(${ex.toFixed(2)} ${ey.toFixed(2)}) rotate(${(-16 + (p > 0 && p < 1 ? wob(u, 26, 5) : 0)).toFixed(2)})`);
+    const tip = inkA.render(u - 5.5);
+    st.setTip(tip, 1);
+  };
+
+  /* b: the highlighter */
+  const inkB = new Ink(el('g', {}, B.g), null, [T("He hadn't been failing.", 180, 400, 82), T('He had been climbing.', 180, 540, 82)], 0.8);
+  const t2 = inkB.parts[1].tx;
+  const s = 'He had been '.length;
+  const hx0 = t2.getStartPositionOfChar(s).x - 14, hx1 = t2.getEndPositionOfChar(t2.textContent.length - 1).x + 16;
+  const hi = el('path', {d: `M${hx0} 516 Q${(hx0 + hx1) / 2} 506 ${hx1} 514`, fill: 'none', stroke: '#ffe14d', 'stroke-width': 78, opacity: 0.72, style: 'mix-blend-mode:multiply'}, B.u);
+  const hiLen = hi.getTotalLength();
+  hi.setAttribute('stroke-dasharray', `${hiLen} ${hiLen + 10}`);
+  const marker = el('g', {}, B.fx);
+  marker.innerHTML = `<g transform="rotate(-58)"><rect x="34" y="-34" width="330" height="68" rx="18" fill="#1a1008" opacity=".3" transform="translate(4 16)" filter="url(#dk-cast)"/>
+    <path class="mk-tip" d="M0 -20 L34 -30 L34 30 L0 20Z" fill="#ffe14d"/><rect x="34" y="-34" width="56" height="68" rx="6" fill="#3b3b3b"/><rect class="mk-body" x="90" y="-34" width="274" height="68" rx="16" fill="#f3c91c"/>
+    <rect x="90" y="-34" width="274" height="20" rx="10" fill="#fff" opacity=".3"/><rect x="90" y="16" width="274" height="18" rx="9" fill="#000" opacity=".12"/></g>`;
+  const tB = inkB.total;
+  const stepB = (u) => {
+    only(1);
+    st.setTip(inkB.render(u), 1 - seg(u, tB, tB + 0.3));
+    const p = ease(seg(u, tB + 1.0, tB + 2.1));
+    hi.setAttribute('stroke-dashoffset', hiLen * (1 - p));
+    const inn = ease(seg(u, tB + 0.3, tB + 1.0)), out = ease(seg(u, tB + 2.1, tB + 2.8));
+    const P = hi.getPointAtLength(p * hiLen);
+    marker.setAttribute('transform', `translate(${(lerp(lerp(700, P.x, inn), 900, out) - 1000).toFixed(2)} ${lerp(lerp(1500, P.y, inn), 1500, out).toFixed(2)})`);
+    marker.setAttribute('opacity', inn * (1 - seg(u, tB + 2.6, tB + 2.8)));
+  };
+
+  /* c: the colour wash */
+  const circ = (cx, cy, r) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const SUN = circ(520, 470, 150), SKY = 'M150 372 C300 300 520 356 700 312 C800 296 876 330 904 388 C876 470 916 560 872 652 C760 640 640 690 560 690 C420 700 300 650 138 704 C172 600 116 480 150 372Z';
+  const inkC = new Ink(el('g', {}, C.g), null, [
+    {side: 'left', d: 'M120 720 C300 640 420 700 560 690 S820 640 900 700', w: 7, speed: 60},
+    {side: 'left', d: SUN, w: 7, speed: 60},
+    {side: 'left', d: 'M520 290 v-50 M392 342 l-36 -36 M648 342 l36 -36 M340 470 h-50 M700 470 h50', w: 7, speed: 60},
+    T('Then the sun came up anyway.', 170, 900, 68),
+  ], 1);
+  const wash = (shape, color, op, bb, rough) => {
+    const mid = 'w' + (++uid);
+    const mk = el('mask', {id: mid, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1000, height: 1300}, C.u);
+    el('path', {d: shape, fill: '#fff'}, el('g', rough ? {filter: 'url(#washEdge)'} : {}, mk));
+    const g = el('g', {mask: `url(#${mid})`, style: 'mix-blend-mode:multiply'}, C.u);
+    const blob = el('circle', {r: 0, fill: color, opacity: op, filter: 'url(#washF)'}, g);
+    // uneven pigment: a second, patchy layer of the same colour, and a darker rim where the water dried
+    const tex = el('g', {opacity: 0}, g);
+    el('rect', {width: 1000, height: 1300, fill: color, filter: 'url(#washTex)'}, tex);
+    const edge = el('path', {d: shape, fill: 'none', stroke: color, 'stroke-width': 22, opacity: 0}, g);
+    return {blob, edge, tex, bb, R: 0};
+  };
+  const w1 = wash(SKY, '#f3bb93', 0.4, [120, 300, 910, 705], true), w2 = wash(SUN, '#f4b53f', 0.6, [370, 320, 670, 620], false);
+  // where the water starts: an edge, the middle, or a different random spot (and bleed pattern) every time
+  let washFrom = 'left';
+  const placeWash = () => {
+    const rnd = washFrom === 'random';
+    for (const f of ['washF', 'washEdge', 'washTex']) document.querySelector(`#${f} feTurbulence`).setAttribute('seed', rnd ? 1 + Math.floor(Math.random() * 900) : {washF: 7, washEdge: 3, washTex: 12}[f]);
+    for (const w of [w1, w2]) {
+      const [x0, y0, x1, y1] = w.bb, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const o = {left: [x0, my], right: [x1, my], top: [mx, y0], bottom: [mx, y1], centre: [mx, my], random: [lerp(x0, x1, Math.random()), lerp(y0, y1, Math.random())]}[washFrom];
+      w.blob.setAttribute('cx', o[0]); w.blob.setAttribute('cy', o[1]);
+      // far enough to reach the furthest corner, with room for the wobbly edge
+      w.R = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - o[0], y - o[1]))) + 130;
+    }
+  };
+  placeWash();
+  const tC = inkC.total;
+  const stepC = (u) => {
+    only(2);
+    st.setTip(inkC.render(u), 1 - seg(u, tC, tC + 0.3));
+    const a = seg(u, tC + 0.4, tC + 2.4), b = seg(u, tC + 1.6, tC + 3.4);
+    const grow = (k) => 1 - (1 - k) ** 2; // fast at first, slowing as the water spreads
+    w1.blob.setAttribute('r', w1.R * grow(a)); w1.edge.setAttribute('opacity', 0.28 * seg(a, 0.75, 1)); w1.tex.setAttribute('opacity', 0.3 * seg(a, 0.5, 1));
+    w2.blob.setAttribute('r', w2.R * grow(b)); w2.edge.setAttribute('opacity', 0.4 * seg(b, 0.75, 1)); w2.tex.setAttribute('opacity', 0.35 * seg(b, 0.5, 1));
+  };
+
+  /* d: the scribble-out */
+  text(D.g, 'His best run yet.', 230, 380, 66, INK);
+  text(D.g, 'Forty days.', 230, 512, 116, RED);
+  const r2 = rng(5);
+  let sd = 'M222 440';
+  for (let i = 1; i <= 34; i++) { const x = 222 + (i / 34) * 520 + (r2() - 0.5) * 46; sd += ` L${x.toFixed(1)} ${(i % 2 ? 560 - r2() * 34 : 398 + r2() * 34).toFixed(1)}`; }
+  const scr = el('path', {d: sd, fill: 'none', stroke: INK, 'stroke-width': 8.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.92}, D.g);
+  const slash = el('path', {d: 'M196 548 C380 500 560 470 786 424', fill: 'none', stroke: INK, 'stroke-width': 11, 'stroke-linecap': 'round'}, D.g);
+  const scrLen = scr.getTotalLength(), slLen = slash.getTotalLength();
+  scr.setAttribute('stroke-dasharray', `${scrLen} ${scrLen + 10}`); slash.setAttribute('stroke-dasharray', `${slLen} ${slLen + 10}`);
+  const dust = Array.from({length: 30}, () => el('circle', {cx: 230 + r2() * 520, cy: 560 + r2() * 60, r: 1 + r2() * 2.2, fill: INK, opacity: 0}, D.g));
+  const inkD = new Ink(el('g', {}, D.g), null, [T('He ripped the calendar', 230, 760, 68), T('off the wall.', 230, 850, 68)], 0.8);
+  let camShake = false;
+  const stepD = (u) => {
+    only(3);
+    const p = seg(u, 0.9, 2.5), q = ease(seg(u, 2.75, 2.95));
+    scr.setAttribute('stroke-dashoffset', scrLen * (1 - p)); slash.setAttribute('stroke-dashoffset', slLen * (1 - q));
+    dust.forEach((d, i) => d.setAttribute('opacity', 0.45 * seg(p, i / 30, i / 30 + 0.05)));
+    // the pencil always trembles; shaking the whole frame as well is optional (it swells and dies away, never starts at full strength)
+    const shake = camShake ? Math.sin(Math.PI * p) ** 0.6 || 0 : 0;
+    st.view(-500 + wob(u, 61, 5) * shake, 500 + wob(u, 47, 4) * shake, 1680);
+    let tip = inkD.render(u - 3.6), op = 1;
+    if (u < 0.9) { const P = scr.getPointAtLength(0); tip = {x: P.x - 1000, y: P.y}; op = seg(u, 0.4, 0.8); }
+    else if (p < 1) { const P = scr.getPointAtLength(p * scrLen); tip = {x: P.x - 1000 + wob(u, 90, 5), y: P.y + wob(u, 70, 5)}; }
+    else if (u < 2.95) { const P = slash.getPointAtLength(q * slLen); tip = {x: P.x - 1000, y: P.y}; }
+    else if (u < 3.6) { tip = {x: 786 - 1000, y: 424}; op = 1 - seg(u, 2.95, 3.3); }
+    st.setTip(tip, op);
+  };
+  const reset = () => st.view(-500, 500, 1680);
+  const S = section('s4', [
+    {label: 'Eraser', dur: 7.6, enter: reset, caption: 'The desk eraser rubs a line out, then the pencil writes over it. By default it leaves a faint ghost of the word, a graphite smudge and rubber crumbs; each can be switched off for a perfectly clean page. Made for "starting over": forty days becomes day one.', draw: stepA},
+    {label: 'Highlighter', dur: tB + 3.2, enter: reset, caption: 'After the pencil writes the line, a marker sweeps over the phrase that carries the point, in any colour you set. One per video at most, on the sentence you want remembered.', draw: stepB},
+    {label: 'Colour wash', dur: tC + 4, caption: 'Watercolour bleeds into a finished outline, spreading fast at first and then slowing, with pigment settling at the edge. It can start from any side, the middle, or a random spot with a different bleed pattern each time, so two washes never look alike.', enter: () => { reset(); placeWash(); }, draw: stepC},
+    {label: 'Scribble-out', dur: 6.2, enter: reset, caption: 'An angry zigzag with a heavier line, a trembling pencil and graphite dust, finished with one hard slash. The frame itself stays still unless you switch the shake on.', draw: stepD},
+  ]);
+  const HI = [['#ffe14d', 'yellow', '#f3c91c'], ['#a5e86c', 'green', '#6fc234'], ['#ff9ec4', 'pink', '#ee5f98'], ['#8fd4ff', 'blue', '#3d9fe0'], ['#ffb65c', 'orange', '#ee8a1c']];
+  propRow(root, 'erase pattern', [[4, 'chaotic 1'], [9, 'chaotic 2'], [23, 'chaotic 3'], [0, 'rows']], 4, (v) => { setRub(v ? scrub(v) : ROWS); S.go(0, false); });
+  propRow(root, 'erase trace', [[true, 'faint ghost and smudge'], [false, 'clean']], true, (v) => { ER.trace = v; S.go(0, false); });
+  propRow(root, 'erase crumbs', [[true, 'on'], [false, 'off']], true, (v) => { ER.crumbs = v; S.go(0, false); });
+  propRow(root, 'highlight color', HI.map(([c, n]) => [c, n, c]), '#ffe14d', (c) => {
+    hi.setAttribute('stroke', c); marker.querySelector('.mk-tip').setAttribute('fill', c); marker.querySelector('.mk-body').setAttribute('fill', HI.find((x) => x[0] === c)[2]); S.go(1, false); });
+  propRow(root, 'wash from', ['left', 'right', 'top', 'bottom', 'centre', 'random'].map((d) => [d, d]), 'left', (d) => { washFrom = d; S.go(2, false); });
+  propRow(root, 'scribble shake', [[false, 'off'], [true, 'on']], false, (v) => { camShake = v; S.go(3, false); });
+}
+
+/* ---------------- 5. ambient ---------------- */
+function buildAmbient() {
+  const root = document.getElementById('s5');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.calendar).render(1e9);
+  // steam over the mug (bottom left corner)
+  // each wisp is drawn twice: its soft shadow on the paper (down-right, like every shadow here) and
+  // the pale wisp itself, which only shows against the dark coffee and wood
+  const steamG = el('g', {}, st.fx);
+  const steamSh = el('g', {filter: 'url(#blur18)'}, steamG), steamIn = el('g', {filter: 'url(#blur18)'}, steamG);
+  const rs = rng(9);
+  const puffs = Array.from({length: 8}, (_, i) => ({s: el('ellipse', {fill: '#3a2a1a'}, steamSh), e: el('ellipse', {fill: '#fff'}, steamIn), ph: i / 8, x: -1300 + rs() * 90, sway: rs() * 6.28, sp: 0.8 + rs() * 0.4}));
+  const steam = (u, k) => { steamG.setAttribute('opacity', k); for (const p of puffs) {
+    const ph = (u / 5.5 * p.sp + p.ph) % 1, a = Math.sin(Math.PI * ph) ** 1.5;
+    const x = p.x + 120 * ph + 26 * Math.sin(p.sway + ph * 5), y = 1390 - 260 * ph, rx = 24 + 60 * ph, ry = 30 + 76 * ph;
+    for (const [e, dx, dy, o] of [[p.s, 34, 46, 0.2], [p.e, 0, 0, 0.5]]) { e.setAttribute('cx', x + dx); e.setAttribute('cy', y + dy); e.setAttribute('rx', rx); e.setAttribute('ry', ry); e.setAttribute('opacity', o * a); } } };
+  // pencil shavings: single curls, each a different size and turn, dropping from the desk pencil's
+  // tip and settling beside the three that are already there
+  const TIP = {x: 1272, y: 792};
+  // each curl falls like a leaf, not down a line: a draught carries it off to one side and back, it
+  // sways as it comes down, turns over, and looks a little bigger while it is still in the air
+  const sr = rng(61);
+  const shav = SCENE.shav.map((c) => { const g = el('g', {opacity: 0}, st.fx); g.innerHTML = c.svg;
+    return {g, ...c, wind: (sr() < 0.5 ? -1 : 1) * (120 + sr() * 220), lift: -60 - sr() * 160, sway: 30 + sr() * 50, beats: 1.5 + sr() * 2, ph: sr() * 6.28, spin: (sr() < 0.5 ? -1 : 1) * (120 + sr() * 240)}; });
+  const shavings = (n) => shav.forEach((c, i) => {
+    const k = clamp((n - i) / 1.5, 0, 1), e = ease(k), air = 1 - e;
+    // from the pencil's tip to where it lies, bowed out by the draught, with a sway that dies away as it lands
+    const mx = (TIP.x + c.x) / 2 + c.wind, my = (TIP.y + c.y) / 2 + c.lift;
+    const x = air * air * TIP.x + 2 * e * air * mx + e * e * c.x + c.sway * Math.sin(c.ph + k * 6.283 * c.beats) * air * Math.sin(Math.PI * k);
+    const y = air * air * TIP.y + 2 * e * air * my + e * e * c.y;
+    c.g.setAttribute('opacity', seg(k, 0, 0.12));
+    c.g.setAttribute('transform', `translate(${(x - c.x).toFixed(3)} ${(y - c.y).toFixed(3)}) rotate(${(c.spin * air + 16 * Math.sin(c.ph + k * 9) * air).toFixed(3)} ${c.x} ${c.y}) translate(${c.x} ${c.y}) scale(${(1 + 0.22 * Math.sin(Math.PI * Math.min(1, k * 1.15)) * air).toFixed(4)}) translate(${-c.x} ${-c.y})`);
+  });
+  // light through a window, with rain on the glass: beads that sit, then run down in fits and leave a
+  // trail that fades. Everything is a shadow of the glass, so it is soft and stays inside the panes.
+  const WIN = {
+    'top left': 'translate(-1180 -560) rotate(20) skewX(-14)',
+    'left': 'translate(-1640 150) rotate(6) skewX(-10) scale(.95)',
+    'top': 'translate(-360 -800) rotate(34) skewX(-18)',
+    'wide': 'translate(-1330 -660) rotate(18) skewX(-14) scale(1.5)',
+  };
+  // the window's glass, as the patches of light it throws (in a box 1340 wide, 1140 high)
+  const box = (x, y, w, h) => `M${x} ${y} h${w} v${h} h${-w}Z`;
+  const quad = (sx, sy) => { const cx = 670, cy = 570, R = 540, g = 30, k = Math.sqrt(R * R - g * g); // a quarter of a round window
+    return `M${cx + sx * g} ${cy + sy * g} L${cx + sx * g} ${cy + sy * k} A${R} ${R} 0 0 ${sx * sy > 0 ? 1 : 0} ${cx + sx * k} ${cy + sy * g}Z`; };
+  const SHAPES = {
+    'four panes': [box(0, 0, 640, 540), box(700, 0, 640, 540), box(0, 600, 640, 540), box(700, 600, 640, 540)],
+    'six panes': [0, 396, 792].flatMap((y) => [box(0, y, 640, 346), box(700, y, 640, 346)]),
+    'arched': ['M0 340 V300 A670 300 0 0 1 640 0.3 V340Z', 'M700 340 V0.3 A670 300 0 0 1 1340 300 V340Z', box(0, 400, 640, 740), box(700, 400, 640, 740)],
+    'round': [quad(-1, -1), quad(1, -1), quad(-1, 1), quad(1, 1)],
+    'blinds': Array.from({length: 12}, (_, i) => box(0, i * 95, 1340, 57)),
+  };
+  const cid = 'pn' + (++uid);
+  const defs = el('defs', {}, st.fxTop);
+  defs.innerHTML = `<clipPath id="${cid}"></clipPath><filter id="${cid}-b" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>`;
+  const clip = defs.querySelector('clipPath');
+  const winG = el('g', {opacity: 0}, st.fxTop);
+  const winLight = el('g', {filter: 'url(#blur12)', style: 'mix-blend-mode:screen'}, winG);
+  let tint = [];
+  const setShape = (name) => {
+    winLight.innerHTML = ''; clip.innerHTML = '';
+    tint = SHAPES[name].map((d) => { el('path', {d}, clip); return el('path', {d, fill: '#cfe0ff'}, winLight); });
+  };
+  setShape('four panes');
+  // a lightning flash: the whole room jumps bright and falls back over a fifth of a second, usually
+  // with a second, weaker flicker; it rises over a couple of frames, never in one
+  const flashG = el('rect', {x: -2400, y: -1000, width: 4800, height: 3400, fill: '#dfe8ff', opacity: 0, style: 'mix-blend-mode:screen'}, st.fxTop);
+  const STRIKES = [[1.9, 1], [2.12, 0.55], [5.3, 0.8], [5.46, 0.4]];
+  const flash = (u) => STRIKES.reduce((a, [t, k]) => { const dt = (u % 7) - t; return dt <= 0 ? a : a + k * (1 - Math.exp(-dt / 0.03)) * Math.exp(-dt / 0.2); }, 0);
+  let storm = false, rainK = 0.34;
+  AMBIENT_SHOT = (shape, on) => { setShape(shape); storm = on; };
+  const rainG = el('g', {opacity: 0, style: 'mix-blend-mode:multiply'}, winG);
+  const rainIn = el('g', {'clip-path': `url(#${cid})`, filter: `url(#${cid}-b)`}, rainG);
+  const rr = rng(23);
+  for (let i = 0; i < 90; i++) el('ellipse', {cx: rr() * 1340, cy: rr() * 1140, rx: 2 + rr() * rr() * 9, ry: 2.5 + rr() * rr() * 12, fill: '#0b1020', opacity: 0.16 + rr() * 0.22}, rainIn);
+  // every running drop is its own: where it starts, how far and how fast it runs, how much it leans
+  // and wanders, how thick it is, and how its trail breaks up behind it
+  const runners = Array.from({length: 30}, () => { const wide = 3 + rr() * rr() * 7, gap = rr();
+    return {trail: el('path', {fill: 'none', stroke: '#0b1020', 'stroke-width': wide.toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        ...(gap > 0.45 ? {'stroke-dasharray': `${(30 + rr() * 120).toFixed(0)} ${(6 + rr() * 30).toFixed(0)} ${(8 + rr() * 40).toFixed(0)} ${(10 + rr() * 50).toFixed(0)}`} : {})}, rainIn),
+      head: el('ellipse', {fill: '#0b1020'}, rainIn), wide,
+      x: (rr() < 0.5 ? rr() * rr() : 1 - rr() * rr()) * 1340, y: rr() * 760, len: 120 + rr() * rr() * 1000, T: 4 + rr() * 9, ph: rr(),
+      lean: (rr() - 0.5) * 0.3, a1: 4 + rr() * 26, w1: 40 + rr() * 110, a2: rr() * 8, w2: 14 + rr() * 30, wig: rr() * 6.28}; });
+  const setWindow = (name) => { for (const g of [winLight, rainG]) g.setAttribute('transform', WIN[name]); };
+  setWindow('top left');
+  const win = (u, k, rain, color) => {
+    const fl = storm ? flash(u) * rain : 0; // lightning only with the rain
+    winG.setAttribute('opacity', Math.min(1, k * (1 + 0.05 * Math.sin(u * 0.9)) * (1 + 2.4 * fl))); // clouds passing: the light breathes a little
+    flashG.setAttribute('opacity', 0.13 * fl);
+    tint.forEach((p) => p.setAttribute('fill', color)); rainG.setAttribute('opacity', rain * rainK); // the rain is a hint on the glass; the drawing must stay easy to read
+    if (rain <= 0) return;
+    for (const d of runners) {
+      const c = (u / d.T + d.ph) % 1;
+      // 0-0.5 a bead gathers, 0.5-0.82 it runs in fits, 0.82-1 its trail dries
+      const q = seg(c, 0.5, 0.82), run = d.len * (0.45 * q + 0.55 * q * q + 0.035 * Math.sin(q * 18) * q * (1 - q) * 4);
+      const xAt = (dy) => d.x + d.lean * dy + d.a1 * Math.sin(d.wig + dy / d.w1) + d.a2 * Math.sin(dy / d.w2);
+      let path = `M${xAt(0).toFixed(1)} ${d.y.toFixed(1)}`;
+      for (let dy = 14; dy < run; dy += 14) path += ` L${xAt(dy).toFixed(1)} ${(d.y + dy).toFixed(1)}`;
+      path += ` L${xAt(run).toFixed(1)} ${(d.y + run).toFixed(1)}`;
+      const life = seg(c, 0, 0.12) * (1 - seg(c, 0.82, 1));
+      d.trail.setAttribute('d', path); d.trail.setAttribute('opacity', 0.36 * life);
+      const grow = seg(c, 0, 0.5);
+      d.head.setAttribute('cx', xAt(run)); d.head.setAttribute('cy', d.y + run); d.head.setAttribute('rx', (0.6 + 0.5 * grow) * d.wide); d.head.setAttribute('ry', (0.8 + 0.9 * grow) * d.wide); d.head.setAttribute('opacity', 0.62 * life);
+    }
+  };
+  // a tea light on the notes to the left of the book: a foil cup, a pool of wax, a flame that wavers,
+  // and the warm light it throws, which wavers with it
+  const CANDLE = {x: -1186, y: 640};
+  const SPOTS5 = {'left': [-1186, 640], 'top left': [-1190, 120], 'bottom left': [-1176, 1090]};
+  const candleG = el('g', {opacity: 0, transform: `translate(${CANDLE.x} ${CANDLE.y})`}, st.fx);
+  candleG.innerHTML = `<circle r="74" fill="#1a1008" opacity=".45" transform="translate(12 18)" filter="url(#dk-cast)"/>
+    <circle r="72" fill="#c9ccd1"/><circle r="72" fill="none" stroke="#8d9299" stroke-width="5"/><circle r="66" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+    <circle r="60" fill="#f6f0dc"/><circle r="60" fill="none" stroke="#d9cfae" stroke-width="3"/><circle r="26" fill="#efe2b8" opacity=".8"/>
+    <circle class="halo" r="46" fill="#ffb347" opacity=".55" filter="url(#blur12)"/><ellipse class="flame" rx="10" ry="15" fill="#fff6d0"/><circle r="3.5" fill="#3a2a1a"/>`;
+  const halo = candleG.querySelector('.halo'), flame = candleG.querySelector('.flame');
+  // spilt wax: a few drops set hard on the notes round the cup, each an uneven blob with a highlight
+  const wr = rng(41);
+  const waxG = el('g', {}, candleG);
+  candleG.insertBefore(waxG, candleG.firstChild);
+  // flat, uneven splashes close to the cup, a few run into short drips; thin enough that the paper's
+  // lines still show at their edges. Never on the book, which lies to the right.
+  const splash = (r, n = 9) => { const pts = Array.from({length: n}, (_, k) => { const a = (k / n) * 6.283, q = r * (0.62 + wr() * 0.6); return [Math.cos(a) * q, Math.sin(a) * q]; });
+    return pts.map((p, k) => { const nx = pts[(k + 1) % n], mx = (p[0] + nx[0]) / 2, my = (p[1] + nx[1]) / 2; return `${k ? '' : `M${((pts[n - 1][0] + p[0]) / 2).toFixed(1)} ${((pts[n - 1][1] + p[1]) / 2).toFixed(1)} `}Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; }).join(' ') + 'Z'; };
+  waxG.innerHTML = Array.from({length: 11}, () => { let x, y, tries = 0;
+    do { const a = wr() * 6.283, d = 84 + wr() * wr() * 90; x = Math.cos(a) * d; y = Math.sin(a) * d; } while (x > 40 && ++tries < 40);
+    const d = splash(4 + wr() * wr() * 13), drip = wr() < 0.3 ? ` M0 0 q${((wr() - 0.5) * 8).toFixed(1)} ${(10 + wr() * 14).toFixed(1)} 0 ${(18 + wr() * 22).toFixed(1)}` : '';
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(wr() * 360).toFixed(0)})"><path d="${d}" fill="#1a1008" opacity=".32" transform="translate(2 3)"/>
+      <path d="${d}" fill="#f6f0dc"/><path d="${d}" fill="none" stroke="#b8a878" stroke-width="1.4"/>${drip ? `<path d="${drip}" fill="none" stroke="#f1e9d2" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>` : ''}</g>`; }).join('');
+  let waxOn = true, mothOn = true;
+  // a long, dark fall-off of light shows as faint rings (too few shades of brown to go round); fine
+  // grain over it, about a pixel across, breaks the rings up
+  el('defs', {}, st.fxTop).innerHTML = '<filter id="s5-dither" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.36" numOctaves="1" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>';
+  const dither = el('rect', {x: -VW0 / 2, y: CY - VH0 / 2, width: VW0, height: VH0, fill: '#fff', filter: 'url(#s5-dither)', opacity: 0}, st.fxTop);
+  const waver = (u) => 0.5 * Math.sin(u * 9.1) + 0.3 * Math.sin(u * 14.7 + 1) + 0.2 * Math.sin(u * 23.3 + 2); // -1..1
+  // a moth that comes in from the right, circles the flame once and leaves, its shadow below it
+  const mothG = el('g', {opacity: 0}, st.fx);
+  mothG.innerHTML = `<g class="sh" filter="url(#dk-cast)" opacity=".3"><ellipse rx="26" ry="14" fill="#1a1008"/></g>
+    <g class="body"><path class="wl" d="M0 0 L-34 -22 Q-44 0 -30 20Z" fill="#cdbfa3" stroke="#8d7f66" stroke-width="2"/><path class="wr" d="M0 0 L34 -22 Q44 0 30 20Z" fill="#cdbfa3" stroke="#8d7f66" stroke-width="2"/>
+    <ellipse rx="6" ry="16" fill="#6e604a"/><path d="M-3 -14 q-8 -12 -14 -10 M3 -14 q8 -12 14 -10" fill="none" stroke="#6e604a" stroke-width="1.6"/></g>`;
+  // the moth's way: in from beyond the right edge of the frame, once round the flame, out beyond the
+  // left edge. It is never just there: it always flies in from outside the picture.
+  const mothAt = (q) => { const C = CANDLE;
+    const P = [[1640, C.y - 420], [1500, C.y - 380], [600, C.y - 200], [-200, C.y - 70], [C.x + 430, C.y + 60], [C.x + 190, C.y - 30], [C.x + 30, C.y - 180], [C.x - 150, C.y - 40],
+      [C.x - 20, C.y + 140], [C.x + 160, C.y + 40], [C.x + 60, C.y - 150], [C.x - 110, C.y - 250], [-1520, C.y - 420], [-1660, C.y - 460]];
+    const f = clamp(q, 0, 1) * (P.length - 3), i = Math.min(P.length - 4, Math.floor(f)), t = f - i;
+    const at = (k) => { const [a, b, c, d] = [P[i][k], P[i + 1][k], P[i + 2][k], P[i + 3][k]]; // a smooth curve through the points
+      return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); };
+    return {x: at(0) + 16 * Math.sin(q * 70), y: at(1) + 12 * Math.sin(q * 53 + 1)};
+  };
+  const setCandle = (name) => { [CANDLE.x, CANDLE.y] = SPOTS5[name]; candleG.setAttribute('transform', `translate(${CANDLE.x} ${CANDLE.y})`); };
+  CANDLE_SHOT = setCandle;
+  const candle = (u, k) => {
+    candleG.setAttribute('opacity', k); waxG.style.display = waxOn ? '' : 'none'; dither.setAttribute('opacity', k);
+    const w = waver(u);
+    flame.setAttribute('transform', `translate(${(2.5 * w).toFixed(3)} ${(1.5 * waver(u + 3)).toFixed(3)}) scale(${(1 + 0.08 * w).toFixed(4)} ${(1 - 0.1 * w).toFixed(4)})`);
+    halo.setAttribute('opacity', 0.5 + 0.12 * w);
+    const q = seg(u, 1.2, 7.4);
+    mothG.setAttribute('opacity', mothOn ? k : 0);
+    const P = mothAt(q), N = mothAt(Math.min(1, q + 0.004)), dir = Math.atan2(N.y - P.y, N.x - P.x) * 180 / Math.PI + 90;
+    const flap = 0.55 + 0.45 * Math.sin(u * 46);
+    mothG.querySelector('.body').setAttribute('transform', `translate(${P.x.toFixed(2)} ${P.y.toFixed(2)}) rotate(${dir.toFixed(2)})`);
+    mothG.querySelector('.wl').setAttribute('transform', `scale(${flap.toFixed(3)} 1)`); mothG.querySelector('.wr').setAttribute('transform', `scale(${flap.toFixed(3)} 1)`);
+    mothG.querySelector('.sh').setAttribute('transform', `translate(${(P.x + 46).toFixed(2)} ${(P.y + 64).toFixed(2)})`);
+  };
+  // the flame's waver shows as the glow brightening and dimming; the pool itself keeps its size, so
+  // the light's fall-off stays put on the page
+  const candleMood = (u) => { const w = waver(u); return {x: CANDLE.x, y: CANDLE.y, r: 2300, c0: '#ffe4b4', c1: '#4a3a36', g: '#ffb45e', ga: 0.2 + 0.04 * w, d: 0.1}; };
+  let c0 = {...st.cam}, m0 = MOODS.day, mCur = MOODS.day, lv0 = [0, 0, 0, 0], lv = [0, 0, 0, 0], cd0 = 0, cd = 0;
+  const enter = () => { c0 = {...st.cam}; m0 = mCur; lv0 = lv.slice(); cd0 = cd; };
+  // lv: steam, window light, rain, shavings (0..3 heaps)
+  const frame = (u, cam, mood, target, winColor, grow, candleOn = 0) => {
+    const e = ease(u / 1.4);
+    st.view(lerp(c0.cx, cam.cx, e), lerp(c0.cy, cam.cy, e), lerp(c0.w, cam.w, e));
+    mCur = moodMix(m0, mood, e); st.mood(mCur);
+    lv = lv0.map((v, i) => lerp(v, target[i], e));
+    if (grow) lv[3] = Math.max(lv0[3], clamp((u - 1.2) / 0.8, 0, 8.5));
+    steam(u, lv[0]); win(u, lv[1], lv[2], winColor); shavings(lv[3]);
+    cd = lerp(cd0, candleOn, e); candle(u, cd);
+  };
+  const FULL = {cx: 0, cy: CY, w: VW0};
+  const S5 = section('s5', [
+    {label: 'Steam from the mug', dur: 6, loop: true, enter, caption: 'Soft steam drifts up from the coffee, casting a faint moving shadow on the notes beside it. Only the corner of the mug is in shot today, so this would read better with the mug moved a little further into the frame.', draw: (u) => frame(u, {cx: -700, cy: 1100, w: 1250}, MOODS.lamp, [1, 0, 0, 0], '#cfe0ff')},
+    {label: 'Shavings pile up', dur: 9.5, loop: true, enter, caption: 'Single curls, each a different size, drop from the tip of the desk pencil the way a leaf falls (carried sideways by a draught, swaying, turning over) and settle beside the ones already there, staying on the notes and clear of the book and the eraser. In the film they would arrive minutes apart, one for each stretch of drawing.', draw: (u) => frame(u, {cx: 760, cy: 960, w: 1150}, MOODS.day, [0, 0, 0, 0], '#cfe0ff', true)},
+    {label: 'Window light and rain', dur: 7, loop: true, enter, caption: 'Moonlight falls through a window onto the desk. Beads of rain gather on the glass, run down in fits and leave trails that fade, all as soft shadows inside the panes. The window can be placed anywhere along the top and left, where the light comes from, in five shapes, and the storm setting adds lightning: a bright flash with a weaker second flicker, twice in this loop.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.3, 1, 8.5], '#cfe0ff')},
+    {label: 'Candle and a moth', dur: 8, loop: true, enter, caption: 'A tea light on the notes beside the book for night scenes: the flame wavers and so does the warm pool of light it throws, with the rest of the desk falling into dark. Drops of spilt wax lie round the cup. Once, a moth flies in from beyond the right edge of the frame, circles the flame and leaves past the left edge, its shadow sliding under it. In the film the moth would cross once per scene, on a story mark or from a seed.', draw: (u) => frame(u, FULL, candleMood(u), [0, 0, 0, 8.5], '#cfe0ff', false, 1)},
+    {label: 'All together, at dawn', dur: 7, loop: true, enter, caption: 'The real framing with everything on at its intended, quiet strength: dawn light through the window, steam in the corner, shavings by the eraser. If you notice it straight away, it is too strong.', draw: (u) => frame(u, FULL, MOODS.dawn, [1, 0.16, 0, 8.5], '#ffe2b0')},
+  ]);
+  propRow(root, 'window', Object.keys(WIN).map((k) => [k, k]), 'top left', (k) => { setWindow(k); lv = [lv[0], 0, 0, lv[3]]; S5.go(2, false); });
+  propRow(root, 'window shape', Object.keys(SHAPES).map((k) => [k, k]), 'four panes', (k) => { setShape(k); lv = [lv[0], 0, 0, lv[3]]; S5.go(2, false); });
+  propRow(root, 'candle at', Object.keys(SPOTS5).map((k) => [k, k]), 'left', (k) => { setCandle(k); S5.go(3, false); });
+  propRow(root, 'candle wax spots', [[true, 'on'], [false, 'off']], true, (v) => { waxOn = v; S5.go(3, false); });
+  propRow(root, 'moth', [[true, 'on'], [false, 'off']], true, (v) => { mothOn = v; S5.go(3, false); });
+  propRow(root, 'rain', [[0.34, 'light'], [0.6, 'medium'], [1, 'heavy']], 0.34, (v) => { rainK = v; S5.go(2, false); });
+  propRow(root, 'storm', [[false, 'rain only'], [true, 'rain and lightning']], false, (v) => { storm = v; S5.go(2, false); });
+}
+
+/* ---------------- 6. other surfaces ---------------- */
+function buildSurfaces() {
+  const root = document.getElementById('s6');
+  const svg = el('svg', {class: 'main', preserveAspectRatio: 'xMidYMid slice'}, root.querySelector('.stage'));
+  svg.innerHTML = `<defs>
+      <linearGradient id="s6-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".5" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5f666e"/></linearGradient>
+      <pattern id="s6-tx-linen" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 3 H13 M0 9.5 H13" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/><path d="M3 0 V13 M9.5 0 V13" stroke="#000" stroke-opacity=".34" stroke-width="2.4"/></pattern>
+      <pattern id="s6-tx-pebble" width="26" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="5" fill="#000" fill-opacity=".26"/><circle cx="19" cy="18" r="5.6" fill="#000" fill-opacity=".22"/><circle cx="4.6" cy="4.6" r="2.2" fill="#fff" fill-opacity=".24"/><circle cx="17.6" cy="16.6" r="2.4" fill="#fff" fill-opacity=".2"/></pattern>
+      <pattern id="s6-chamois" width="22" height="20" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#8f6c3a" fill-opacity=".35"/><circle cx="16" cy="14" r="1.8" fill="#8f6c3a" fill-opacity=".3"/><circle cx="12" cy="4" r="1.1" fill="#fff" fill-opacity=".25"/><circle cx="3" cy="15" r="1.2" fill="#fff" fill-opacity=".2"/></pattern>
+      <linearGradient id="s6-roll" x1="0" x2="1"><stop offset="0" stop-color="#cfcbbf"/><stop offset=".4" stop-color="#fbfaf6"/><stop offset=".7" stop-color="#ece9e0"/><stop offset="1" stop-color="#bdb8aa"/></linearGradient>
+      <filter id="s6-goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="13" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"/></filter>
+      <radialGradient id="s6-water"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".7" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="s6-lift" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+      <linearGradient id="s6-curl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity=".05"/><stop offset=".74" stop-color="#fff" stop-opacity=".35"/><stop offset=".92" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+      <linearGradient id="s6-metalV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".5" stop-color="#9aa1a9"/><stop offset="1" stop-color="#5f666e"/></linearGradient>
+      <linearGradient id="s6-brush" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <pattern id="s6-weave" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#efe8d8"/><path d="M0 2 H9 M0 6.5 H9" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><path d="M2 0 V9 M6.5 0 V9" stroke="#b9ab8c" stroke-opacity=".35" stroke-width="1.6"/></pattern>
+      <pattern id="s6-linen" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#1f1d1c"/><path d="M0 1.5 H7 M0 5 H7" stroke="#fff" stroke-opacity=".09" stroke-width="1.4"/><path d="M1.5 0 V7 M5 0 V7" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/></pattern>
+    </defs>
+    <image href="${SCENE.themes.walnut.bare}" x="${-VW0 / 2}" y="${CY - VH0 / 2}" width="${VW0}" height="${VH0}" preserveAspectRatio="none"/>
+    <g class="surf"></g>
+    <g class="tip" opacity="0"><path d="M0 0 L10 -26 L26 -20 Z" fill="#e8c9a0"/><path d="M0 0 L4 -10 L10 -8 Z" fill="${INK}"/><path d="M10 -26 L70 -176 L86 -170 L26 -20 Z" fill="#f2b33d"/><path d="M70 -176 L78 -196 L94 -190 L86 -170 Z" fill="#d87a8a"/><path d="M10 -26 L70 -176" stroke="#d99a2b" stroke-width="3"/></g>
+    ${SCENE.vignette}`;
+  const host = svg.querySelector('.surf'), tipEl = svg.querySelector('.tip');
+  const view = (cx, cy, w) => svg.setAttribute('viewBox', `${(cx - w / 2).toFixed(3)} ${(cy - w * 9 / 32).toFixed(3)} ${w.toFixed(3)} ${(w * 9 / 16).toFixed(3)}`);
+  const L1 = (items) => items.filter((it) => it.side === 'left');
+  // a sheet of paper x..x+w, y..y+h with its shadow, and a place for the drawing (a page 1000 x 1300)
+  const sheet = (x, y, w, h, fill = PAPER, ink = `translate(${x} ${y})`) => `<g class="shd"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a1008" opacity=".4" transform="translate(7 10)" filter="url(#dk-cast)"/>
+    <rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" fill="#1a1008" opacity=".3" filter="url(#dk-cast)"/></g>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#d6d0c0" stroke-width="1.2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#grain)" opacity=".06" style="mix-blend-mode:multiply"/><g class="ink" transform="${ink}"></g>`;
+  const grp = (parent, html, attrs = {}) => { const g = el('g', attrs, parent); g.innerHTML = html; return g; };
+  const show = (e, on) => { e.style.display = on ? '' : 'none'; };
+  // sheet i of n starting one after another, each taking `span` of the whole move: a small span is a
+  // flip-through (one by one), a span near 1 is a block (all together, a hair apart, so its edges show)
+  const stag = (p, i, n, span) => clamp((p - (i / (n - 1)) * (1 - span)) / span, 0, 1);
+  const SPAN = {riffle: 0.38, bulk: 0.93};
+  const ragged = (x0, y0, len, vertical, amp = 1) => { let d = ''; for (let k = 0; k <= len; k += 26) { const w = amp * (5 + 7 * Math.abs(Math.sin(k * 0.37)) + 4 * Math.sin(k * 0.11) + (amp > 1 ? 3 * Math.sin(k * 1.3) : 0)); d += vertical ? ` L${(x0 + w).toFixed(1)} ${y0 + k}` : ` L${x0 + k} ${(y0 + w).toFixed(1)}`; } return d; };
+
+  /* one sheet at a time, in book coordinates (the page is -1000..0, 0..1300) */
+  let waterOn = false; // water thrown at the canvas before the wipe
+  let wipeStyle = 'straight', cleaner = 'chamois';
+  let wipeFrom = 'left', wipeRuns = 'near', wipeN = 3; // how the canvas is wiped clean
+  let lieK = 1; // loose sheets lie at their own slight angles (1) or dead straight (0)
+  let tearCut = 'v'; // a loose sheet torn down the middle ('v') or across it ('h')
+  let sheetSide = 1; // which way loose sheets leave the pile: 1 right, -1 left
+  const stack = (g) => {
+    const tones = ['#e9e3d4', '#ede8da', '#f1ecdf', '#f4f0e5'], rot = [-2.4, 1.7, -1.1, 2.2], dx = [16, -12, 9, -7], dy = [12, -7, 13, 5];
+    grp(g, tones.map((c, i) => `<g transform="rotate(${rot[i]} -500 650) translate(${dx[i]} ${dy[i]})"><rect x="-1000" width="1000" height="1300" fill="#1a1008" opacity=".3" transform="translate(9 14)" filter="url(#dk-paperShadow)"/><rect x="-1000" width="1000" height="1300" fill="${c}"/></g>`).join(''));
+    const next = grp(g, sheet(-1000, 0, 1000, 1300));
+    // drawn lowest first, so mids[0] lies right under the top sheet and leaves right after it
+    const mids = [0, 1, 2, 3].map(() => grp(g, sheet(-1000, 0, 1000, 1300))).reverse();
+    const id = 'sk' + (++uid), top = el('g', {}, g), inner = grp(top, sheet(-1000, 0, 1000, 1300), {id});
+    // torn in two: the same sheet shown as two halves either side of a ragged line
+    const edge = (y) => -500 + 16 * Math.sin(y / 37) + 9 * Math.sin(y / 13);
+    let mid = ''; for (let y = -20; y <= 1320; y += 20) mid += ` L${edge(y).toFixed(1)} ${y}`;
+    const halves = [-1, 1].map((sd) => grp(g, `<clipPath id="${id}h${sd}"><path d="M${sd < 0 ? -1030 : 30} -20${mid} L${sd < 0 ? -1030 : 30} 1320Z"/></clipPath><g style="filter:drop-shadow(7px 10px 7px rgba(20,12,6,.5))"><g clip-path="url(#${id}h${sd})"><use href="#${id}"/></g><path d="M${edge(0).toFixed(1)} 0${mid.split(' L').filter((q) => q && +q.split(' ')[1] > 0 && +q.split(' ')[1] < 1300).map((q) => ' L' + q).join('')} L${edge(1300).toFixed(1)} 1300" fill="none" class="rip" stroke="#cfc8b6" stroke-width="2.2"/></g>`));
+    const TILT_A = -1.5, TILT_B = 1.2, TILT_M = [0.9, -1.3, 0.7, -0.9]; // how the top sheet, the one under it and the rest lie
+    // the same, torn across: a top and a bottom half
+    const edgeH = (x) => 650 + 16 * Math.sin(x / 37) + 9 * Math.sin(x / 13);
+    let midH = ''; for (let x = -1020; x <= 20; x += 20) midH += ` L${x} ${edgeH(x).toFixed(1)}`;
+    const halvesH = [-1, 1].map((sd) => grp(g, `<clipPath id="${id}v${sd}"><path d="M-1030 ${sd < 0 ? -30 : 1330}${midH} L30 ${sd < 0 ? -30 : 1330}Z"/></clipPath><g style="filter:drop-shadow(7px 10px 7px rgba(20,12,6,.5))"><g clip-path="url(#${id}v${sd})"><use href="#${id}"/></g><path d="M-1000 ${edgeH(-1000).toFixed(1)}${midH.split(' L').filter((q) => q && +q.split(' ')[0] > -1000 && +q.split(' ')[0] < 0).map((q) => ' L' + q).join('')} L0 ${edgeH(0).toFixed(1)}" fill="none" class="rip" stroke="#cfc8b6" stroke-width="2.2"/></g>`));
+    // two piles side by side: the one being drawn on, and beside it (on the `sheets go` side) the pile
+    // of finished sheets, so what was drawn stays in the picture. A sheet lifts a little on its way over.
+    const GAP = 1300, pileX = () => 500; // the working pile stays centred; the finished pile lies half out of the picture
+    const slide = (e, k, turn = 3, i = 0) => `translate(${(sheetSide * GAP * k + (i % 2 ? 9 : -6) * i * k).toFixed(3)} ${(-70 * Math.sin(Math.PI * k) + 7 * i * k).toFixed(3)}) rotate(${(sheetSide * turn * k).toFixed(4)} -500 650)`;
+    return {a: [inner.querySelector('.ink'), null], b: [next.querySelector('.ink'), null], single: true, moves: ['change', 'riffle', 'bulk', 'tear'],
+      // the pencil follows the sheet as it lies: the page's own angle, about its middle
+      world: (q, sl, second) => { const a = (second ? TILT_B : TILT_A) * lieK * Math.PI / 180, x = q.x + 500, y = q.y - 650;
+        return {x: pileX() - 500 + x * Math.cos(a) - y * Math.sin(a), y: 10 + 650 + x * Math.sin(a) + y * Math.cos(a)}; },
+      set: (mv, p) => {
+        const many = mv === 'riffle' || mv === 'bulk';
+        g.setAttribute('transform', `translate(${pileX()} 10)`);
+        inner.setAttribute('transform', `rotate(${TILT_A * lieK} -500 650)`); next.setAttribute('transform', `rotate(${TILT_B * lieK} -500 650)`);
+        const torn = mv === 'tear' && p > 0; // whole until the tear starts
+        show(top, !torn); if (mv === 'tear') top.setAttribute('transform', '');
+        halves.forEach((h) => show(h, torn && tearCut === 'v')); halvesH.forEach((h) => show(h, torn && tearCut === 'h'));
+        [...halves, ...halvesH].forEach((h) => h.querySelector('.rip').setAttribute('opacity', Math.min(1, seg(p, 0, 0.12)).toFixed(3))); mids.forEach((m) => show(m, many));
+        if (mv === 'tear') { const e1 = ease(seg(p, 0, 0.32)), e2 = ease(seg(p, 0.32, 1));
+          halves.forEach((h, k) => { const sd = k ? 1 : -1; h.setAttribute('transform', `translate(${(sd * 1500 * e2).toFixed(3)} ${(-70 * e2).toFixed(3)}) rotate(${(sd * (2.4 * e1 + 13 * e2)).toFixed(4)} -500 1300)`); });
+          // across: the tear opens from the right edge, then the top half goes up and the bottom half down
+          halvesH.forEach((h, k) => { const sd = k ? 1 : -1; h.setAttribute('transform', `translate(${(sd * 260 * e2).toFixed(3)} ${(sd * 1500 * e2).toFixed(3)}) rotate(${(sd * (2.4 * e1 + 11 * e2)).toFixed(4)} -1000 650)`); });
+        } else { const moved = [inner, ...mids].map((e, i) => { const k = ease(mv === 'riffle' ? stag(p, i, 5, SPAN[mv]) : p), el2 = i ? e : top;
+          el2.setAttribute('transform', mv === 'bulk' ? `${slide(e, k)}${i ? ` rotate(${rot[4 - i]} -500 650) translate(${dx[4 - i]} ${dy[4 - i]})` : ''}` : many ? `translate(${(i * 4 * Math.min(1, k * 12)).toFixed(3)} ${(i * 5 * Math.min(1, k * 12)).toFixed(3)}) ${slide(e, k, 3.5 - i * 1.6, i)}${i ? ` rotate(${TILT_M[i - 1] * lieK} -500 650)` : ''}` : slide(e, k)); // a sheet lying square on the pile throws no shadow of its own (the pile's is enough, and five
+          // of them stacked read as one heavy black edge); it gains one as it comes away. In a wad only
+          // the bottom sheet throws the full shadow.
+          { const away = clamp(k * 6, 0, 1), rest = i === 0 ? 1 : mv === 'bulk' ? 0 : 0.6 * lieK; // the top sheet always has its shadow; ones under it only where they lie askew
+            e.querySelector('.shd').setAttribute('opacity', ((mv === 'bulk' && i ? 0.55 : 1) * (rest + (1 - rest) * away)).toFixed(3)); }
+          return [el2, k]; });
+          // draw order, lowest first: the sheets still on the pile (deepest first), then the ones laid
+          // across. One by one, each lands on top of the one before it; a wad keeps its order.
+          const landed = (k) => mv === 'riffle' && k >= 0.5;
+          [...moved.filter(([, k]) => !landed(k)).reverse(), ...moved.filter(([, k]) => landed(k))].forEach(([e2]) => g.insertBefore(e2, halves[0])); }
+      }};
+  };
+  const spiral1 = (g) => {
+    // the board, its top band under the wire, and the edges of the pages still in the pad
+    grp(g, `<rect x="-1034" y="-78" width="1068" height="1412" rx="12" fill="#1a1008" opacity=".5" transform="translate(12 18)" filter="url(#dk-paperShadow)"/><rect class="skc" data-own="#8a6a45" x="-1034" y="-78" width="1068" height="1412" rx="12" fill="#8a6a45"/><rect class="skt" x="-1034" y="-78" width="1068" height="1412" rx="12" fill="url(#grain)" opacity=".12"/><g class="skl" style="display:none"><rect x="-1034" y="-78" width="1068" height="1412" rx="12" fill="#fff" filter="url(#dk-leather)"/><rect x="-1034" y="-78" width="1068" height="1412" rx="12" fill="#fff" filter="url(#dk-pores)"/></g>
+      <rect x="-1034" y="-78" width="1068" height="74" rx="12" fill="#000" opacity=".2"/><rect x="-1034" y="-8" width="1068" height="5" fill="#000" opacity=".22"/><g class="skl" style="display:none" fill="none" stroke="#f3e2c0" stroke-opacity=".6" stroke-width="2.4" stroke-dasharray="13 9"><rect x="-1022" y="-66" width="1044" height="1388" rx="7"/><path d="M-1022 -17 H22"/></g>
+      ${[3, 2, 1].map((i) => `<rect x="${-1000 + i * 3}" y="${i * 4}" width="1000" height="1300" fill="#e9e3d4" stroke="#cbc4b1" stroke-width="1.2"/>`).join('')}`);
+    const next = grp(g, sheet(-1000, 0, 1000, 1300));
+    // what a torn-out page leaves in the wire: a strip well clear of the holes, with its own shadow
+    const TEAR = 96, stubD = `M-1000 0 L0 0 L0 ${TEAR + 16}${ragged(-1000, TEAR, 1000, false).split(' L').reverse().join(' L').replace(/^/, ' L').replace(/ L$/, '')}Z`;
+    const stub = grp(g, `<path d="${stubD}" fill="#140c06" opacity=".5" transform="translate(6 10)" filter="url(#dk-cast)"/><path d="${stubD}" fill="${PAPER}" stroke="#c9c2b0" stroke-width="1.6"/><path d="${stubD}" fill="url(#grain)" opacity=".06" style="mix-blend-mode:multiply"/>`);
+    // a page: its cast shadow, the paper (clipped to the page's outline, which bows and widens as the
+    // free edge comes up towards the camera), and the outline itself
+    const page = () => { const id = 'pg' + (++uid);
+      const e = grp(g, `<path class="sh" fill="#140c06" opacity=".34" filter="url(#s6-lift)"/><path class="ol" fill="${PAPER}" stroke="#c9c2b0" stroke-width="1.6"/><clipPath id="${id}"><path class="cp"/></clipPath>
+        <g clip-path="url(#${id})"><g class="body"><rect x="-1000" width="1000" height="1300" fill="${PAPER}"/><rect x="-1000" width="1000" height="1300" fill="url(#grain)" opacity=".06" style="mix-blend-mode:multiply"/><g class="ink" transform="translate(-1000 0)"></g>
+          <rect class="back" x="-1000" width="1000" height="1300" fill="#e6dfce" opacity="0"/></g>
+          <rect class="shade" x="-1060" width="1120" fill="#000" opacity="0"/><rect class="curl" x="-1060" width="1120" fill="url(#s6-curl)" opacity="0"/></g>`);
+      const q = (c) => e.querySelector(c);
+      return {g: e, ink: q('.ink'), back: q('.back'), shade: q('.shade'), curl: q('.curl'), body: q('.body'), sh: q('.sh'), cp: q('.cp'), ol: q('.ol'), th: 0}; };
+    const mids = [0, 1, 2, 3].map(page), top = page();
+    // the wire: each loop's shadow on the paper, the punched hole, the loop
+    let holes = '', wires = '', shadows = '';
+    for (let i = 0; i < 21; i++) { const x = -972 + i * 47.2;
+      shadows += `<rect x="${x - 3}" y="-46" width="16" height="84" rx="8"/>`;
+      holes += `<ellipse cx="${x}" cy="24" rx="9" ry="10" fill="#33261a"/>`;
+      wires += `<rect x="${x - 8}" y="-56" width="16" height="84" rx="8" fill="url(#s6-metal)"/><rect x="${x - 6}" y="-52" width="4" height="76" rx="2" fill="#fff" opacity=".45"/><rect x="${x + 4}" y="-52" width="3" height="76" rx="1.5" fill="#000" opacity=".22"/>`; }
+    const ringsG = grp(g, `${holes}<g fill="#120a05" opacity=".4" filter="url(#dk-cast)">${shadows}</g>${wires}`);
+    const outline = (c, s, dx, dy, torn) => { const y0 = -14 + 14 * c, yb = -14 + 1314 * c, w = 26 * s, bow = 64 * s;
+      return (torn ? `M${-1000 + dx} ${TEAR + 16 + dy}${ragged(-1000 + dx, TEAR + dy, 1000, false)} L${dx} ${TEAR + 16 + dy}` : `M${-1000 + dx} ${(y0 + dy).toFixed(2)} L${dx} ${(y0 + dy).toFixed(2)}`) + ` L${(w + dx).toFixed(2)} ${(yb + dy).toFixed(2)} Q${-500 + dx} ${(yb + bow + dy).toFixed(2)} ${(-1000 - w + dx).toFixed(2)} ${(yb + dy).toFixed(2)} Z`; };
+    // p 0..1: up off the pad and over the wire. The free edge rises towards the camera, so its shadow
+    // runs out down-right and comes back in as the page lands on the far side.
+    const pose = (pg, p, {torn = false, lift = 0} = {}) => { const th = Math.PI * ease(p), c0 = Math.cos(th), s = Math.sin(th), c = Math.abs(c0) < 2e-3 ? 2e-3 : c0; pg.th = th;
+      pg.body.setAttribute('transform', `translate(0 -14) scale(1 ${c.toFixed(5)}) translate(0 14)`);
+      show(pg.ink, c > 0); pg.back.setAttribute('opacity', c > 0 ? 0 : 1); pg.ol.setAttribute('fill', c > 0 ? PAPER : '#e6dfce'); pg.shade.setAttribute('opacity', (0.07 * s).toFixed(3)); pg.curl.setAttribute('opacity', s.toFixed(3));
+      const d = outline(c, s, 0, 0, torn); pg.cp.setAttribute('d', d); pg.ol.setAttribute('d', d);
+      // the shading covers the whole outline (hinge to the bowed free edge), not just the flat page inside it
+      { const ya = -14 + 14 * c, yz = -14 + 1314 * c + 64 * s, t0 = Math.min(ya, yz) - 2, hh = Math.abs(yz - ya) + 4;
+        [pg.shade, pg.curl].forEach((r) => { r.setAttribute('y', t0.toFixed(2)); r.setAttribute('height', hh.toFixed(2)); }); }
+      // the hinge end of the shadow stays by the wire; the free end runs out with the page's height
+      const y0 = -14 + 14 * c, yb = -14 + 1314 * c, w = 26 * s, fx = 7 + 300 * s + 110 * lift, fy = 10 + 380 * s + 140 * lift, hx = 7 + 110 * lift, hy = 10 + 140 * lift;
+      pg.sh.setAttribute('d', `M${-1000 + hx} ${(torn ? TEAR : y0) + hy} L${hx} ${(torn ? TEAR : y0) + hy} L${(w + fx).toFixed(2)} ${(yb + fy).toFixed(2)} Q${-500 + fx} ${(yb + 64 * s + fy).toFixed(2)} ${(-1000 - w + fx).toFixed(2)} ${(yb + fy).toFixed(2)} Z`); };
+    return {a: [top.ink, null], b: [next.querySelector('.ink'), null], single: true, moves: ['change', 'riffle', 'bulk', 'tear'],
+      set: (mv, p) => {
+        const many = mv === 'riffle' || mv === 'bulk', all = [top, ...mids];
+        mids.forEach((m) => show(m.g, false)); show(stub, mv === 'tear' && p > 0);
+        if (mv === 'tear') { const e1 = ease(seg(p, 0, 0.35)), e2 = ease(seg(p, 0.35, 1)); // it rips along the holes, lifts, then drops away
+          show(top.sh, true); pose(top, 0, {torn: p > 0, lift: e1 + 0.6 * Math.sin(Math.PI * e2)}); top.sh.setAttribute('opacity', (0.34 + 0.16 * e1).toFixed(3));
+          top.g.setAttribute('transform', `translate(${(-260 * e2).toFixed(3)} ${(46 * e1 + 1750 * e2).toFixed(3)}) rotate(${(-3 * e1 - 12 * e2).toFixed(4)} -1000 0)`);
+          return; }
+        top.g.setAttribute('transform', '');
+        // a block goes over as one, its pages a hair apart, and only the bottom one throws the shadow
+        all.forEach((pg, i) => { pose(pg, mv === 'bulk' ? clamp(p * 1.02 - i * 0.004, 0, 1) : mv === 'riffle' ? stag(p, i, 5, SPAN[mv]) : i ? 0 : p); show(pg.sh, mv !== 'bulk' || i === 0);
+          // a page lying flat under another throws no shadow of its own, so the pad looks the same at rest
+          // whichever move is picked; it gains one only while it is in the air
+          pg.sh.setAttribute('opacity', (0.34 * (i === 0 || mv === 'bulk' ? 1 : clamp(Math.sin(pg.th) * 6, 0, 1))).toFixed(3));
+          if (i) show(pg.g, many && pg.th > 0 && pg.th < Math.PI); });
+        // still on the pad: the one that leaves first lies on top; over the wire: the last to land does
+        [...all.filter((x) => x.th < Math.PI / 2).reverse(), ...all.filter((x) => x.th >= Math.PI / 2)].forEach((pg) => g.insertBefore(pg.g, ringsG));
+      }};
+  };
+  /* two facing pages with sheets turning over the spine: `pw`/`y0`/`ph` are each page's box (the
+     drawing always sits in 1000 x 1300 by the spine), `cover` lies under the pages, `spine` on top */
+  const spread = (g, {pw = 1000, y0 = 0, ph = 1300, fill = PAPER, cover, spine = '', frame = () => '', inset = 0, tear = true, stack = 0}) => {
+    grp(g, cover);
+    // the pages under the open spread: their edges step out at the outer side and the bottom, as on the notebook
+    if (stack) { let e = `<rect x="${-pw - stack * 3}" y="${y0 + stack * 3}" width="${2 * pw + stack * 6}" height="${ph}" fill="#140c06" opacity=".45" transform="translate(6 9)" filter="url(#dk-cast)"/>`;
+      for (let i = stack; i >= 1; i--) e += `<rect x="${-pw - i * 3}" y="${y0 + i * 3}" width="${pw + i * 3}" height="${ph}" fill="#e9e3d4" stroke="#c4bca8" stroke-width="1.2"/><rect x="0" y="${y0 + i * 3}" width="${pw + i * 3}" height="${ph}" fill="#e9e3d4" stroke="#c4bca8" stroke-width="1.2"/>`; // both blocks reach the spine: no gap between them
+      grp(g, e); }
+    const page = (side) => sheet(side < 0 ? -pw : 0, y0, pw, ph, fill, `translate(${side < 0 ? -1000 - inset : inset} 0)`) + frame(side);
+    const left = grp(g, page(-1)), right = grp(g, page(1));
+    // what a torn-out page leaves by the spine: a strip well clear of the holes, with its own shadow;
+    // the page that comes away is cut along the same ragged line
+    const TEAR = 84, tid = 'tr' + (++uid), stubD = `M0 ${y0} L${TEAR + 20} ${y0}${ragged(TEAR, y0, ph, true, 2.4)} L${TEAR + 20} ${y0 + ph} L0 ${y0 + ph}Z`; // square at the foot of the page, like the top
+    // its shadow falls on the page beside it only: kept inside the page, so nothing dark hangs below the foot
+    const stub = grp(g, `<clipPath id="${tid}p"><rect x="0" y="${y0}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#${tid}p)"><path d="${stubD}" fill="#140c06" opacity=".5" transform="translate(7 0)" filter="url(#dk-cast)"/></g><path d="${stubD}" fill="${fill}" stroke="#c9c2b0" stroke-width="1.6"/>
+      <clipPath id="${tid}s"><path d="${stubD}"/></clipPath><g clip-path="url(#${tid}s)">${frame(1)}</g>
+      <clipPath id="${tid}"><path d="M${pw + 80} ${y0 - 30} L${TEAR + 20} ${y0 - 30}${ragged(TEAR, y0, ph, true, 2.4)} L${TEAR + 20} ${y0 + ph + 30} L${pw + 80} ${y0 + ph + 30}Z"/></clipPath>`);
+    const casts = el('g', {}, g), flips = el('g', {}, g);
+    // a leaf: its two faces, the shading on the face that shows, and the shadow it throws on the page
+    // under it. A leaf lying flat throws none: the shadow comes in as it lifts and goes as it lands.
+    const leaf = () => { const t = el('g', {}, flips), front = grp(t, page(1)), back = grp(t, page(-1)), shade = el('rect', {y: y0, width: pw, height: ph, fill: '#000', opacity: 0}, t);
+      const cast = el('rect', {y: y0, height: ph, fill: '#140c06', opacity: 0, filter: 'url(#s6-lift)'}, casts);
+      return {t, front, back, shade, cast, shd: [...t.querySelectorAll('.shd')], th: 0}; };
+    const mids = [0, 1, 2, 3].map(leaf), main = leaf();
+    grp(g, `<rect x="-330" y="${y0}" width="660" height="${ph}" fill="url(#dk-spineU)"/><rect x="-1" y="${y0}" width="2" height="${ph}" fill="#5b5046" opacity=".45"/>` + spine);
+    const turn = (lf, p) => { const th = Math.PI * ease(p), c = Math.cos(th), sn = Math.sin(th); lf.th = th;
+      lf.t.setAttribute('transform', `translate(0 ${y0 + ph / 2}) scale(${Math.max(Math.abs(c), 1e-4).toFixed(5)} 1) translate(0 ${-(y0 + ph / 2)})`);
+      show(lf.front, c > 0); show(lf.back, c <= 0); lf.shade.setAttribute('x', c > 0 ? 0 : -pw); lf.shade.setAttribute('opacity', 0.2 * sn);
+      const up = clamp(sn * 5, 0, 1); lf.shd.forEach((e) => e.setAttribute('opacity', up.toFixed(3)));
+      const xa = Math.min(0, c * pw), xb = Math.max(0, c * pw) + 150 * sn;
+      lf.cast.setAttribute('x', xa.toFixed(2)); lf.cast.setAttribute('width', (xb - xa).toFixed(2)); lf.cast.setAttribute('transform', `translate(0 ${(14 * sn).toFixed(2)})`); lf.cast.setAttribute('opacity', (0.3 * sn).toFixed(3)); };
+    return {a: [left.querySelector('.ink'), main.front.querySelector('.ink')], b: [main.back.querySelector('.ink'), right.querySelector('.ink')], moves: tear ? ['change', 'riffle', 'bulk', 'tear'] : ['change', 'riffle', 'bulk'], rightOnly: true,
+      set: (mv, p) => {
+        const many = (mv === 'riffle' || mv === 'bulk') && p < 1; // landed, the blank sheets are the same paper as what they lie on
+        mids.forEach((m) => show(m.t, many)); const torn = mv === 'tear' && p > 0; show(stub, torn);
+        if (torn) main.t.setAttribute('clip-path', `url(#${tid})`); else main.t.removeAttribute('clip-path');
+        flips.style.filter = torn ? 'drop-shadow(9px 13px 9px rgba(20,12,6,.5))' : '';
+        if (mv === 'tear') { const e1 = ease(seg(p, 0, 0.35)), e2 = ease(seg(p, 0.35, 1)); turn(main, 0); // ripped out along the spine
+          main.t.setAttribute('transform', `translate(${(46 * e1 + 1750 * e2).toFixed(3)} ${(-60 * e2).toFixed(3)}) rotate(${(2.5 * e1 + 11 * e2).toFixed(4)} 0 ${y0 + ph})`);
+          return; }
+        const all = [main, ...mids];
+        // a block turns as one, as in the notebook, its sheets a hair apart so the thickness shows
+        all.forEach((lf, i) => turn(lf, mv === 'change' ? (i ? 0 : p) : mv === 'bulk' ? clamp(p * 1.02 - i * 0.004, 0, 1) : stag(p, i, 5, SPAN[mv])));
+        // a blank sheet lying flat on either side is the same paper as what it lies on: not drawn, so its
+        // shadow does not pile up along the spine and the book looks the same at rest whichever move is picked
+        mids.forEach((m) => show(m.t, many && m.th > 0 && m.th < Math.PI));
+        // a block throws one shadow, not one per sheet
+        if (mv === 'bulk') mids.forEach((m) => m.cast.setAttribute('opacity', 0));
+        // nor does each sheet in it outline itself in shadow: only the bottom sheet keeps its edge shadow
+        if (mv === 'bulk') all.forEach((lf, i) => lf.shd.forEach((e) => e.setAttribute('opacity', ((i === all.length - 1 ? 1 : 0.12) * clamp(Math.sin(lf.th) * 5, 0, 1)).toFixed(3))));
+        // on the right, the sheet that lifted first lies on top; on the left, the one that landed last
+        [...all.filter((x) => x.th < Math.PI / 2).sort((x, y) => x.th - y.th), ...all.filter((x) => x.th >= Math.PI / 2).sort((x, y) => y.th - x.th)].forEach((lf) => flips.appendChild(lf.t));
+      }};
+  };
+  const spiral2 = (g) => { let holes = '', wires = '', shadows = '';
+    // the wire down the middle: each loop's shadow on the paper, the two punched holes, the loop itself
+    for (let i = 0; i < 19; i++) { const y = 34 + i * 68.4;
+      shadows += `<rect x="-24" y="${y + 9}" width="60" height="16" rx="8"/>`;
+      holes += `<ellipse cx="-27" cy="${y + 8}" rx="10" ry="9" fill="#33261a"/><ellipse cx="27" cy="${y + 8}" rx="10" ry="9" fill="#33261a"/>`;
+      wires += `<rect x="-30" y="${y}" width="60" height="16" rx="8" fill="url(#s6-metalV)"/><rect x="-26" y="${y + 2}" width="52" height="4" rx="2" fill="#fff" opacity=".5"/><rect x="-26" y="${y + 11.5}" width="52" height="3" rx="1.5" fill="#000" opacity=".25"/>`; }
+    const rings = `${holes}<g fill="#120a05" opacity=".45" filter="url(#dk-cast)">${shadows}</g>${wires}`;
+    return spread(g, {spine: rings, stack: 4, cover: `<rect x="-1034" y="-30" width="2068" height="1364" rx="12" fill="#1a1008" opacity=".5" transform="translate(12 18)" filter="url(#dk-paperShadow)"/><rect class="skc" data-own="#26221f" x="-1034" y="-30" width="2068" height="1364" rx="12" fill="#26221f"/><rect class="skt" x="-1034" y="-30" width="2068" height="1364" rx="12" fill="url(#grain)" opacity=".12"/><g class="skl" style="display:none"><rect x="-1034" y="-30" width="2068" height="1364" rx="12" fill="#fff" filter="url(#dk-leather)"/><rect x="-1034" y="-30" width="2068" height="1364" rx="12" fill="#fff" filter="url(#dk-pores)"/><rect x="-1023" y="-19" width="2046" height="1342" rx="6" fill="none" stroke="#f3e2c0" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="13 9"/></g>`});
+  };
+  const artbook = (g) => spread(g, {pw: 1130, y0: -70, ph: 1440, fill: '#fdfcf9',
+    inset: 60, frame: (side) => `<rect x="${side < 0 ? -1060 : 60}" y="0" width="1000" height="1300" fill="none" stroke="#d9d4c8" stroke-width="2"/>`,
+    cover: `<rect x="-1180" y="-112" width="2360" height="1524" rx="8" fill="#1a1008" opacity=".55" transform="translate(16 24)" filter="url(#dk-paperShadow)"/><rect class="skc" data-own="#1f1d1c" x="-1180" y="-112" width="2360" height="1524" rx="8" fill="#1f1d1c"/><rect class="skt" data-tex="linen" x="-1180" y="-112" width="2360" height="1524" rx="8" fill="url(#s6-tx-linen)"/><g class="skl" style="display:none"><rect x="-1180" y="-112" width="2360" height="1524" rx="8" fill="#fff" filter="url(#dk-leather)"/><rect x="-1180" y="-112" width="2360" height="1524" rx="8" fill="#fff" filter="url(#dk-pores)"/><rect x="-1169" y="-101" width="2338" height="1502" rx="5" fill="none" stroke="#f3e2c0" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="13 9"/></g>
+      <rect x="-1146" y="-78" width="2292" height="1466" fill="#e7e0cf"/><path d="M-1146 1380 H1146 M-1146 1372 H1146 M-1146 1364 H1146" stroke="#cbbfa4" stroke-width="1.6"/>`});
+  const canvas = (g) => {
+    // the canvas's depth, seen from above and a little to the left: the right and the bottom sides of
+    // the stretcher, the canvas wrapped round them and stapled, meeting at a mitred corner
+    const DX = 11, DY = 15; let staples = '';
+    for (let x = -820; x <= 840; x += 166) staples += `<path d="M${x + DX * 0.45} ${1200 + DY * 0.45} h11" />`;
+    for (let y = 90; y <= 1130; y += 148) staples += `<path d="M${900 + DX * 0.45} ${y + DY * 0.45} v11" />`;
+    const side = `<path d="M-900 1200 H900 L${900 + DX} ${1200 + DY} H${-900 + DX} Z" fill="#9b8c6c"/><path d="M-900 1200 H900 L${900 + DX} ${1200 + DY} H${-900 + DX} Z" fill="url(#s6-weave)" opacity=".35"/>
+      <path d="M900 0 V1200 L${900 + DX} ${1200 + DY} V${DY} Z" fill="#b4a584"/><path d="M900 0 V1200 L${900 + DX} ${1200 + DY} V${DY} Z" fill="url(#s6-weave)" opacity=".35"/>
+      <path d="M900 1200 L${900 + DX} ${1200 + DY}" stroke="#7d7054" stroke-width="1.4"/>
+      <g stroke="#d9dde0" stroke-width="2" stroke-linecap="round" fill="none">${staples}</g>`;
+    const one = () => grp(g, `<rect x="-900" y="0" width="1800" height="1200" fill="#1a1008" opacity=".5" transform="translate(${DX + 16} ${DY + 22})" filter="url(#dk-paperShadow)"/>${side}
+      <rect x="-900" y="0" width="1800" height="1200" fill="url(#s6-weave)"/><path d="M-899 1199 V1 H899" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M-900 1200 H900 V0" fill="none" stroke="#8d8062" stroke-opacity=".7" stroke-width="1.4"/><g class="ink" transform="translate(-410 30) scale(0.86)"></g><g class="wl" transform="translate(-880 41) scale(0.86)"></g><g class="wr" transform="translate(20 41) scale(0.86)"></g>`);
+    const b = one(), a = one(); let wide = false;
+    // water thrown at the canvas before it is wiped: puddles that land one after another, stretched the
+    // way they were thrown, with drops round them; the drawing under them softens as it gets wet
+    let sd = 41; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    // a puddle's outline: a round, softly lobed shape drawn as one smooth curve (no corners)
+    const blob = (R, stretch) => { const f1 = rnd() * 6.3, f2 = rnd() * 6.3, P = [];
+      for (let i = 0; i < 18; i++) { const th = (i / 18) * Math.PI * 2, r = R * (1 + 0.13 * Math.sin(3 * th + f1) + 0.07 * Math.sin(5 * th + f2)); P.push([r * stretch * Math.cos(th), r * Math.sin(th)]); }
+      const at = (i) => P[(i + P.length) % P.length]; let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+      for (let i = 0; i < P.length; i++) { const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+        d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; }
+      return d + 'Z'; };
+    const puddles = [];
+    // a splash of water lying on the canvas: one broad pool whose edge is a run of rounded lobes of all
+    // sizes, with a few drips that neck in and swell into a bead, and loose drops beyond. It is built
+    // from many overlapping discs melted into one shape (blurred, then cut back to a crisp edge), which
+    // is what gives the liquid necks between the lobes. Pale flat blue, a fine darker edge, white glints
+    // on the bigger lobes. Kept to the canvas's face; three of them, landing one after another.
+    for (let i = 0; i < 20; i++) rnd();
+    const wid = 'wt' + (++uid); grp(a, `<clipPath id="${wid}"><rect x="-900" y="0" width="1800" height="1200"/></clipPath>`);
+    const water = el('g', {'clip-path': `url(#${wid})`}, a), f = (v) => v.toFixed(1);
+    [[-480, 335], [480, 335], [30, 845]].forEach(([bx, by], i) => { const cx = bx + (rnd() - 0.5) * 80, cy = by + (rnd() - 0.5) * 50, R = 180 + rnd() * 35;
+      // nothing may reach the canvas's edge (it would be cut off there): a lobe, drip or drop that would is left out
+      const fits = (x, y, r) => cx + x - r > -852 && cx + x + r < 852 && cy + y - r > 48 && cy + y + r < 1152;
+      let discs = '', glints = '', drops = '';
+      for (let k = 0; k < 6; k++) { const an = rnd() * 6.3, d = R * 0.42 * rnd(); discs += `<circle cx="${f(d * Math.cos(an) * 1.25)}" cy="${f(d * Math.sin(an))}" r="${f(R * (0.55 + rnd() * 0.22))}"/>`; }
+      const n = 17, turn = rnd() * 6.3;
+      for (let k = 0; k < n; k++) { const th = turn + (k + (rnd() - 0.5) * 0.8) * (Math.PI * 2 / n), c = Math.cos(th), sn = Math.sin(th), rim = R * (0.86 + rnd() * 0.22), r = R * (0.1 + rnd() * rnd() * 0.3), sx = 1.22;
+        if (!fits(rim * c * sx, rim * sn, r + 14)) continue;
+        discs += `<circle cx="${f(rim * c * sx)}" cy="${f(rim * sn)}" r="${f(r)}"/>`;
+        // the glint on a lobe: a short white arc just inside its outer edge
+        if (r > R * 0.2) { const a0 = th - 0.95, a1 = th - 0.1, gr = r * 0.62, gx = rim * c * sx, gy = rim * sn;
+          glints += `<path d="M${f(gx + gr * Math.cos(a0))} ${f(gy + gr * Math.sin(a0))} A${f(gr)} ${f(gr)} 0 0 1 ${f(gx + gr * Math.cos(a1))} ${f(gy + gr * Math.sin(a1))}"/>`; }
+        // some lobes run out into a drip: a thin neck, then a bead
+        const len = R * (0.34 + rnd() * 0.4), bead = R * (0.085 + rnd() * 0.07);
+        if (rnd() < 0.42 && fits((rim + r * 0.5 + len) * c * sx, (rim + r * 0.5 + len) * sn, bead + 14)) {
+          for (let q = 1; q <= 3; q++) discs += `<circle cx="${f((rim + r * 0.5 + len * q / 4) * c * sx)}" cy="${f((rim + r * 0.5 + len * q / 4) * sn)}" r="${f(bead * 0.62)}"/>`;
+          discs += `<circle cx="${f((rim + r * 0.5 + len) * c * sx)}" cy="${f((rim + r * 0.5 + len) * sn)}" r="${f(bead)}"/>`;
+          glints += `<circle cx="${f((rim + r * 0.5 + len) * c * sx - bead * 0.3)}" cy="${f((rim + r * 0.5 + len) * sn - bead * 0.3)}" r="${f(bead * 0.2)}" fill="#fff" stroke="none"/>`; }
+        // and now and then a loose drop further out, its point towards the pool
+        const far = R * (1.5 + rnd() * 0.5), dr = R * (0.035 + rnd() * 0.045);
+        if (rnd() < 0.3 && fits(far * c * sx, far * sn, dr * 3)) { const deg = Math.atan2(sn, c * sx) * 180 / Math.PI;
+          drops += `<path transform="translate(${f(far * c * sx)} ${f(far * sn)}) rotate(${f(deg)})" d="M${f(-2.2 * dr)} 0 C${f(-0.8 * dr)} ${f(-0.9 * dr)} ${f(dr)} ${f(-1.1 * dr)} ${f(dr)} 0 C${f(dr)} ${f(1.1 * dr)} ${f(-0.8 * dr)} ${f(0.9 * dr)} ${f(-2.2 * dr)} 0Z"/>`; } }
+      const e = grp(water, `<g opacity=".96"><g fill="#a9def6" style="filter:url(#s6-goo) drop-shadow(0 0 1.6px #4fa9db)">${discs}</g><g fill="#a9def6" stroke="#5fb4e2" stroke-width="1.6">${drops}</g>
+        <ellipse cx="${f(-R * 0.1)}" cy="${f(-R * 0.08)}" rx="${f(R * 0.72)}" ry="${f(R * 0.5)}" fill="url(#s6-water)"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="5" stroke-linecap="round">${glints}</g>
+        <ellipse cx="${f(R * 0.12)}" cy="${f(-R * 0.3)}" rx="${f(R * 0.1)}" ry="${f(R * 0.045)}" fill="#fff" fill-opacity=".7" transform="rotate(-18 ${f(R * 0.12)} ${f(-R * 0.3)})"/></g>`, {opacity: 0});
+      puddles.push({e, cx, cy, at: i * 0.22, rot: 0}); });
+    const inks = ['.ink', '.wl', '.wr'].map((q) => a.querySelector(q));
+    const wet = (ws) => { // ws 0..1: how far the splash has got
+      puddles.forEach((P) => { const u = clamp((ws - P.at) / 0.34, 0, 1), k = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; // out fast, a little past, and back
+        P.e.setAttribute('transform', `translate(${P.cx.toFixed(1)} ${P.cy.toFixed(1)}) rotate(${P.rot.toFixed(1)}) scale(${(0.12 + 0.88 * k).toFixed(4)})`); P.e.setAttribute('opacity', clamp(u * 3, 0, 1).toFixed(3)); });
+      inks.forEach((n) => { n.style.filter = ws > 0 ? `blur(${(2.4 * ease(ws)).toFixed(2)}px)` : ''; }); };
+    // wiped clean: a chamois (a soft leather cloth) is drawn across the canvas in three passes, there
+    // and back and there again, and the drawing is gone wherever it has been
+    const cid = 'cv' + (++uid), cp = el('clipPath', {id: cid}, g), rows = [0, 1, 2, 3, 4, 5, 6].map(() => el('rect', {x: -900, y: 0, width: 0, height: 0}, cp));
+    const CLOTH = 'M-146 -204 C-60 -224 62 -216 152 -198 C170 -80 162 72 152 206 C62 224 -72 216 -152 202 C-168 60 -162 -92 -146 -204Z';
+    // what does the wiping: the chamois, or one of four others, each as wide as a pass and facing the way it goes
+    const cloth = grp(g, `<g data-t="chamois"><path d="${CLOTH}" fill="#140c06" opacity=".5" transform="translate(12 17)" filter="url(#dk-cast)"/><path d="${CLOTH}" fill="#c9a26a"/><path d="${CLOTH}" fill="url(#s6-chamois)"/>
+      <path d="M-152 -36 C-40 -72 60 -8 154 -52" fill="none" stroke="#9c7741" stroke-width="5" opacity=".55"/><path d="M-150 -30 C-40 -66 60 -2 154 -46" fill="none" stroke="#f1d9a8" stroke-width="3" opacity=".5"/>
+      <path d="M-156 96 C-60 70 40 122 152 92" fill="none" stroke="#9c7741" stroke-width="4" opacity=".4"/>
+      <path d="${CLOTH}" fill="none" stroke="#8f6c3a" stroke-width="2.2"/><path d="M-128 -186 C-58 -202 60 -196 134 -180 C150 -76 144 70 134 188 C58 204 -66 198 -134 184 C-148 56 -144 -86 -128 -186Z" fill="none" stroke="#f3e2c0" stroke-opacity=".6" stroke-width="2" stroke-dasharray="11 8"/></g>
+      <g data-t="sponge" style="filter:drop-shadow(10px 14px 7px rgba(20,12,6,.5))"><rect x="-122" y="-202" width="244" height="404" rx="30" fill="#e9bd3f"/><rect x="-116" y="-198" width="232" height="390" rx="26" fill="#f6d564"/><g fill="#d8a92f" fill-opacity=".75"><ellipse cx="-35" cy="-126" rx="10.2" ry="4.4"/><ellipse cx="7" cy="-48" rx="5.5" ry="7.0"/><ellipse cx="-91" cy="-24" rx="5.6" ry="4.5"/><ellipse cx="-15" cy="118" rx="6.0" ry="5.3"/><ellipse cx="25" cy="161" rx="9.6" ry="6.4"/><ellipse cx="93" cy="-163" rx="11.9" ry="5.7"/><ellipse cx="-70" cy="-138" rx="7.5" ry="8.9"/><ellipse cx="-63" cy="29" rx="10.1" ry="6.2"/><ellipse cx="9" cy="-157" rx="5.5" ry="5.2"/><ellipse cx="35" cy="-26" rx="7.5" ry="7.5"/><ellipse cx="-9" cy="-72" rx="11.4" ry="8.2"/><ellipse cx="-50" cy="27" rx="9.2" ry="9.3"/><ellipse cx="45" cy="-76" rx="12.8" ry="4.7"/><ellipse cx="-16" cy="93" rx="6.2" ry="6.9"/><ellipse cx="-90" cy="61" rx="11.1" ry="7.4"/><ellipse cx="74" cy="-67" rx="10.6" ry="7.6"/><ellipse cx="16" cy="-16" rx="11.7" ry="9.7"/><ellipse cx="-5" cy="59" rx="5.5" ry="8.2"/><ellipse cx="29" cy="178" rx="11.6" ry="5.7"/><ellipse cx="-22" cy="61" rx="5.2" ry="6.8"/><ellipse cx="-65" cy="-138" rx="5.5" ry="8.6"/><ellipse cx="-73" cy="-91" rx="8.1" ry="9.2"/><ellipse cx="-82" cy="-18" rx="9.4" ry="9.3"/><ellipse cx="63" cy="131" rx="7.2" ry="6.5"/><ellipse cx="-28" cy="138" rx="12.7" ry="4.9"/><ellipse cx="-63" cy="-96" rx="6.9" ry="6.9"/><ellipse cx="17" cy="-85" rx="5.0" ry="6.5"/><ellipse cx="-26" cy="24" rx="12.6" ry="8.1"/><ellipse cx="3" cy="42" rx="10.4" ry="4.3"/><ellipse cx="78" cy="101" rx="12.0" ry="8.8"/><ellipse cx="-21" cy="-36" rx="5.8" ry="7.8"/><ellipse cx="-86" cy="-156" rx="6.7" ry="5.0"/><ellipse cx="-31" cy="-161" rx="5.0" ry="4.9"/><ellipse cx="-78" cy="-49" rx="5.2" ry="9.2"/></g>
+        <rect x="-116" y="-198" width="232" height="390" rx="26" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="-122" y="-202" width="244" height="404" rx="30" fill="none" stroke="#b98d1f" stroke-width="2"/></g>
+      <g data-t="squeegee" style="filter:drop-shadow(10px 14px 7px rgba(20,12,6,.5))"><rect x="-150" y="-24" width="196" height="48" rx="16" fill="#c8402f"/><rect x="-146" y="-18" width="186" height="12" rx="6" fill="#fff" opacity=".3"/><path d="M34 -30 H58 V30 H34 Z" fill="#8f2b1f"/>
+        <rect x="52" y="-206" width="30" height="412" rx="6" fill="url(#s6-metal)"/><rect x="56" y="-202" width="6" height="404" rx="3" fill="#fff" opacity=".5"/><rect x="78" y="-208" width="22" height="416" rx="4" fill="#26262a"/><rect x="94" y="-208" width="6" height="416" rx="3" fill="#4a4a50"/></g>
+      <g data-t="brush" style="filter:drop-shadow(10px 14px 7px rgba(20,12,6,.5))"><path d="M-150 -30 C-150 -44 -128 -46 -96 -50 L-8 -72 V72 L-96 50 C-128 46 -150 44 -150 30 Z" fill="#b98144"/><path d="M-144 -24 C-120 -34 -80 -40 -12 -60" fill="none" stroke="#e2b780" stroke-width="5" opacity=".6"/><circle cx="-128" cy="0" r="9" fill="#6b4520"/>
+        <rect x="-12" y="-188" width="42" height="376" rx="5" fill="url(#s6-metal)"/><path d="M-4 -188 V188 M22 -188 V188" stroke="#5f666e" stroke-width="1.6" opacity=".7"/>
+        <path d="M28 -182 H140 Q152 -182 150 -170 L150 170 Q152 182 140 182 H28 Z" fill="#ead9b6"/><g stroke="#b79f70" stroke-width="1.5" opacity=".75" fill="none"><path d="M24 -176 H142"/><path d="M24 -167 H131"/><path d="M24 -158 H134"/><path d="M24 -149 H136"/><path d="M24 -140 H136"/><path d="M24 -131 H131"/><path d="M24 -122 H147"/><path d="M24 -113 H150"/><path d="M24 -104 H138"/><path d="M24 -95 H139"/><path d="M24 -86 H130"/><path d="M24 -77 H130"/><path d="M24 -68 H136"/><path d="M24 -59 H134"/><path d="M24 -50 H146"/><path d="M24 -41 H132"/><path d="M24 -32 H129"/><path d="M24 -23 H149"/><path d="M24 -14 H140"/><path d="M24 -5 H131"/><path d="M24 4 H140"/><path d="M24 13 H129"/><path d="M24 22 H140"/><path d="M24 31 H150"/><path d="M24 40 H147"/><path d="M24 49 H143"/><path d="M24 58 H134"/><path d="M24 67 H136"/><path d="M24 76 H132"/><path d="M24 85 H145"/><path d="M24 94 H140"/><path d="M24 103 H145"/><path d="M24 112 H135"/><path d="M24 121 H133"/><path d="M24 130 H146"/><path d="M24 139 H150"/><path d="M24 148 H147"/><path d="M24 157 H146"/><path d="M24 166 H146"/><path d="M24 175 H144"/></g><path d="M28 -182 H140 Q152 -182 150 -170 L150 170 Q152 182 140 182 H28 Z" fill="none" stroke="#9c855a" stroke-width="2"/></g>
+      <g data-t="roller" style="filter:drop-shadow(10px 14px 7px rgba(20,12,6,.5))"><path d="M80 -204 V-226 H-58 V-6" fill="none" stroke="#7d848c" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 -204 V-226 H-58 V-6" fill="none" stroke="#dfe3e7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="-152" y="-26" width="112" height="52" rx="18" fill="#2f6fb0"/><rect x="-146" y="-20" width="100" height="12" rx="6" fill="#fff" opacity=".3"/>
+        <rect x="26" y="-204" width="110" height="408" rx="26" fill="url(#s6-roll)"/><g stroke="#cfcabd" stroke-width="2" opacity=".7" fill="none"><path d="M34 -190 h52"/><path d="M34 -176 h67"/><path d="M34 -162 h58"/><path d="M34 -148 h42"/><path d="M34 -134 h41"/><path d="M34 -120 h55"/><path d="M34 -106 h53"/><path d="M34 -92 h76"/><path d="M34 -78 h90"/><path d="M34 -64 h63"/><path d="M34 -50 h89"/><path d="M34 -36 h91"/><path d="M34 -22 h90"/><path d="M34 -8 h59"/><path d="M34 6 h51"/><path d="M34 20 h52"/><path d="M34 34 h50"/><path d="M34 48 h51"/><path d="M34 62 h72"/><path d="M34 76 h87"/><path d="M34 90 h84"/><path d="M34 104 h65"/><path d="M34 118 h74"/><path d="M34 132 h82"/><path d="M34 146 h44"/><path d="M34 160 h74"/><path d="M34 174 h87"/><path d="M34 188 h81"/></g><rect x="26" y="-204" width="110" height="408" rx="26" fill="none" stroke="#a9a493" stroke-width="2"/></g>`, {opacity: 0});
+    const tools = [...cloth.children];
+    // its way, for the chosen settings: passes run across (bands stacked top to bottom) or up and down
+    // (bands side by side), there and back, starting from the chosen side. A start on the pass axis
+    // (left/right for passes across) sets the first pass's direction; a start on the other axis sets
+    // which band is wiped first. `a` is the position along a pass, `c` the band's middle.
+    const WAYS = {};
+    const way = () => { const key = `${wipeFrom}|${wipeRuns}|${wipeN}`; // (the scrubbing style does not change the way, only how the cloth moves along it) if (WAYS[key]) return WAYS[key];
+      const across = wipeFrom === 'left' || wipeFrom === 'right', A = across ? [-900, 900] : [0, 1200], Bn = across ? [0, 1200] : [-900, 900];
+      // the cloth is the same size whichever way it runs: sized for wipeN passes across, and going up
+      // and down it simply takes as many columns as that cloth needs to cover the width
+      const scale = 1200 / wipeN / 400, n = across ? wipeN : Math.ceil(1800 / (400 * scale) - 0.01), band = (Bn[1] - Bn[0]) / n;
+      // the side it comes in from sets the passes (in from the left or right: across; from the top or
+      // bottom: up and down) and the first pass's direction; `wipeRuns` sets which band goes first
+      let dir = wipeFrom === 'right' || wipeFrom === 'bottom' ? -1 : 1; const order = [...Array(n).keys()]; if (wipeRuns === 'far') order.reverse();
+      const pts = [], bands = [], end = (d, m) => (d > 0 ? A[1] + m : A[0] - m);
+      order.forEach((k, i) => { const c = Bn[0] + band * (k + 0.5);
+        pts.push([i ? end(-dir, 230) : end(-dir, 700), c], [i === n - 1 ? end(dir, 700) : end(dir, 230), c]); bands.push({k, dir, seg: pts.length - 2}); dir = -dir; });
+      const xy = pts.map(([al, c]) => (across ? [al, c] : [c, al])), len = xy.slice(1).map((q, i) => Math.hypot(q[0] - xy[i][0], q[1] - xy[i][1]));
+      return (WAYS[key] = {across, A, Bn, band, bands, xy, len, total: len.reduce((x, y) => x + y, 0), scale}); };
+    return {a: [a.querySelector('.ink'), null], b: [b.querySelector('.ink'), null], single: true, moves: ['change', 'tear'],
+      // the whole width: the two pages of a spread side by side, instead of one page in the middle
+      wide: {a: [a.querySelector('.wl'), a.querySelector('.wr')], b: [b.querySelector('.wl'), b.querySelector('.wr')]},
+      setWide: (w) => { wide = w; [a, b].forEach((c) => { show(c.querySelector('.ink'), !w); show(c.querySelector('.wl'), w); show(c.querySelector('.wr'), w); }); },
+      world: (t, slide) => wide ? {x: slide + (t.x < 0 ? -880 + 0.86 * (t.x + 1000) : 20 + 0.86 * t.x), y: 60 + 41 + 0.86 * t.y} : {x: slide - 410 + 0.86 * (t.x + 1000), y: 60 + 30 + 0.86 * t.y},
+      set: (mv, p) => { const e = ease(p);
+        if (mv === 'tear') { g.appendChild(b); g.appendChild(cloth); a.setAttribute('transform', ''); b.setAttribute('transform', ''); b.setAttribute('clip-path', `url(#${cid})`);
+          const SPL = wipeStyle === 'scrub' ? 0.2 : 0.24, ws = waterOn ? seg(p, 0, SPL) : 0, q = waterOn ? seg(p, SPL, 1) : p; wet(ws); // the splash first, then the cloth
+          const W = way(); let d = q * W.total, x = W.xy[0][0], y = W.xy[0][1]; const at = [];
+          // scrubbed by hand: along each pass the cloth goes forward, a little back and forward again,
+          // differently on every pass, and wanders a little off the line; `front` is the furthest it has been
+          const scrub = (i, t) => { if (wipeStyle !== 'scrub' || i % 2) return t; const A0 = 0.085 + 0.035 * Math.abs(Math.sin(i * 2.7 + 1)), fq = 1.4 + 0.7 * Math.abs(Math.sin(i * 1.3 + 0.4)); // one or two unhurried back-strokes a pass
+            return t + A0 * Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * fq * t + i * 1.9); };
+          const front = []; let face = 1;
+          W.len.forEach((len, i) => { const t = clamp(d / len, 0, 1); d -= len; at[i] = t; if (t > 0 && i % 2 === 0) face = W.bands[i / 2].dir;
+            if (t > 0) { const tt = scrub(i, t), sway = wipeStyle === 'scrub' && i % 2 === 0 ? 20 * Math.sin(Math.PI * t) * Math.sin(2 * Math.PI * 0.9 * t + i) : 0;
+              x = lerp(W.xy[i][0], W.xy[i + 1][0], tt) + (W.across ? 0 : sway); y = lerp(W.xy[i][1], W.xy[i + 1][1], tt) + (W.across ? sway : 0); }
+            let f = t; if (wipeStyle === 'scrub' && i % 2 === 0) { f = 0; for (let k = 0; k <= 24; k++) f = Math.max(f, scrub(i, t * k / 24)); } front[i] = f; });
+          rows.forEach((r, j) => { const bd = W.bands[j]; // wiped from the side the cloth came in on, up to where it is
+            if (!bd || !(at[bd.seg] > 0)) { r.setAttribute('width', 0); r.setAttribute('height', 0); return; }
+            const pos = clamp(lerp(W.xy[bd.seg][W.across ? 0 : 1], W.xy[bd.seg + 1][W.across ? 0 : 1], front[bd.seg]), W.A[0], W.A[1]);
+            const a0 = bd.dir > 0 ? W.A[0] : pos, a1 = bd.dir > 0 ? pos : W.A[1], c0 = W.Bn[0] + W.band * bd.k - (wipeStyle === 'scrub' ? 26 : 2), c1 = c0 + W.band + (wipeStyle === 'scrub' ? 52 : 4);
+            const [rx, ry, rw, rh] = W.across ? [a0, c0, a1 - a0, c1 - c0] : [c0, a0, c1 - c0, a1 - a0];
+            r.setAttribute('x', rx.toFixed(2)); r.setAttribute('y', (ry - (W.across ? 0 : 10)).toFixed(2)); r.setAttribute('width', Math.max(0, rw).toFixed(2)); r.setAttribute('height', Math.max(0, rh + (W.across ? 0 : 20)).toFixed(2)); });
+          cloth.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((W.across ? 0 : 90) + (wipeStyle === 'scrub' ? 6 * Math.sin(q * 11) + 2.5 * Math.sin(q * 5.3 + 1) : 5 * Math.sin(q * 9))).toFixed(3)}) scale(${(face * W.scale).toFixed(3)} ${W.scale.toFixed(3)})`); cloth.setAttribute('opacity', q > 0 && q < 1 ? 1 : 0);
+          tools.forEach((t) => show(t, t.dataset.t === cleaner)); return 0; }
+        g.appendChild(a); b.removeAttribute('clip-path'); cloth.setAttribute('opacity', 0); wet(0);
+        a.setAttribute('transform', `translate(${(-2800 * e).toFixed(3)} 0)`); b.setAttribute('transform', `translate(${(2800 * (1 - e)).toFixed(3)} 0)`); return 2800 * (1 - e); }};
+  };
+  const KINDS = [
+    {label: 'Loose sheets', make: stack, at: [500, 10, 1], focus: {cx: 0, cy: 630, w: 2100}, caption: 'A stack of loose sheets; the camera frames the single sheet and pulls back for each move.',
+      notes: {change: 'the finished sheet is laid on a second pile at the edge of the picture (left or right, set by <code>loose sheets go</code>), about half of it still in view; the next blank one is already there.', riffle: 'five sheets are laid across onto the second pile one after another, always the top one first and down through the pile; going back they return in the opposite order, the last one off coming back first. <code>loose sheets go</code> puts the second pile left or right.', bulk: 'the top of the pile is carried across as one wad, each sheet keeping the loose angle it lay at.', tear: 'the sheet is ripped in two and the halves are thrown off: down the middle and off left and right, or across the middle and off the top and bottom (<code>loose sheet tear</code>).'}},
+    {label: 'Sketchbook, one page', make: spiral1, at: [500, 45, 0.96], focus: {cx: 0, cy: 655, w: 2100}, caption: 'A spiral-bound sketchbook open to one page; the camera works one page, as in the 9:16 cut today.',
+      notes: {change: 'the page swings up and over the rings at the top.', riffle: 'five pages swing over the rings one after another.', bulk: 'a block of pages goes over the rings together.', tear: 'the page rips away along the holes and drops off the desk, leaving a ragged strip in the rings.'}},
+    {label: 'Sketchbook, two pages', make: spiral2, at: [0, 30, 1], focus: {cx: 0, cy: 680, w: 2250}, caption: 'The same sketchbook open flat, rings down the middle; the camera pushes in on the page being drawn and glides across the rings.',
+      notes: {change: 'one page turns over the rings, as in the notebook.', riffle: 'five pages turn one after another.', bulk: 'a block of pages turns together, its edges fanned.', tear: 'the right page is ripped out along the rings and thrown off to the right, leaving its ragged edge; only that page is new afterwards.'}},
+    {label: 'Art book', make: artbook, at: [0, 60, 0.9], focus: {cx: 0, cy: 660, w: 2300}, caption: 'A large, heavy art book with a frame round each plate and a dark linen cover; the camera stays wider, because the pages are bigger than the frame can hold close up.',
+      notes: {change: 'one thick page turns, slowly.', riffle: 'a few stiff pages turn one after another (a real one would use fewer and slower than the notebook).', bulk: 'a heavy block of pages turns together.', tear: 'a plate is ripped out along the gutter, leaving a ragged strip in the binding; the page under it is the next plate.'}},
+    {label: 'Canvas', make: canvas, at: [0, 60, 1], focus: {cx: 0, cy: 660, w: 2200}, caption: 'A stretched canvas lying on the desk, with no pages; the camera can roam one large picture for longer.',
+      notes: {change: 'the finished canvas slides away and a fresh one slides in.', riffle: 'a canvas has no pages to flip through; the plain change plays here.', bulk: 'a canvas has no pages to turn in a block; the plain change plays here.', tear: 'a canvas is not torn but wiped: a chamois (a soft leather cloth) is drawn over it, there and back, and the drawing is gone wherever it has been. <code>canvas water</code> throws water at it first, so the drawing softens under the puddles before the cloth takes both. <code>canvas wipe from</code>, <code>canvas wipe begins</code>, <code>canvas cloth</code> and <code>canvas wipe style</code> set the side it comes in from (left or right: passes across; top or bottom: passes up and down), which band it does first, how big the cloth is (a bigger cloth needs fewer passes) and whether it moves in straight passes or is scrubbed by hand. <code>canvas cleaner</code> swaps the chamois for a sponge, a squeegee, a wide brush or a roller. These are all new objects, not ones from the films.'}},
+  ];
+  const MOVES = {change: ['page change', 1.4], riffle: ['flip-through', 2.2], bulk: ['bulk turn', 1.6], tear: ['tear', 1.9]};
+  let move = 'change';
+  const TA = 2.8, PULL = 3.4, C0 = 3.6;
+  const built = KINDS.map((K) => {
+    const g = el('g', {transform: `translate(${K.at[0]} ${K.at[1]}) scale(${K.at[2]})`}, host);
+    const S = K.make(g);
+    const pick = (items) => (S.single ? L1(items) : items);
+    return {K, g, S, inkA: new Ink(S.a[0], S.a[1], pick(STORY.forty)), inkB: new Ink(S.b[0], S.b[1], pick(STORY.calendar)),
+      inkAw: S.wide && new Ink(S.wide.a[0], S.wide.a[1], STORY.forty), inkBw: S.wide && new Ink(S.wide.b[0], S.wide.b[1], STORY.calendar)};
+  });
+  let cam = 'full', dir = 'forward', cvWide = false;
+  const FULL = {cx: 0, cy: CY, w: VW0};
+  const sec = section('s6', built.map(({K, g, S, inkA: inkA1, inkB: inkB1, inkAw, inkBw}) => ({
+    label: K.label, dur: 10.6,
+    get caption() { return `${K.caption} <b>${MOVES[move][0][0].toUpperCase() + MOVES[move][0].slice(1)}:</b> ${K.notes[move]}`; },
+    draw: (u) => {
+      built.forEach((x) => show(x.g, x.g === g));
+      const inkA = cvWide && inkAw ? inkAw : inkA1, inkB = cvWide && inkBw ? inkBw : inkB1; if (S.setWide) S.setWide(cvWide);
+      const mv = S.moves.includes(move) ? move : 'change';
+      // wiping a canvas takes longer than a tear: longer still scrubbed by hand, and a little more for the splash
+      const C1 = C0 + (mv === 'tear' && S.wide ? (wipeStyle === 'scrub' ? 3.2 : 2.4) + (waterOn ? 0.5 : 0) : MOVES[mv][1]), B0 = C1 + 0.3, B1 = B0 + 3;
+      // going back: the later page is drawn first, then the same move runs backwards and the earlier
+      // page comes back on top, the last sheet off returning first (a tear cannot be undone)
+      const back = dir === 'back' && mv !== 'tear';
+      const tA = inkA.render(back ? inkA.total : Math.min(u, TA) / TA * inkA.total);
+      const slide = S.set(mv, back ? 1 - seg(u, C0, C1) : seg(u, C0, C1)) || 0;
+      const tB = inkB.render(back ? Math.min(u, TA) / TA * inkB.total : clamp((u - B0) / (B1 - B0), 0, 1) * inkB.total);
+      let t = back ? (u < TA ? tB : null) : u < TA ? tA : u >= B0 && u <= B1 ? tB : null;
+      if (t && mv === 'tear' && S.rightOnly && u >= B0 && t.x < 0) t = null; // only the right page is new after a tear
+      const toWorld = S.world ? (q) => S.world(q, back || u >= B0 ? slide : 0, back || u >= B0) : (q) => ({x: K.at[0] + K.at[2] * q.x, y: K.at[1] + K.at[2] * q.y});
+      tipEl.setAttribute('opacity', t ? 1 : 0);
+      if (t) { const w = toWorld(t); tipEl.setAttribute('transform', `translate(${w.x.toFixed(2)} ${w.y.toFixed(2)})`); }
+      // the camera: in on the page while the pencil works, back out for the move, in again
+      const z = ease(seg(u, 0.2, 1.3)) * (1 - ease(seg(u, TA, PULL))) + ease(seg(u, C1, C1 + 1.1));
+      const zz = cam === 'push' ? z : 0; // 'whole page': the camera stays back, so the page is never cropped
+      view(lerp(FULL.cx, K.focus.cx, zz), lerp(FULL.cy, K.focus.cy, zz), lerp(FULL.w, K.focus.w, zz));
+    },
+  })));
+  SURFACE_SHOT = (m) => { const tl = m.match(/-tool_(\w+)$/); if (tl) { cleaner = tl[1]; m = m.slice(0, tl.index); } if (m.endsWith('-scrub')) { wipeStyle = 'scrub'; m = m.slice(0, -6); } if (m.endsWith('-water')) { waterOn = true; m = m.slice(0, -6); } const wp = m.match(/-wipe_(\w+?)_(\w+?)_(\d)$/); if (wp) { wipeFrom = wp[1]; wipeRuns = wp[2]; wipeN = +wp[3]; m = m.slice(0, wp.index); } if (m.endsWith('-wide')) { cvWide = true; m = m.slice(0, -5); } const cv = m.match(/-cover_(\w+)_(\w+)$/); if (cv) { skCol = '#' + cv[1]; skTex = cv[2]; applyCover(); m = m.slice(0, cv.index); } if (m.endsWith('-across')) { tearCut = 'h'; m = m.slice(0, -7); } if (m.endsWith('-left')) { sheetSide = -1; m = m.slice(0, -5); } if (m.endsWith('-back')) { dir = 'back'; m = m.slice(0, -5); } move = m; };
+  // the sketchbooks' board: its colour (each book's own unless picked) and its surface
+  const TEX = {card: ['url(#grain)', 0.12], linen: ['url(#s6-tx-linen)', 1], pebble: ['url(#s6-tx-pebble)', 1]};
+  let skCol = '', skTex = ''; // '' = each book's own (the sketchbooks are card, the art book linen)
+  const applyCover = () => { svg.querySelectorAll('.skc').forEach((r) => r.setAttribute('fill', skCol || r.dataset.own));
+    svg.querySelectorAll('.skt').forEach((r) => { const k = skTex || r.dataset.tex || 'card'; show(r, k !== 'leather'); if (TEX[k]) { r.setAttribute('fill', TEX[k][0]); r.setAttribute('opacity', TEX[k][1]); } });
+    // leather is the film's own cover surface (the dk-leather and dk-pores filters of src/book/desk.ts) with a stitched edge
+    svg.querySelectorAll('.skl').forEach((r) => show(r, skTex === 'leather')); };
+  propRow(root, 'book cover', [['', 'its own'], ['#8a6a45', 'kraft'], ['#26221f', 'black'], ['#2b3a55', 'navy'], ['#8c2f2b', 'red'], ['#3f5a45', 'green'], ['#6d6f72', 'grey'], ['#c9a24a', 'mustard']], '', (v) => { skCol = v; applyCover(); });
+  propRow(root, 'cover texture', [['', 'its own'], ['card', 'card'], ['linen', 'linen'], ['pebble', 'pebbled'], ['leather', 'leather']], '', (v) => { skTex = v; applyCover(); });
+  propRow(root, 'camera', [['full', 'whole page'], ['push', 'push in']], 'full', (v) => { cam = v; sec.go(sec.i, false); });
+  propRow(root, 'canvas water', [['0', 'dry wipe'], ['1', 'water first']], '0', (v) => { waterOn = v === '1'; sec.go(sec.i, false); });
+  propRow(root, 'canvas wipe from', [['left', 'left'], ['right', 'right'], ['top', 'top'], ['bottom', 'bottom']], 'left', (v) => { wipeFrom = v; sec.go(sec.i, false); });
+  propRow(root, 'canvas wipe begins', [['near', 'at the top / left'], ['far', 'at the bottom / right']], 'near', (v) => { wipeRuns = v; sec.go(sec.i, false); });
+  propRow(root, 'canvas cleaner', [['chamois', 'chamois'], ['sponge', 'sponge'], ['squeegee', 'squeegee'], ['brush', 'wide brush'], ['roller', 'roller']], 'chamois', (v) => { cleaner = v; sec.go(sec.i, false); });
+  propRow(root, 'canvas cloth', [['2', 'large'], ['3', 'medium'], ['4', 'small']], '3', (v) => { wipeN = +v; sec.go(sec.i, false); });
+  propRow(root, 'canvas wipe style', [['straight', 'straight passes'], ['scrub', 'scrubbed by hand']], 'straight', (v) => { wipeStyle = v; sec.go(sec.i, false); });
+  propRow(root, 'canvas drawing', [['0', 'one page, centred'], ['1', 'whole width']], '0', (v) => { cvWide = v === '1'; sec.go(sec.i, false); });
+  propRow(root, 'loose sheets lie', [['1', 'as they fall'], ['0', 'straight']], '1', (v) => { lieK = +v; sec.go(sec.i, false); });
+  propRow(root, 'loose sheet tear', [['v', 'down the middle'], ['h', 'across']], 'v', (v) => { tearCut = v; sec.go(sec.i, false); });
+  propRow(root, 'loose sheets go', [['1', 'right'], ['-1', 'left']], '1', (v) => { sheetSide = +v; sec.go(sec.i, false); });
+  propRow(root, 'direction', [['forward', 'forward'], ['back', 'back']], 'forward', (v) => { dir = v; sec.go(sec.i, false); });
+  propRow(root, 'move', Object.entries(MOVES).map(([k, v]) => [k, v[0]]), 'change', (v) => { move = v; sec.go(sec.i, false); });
+}
+
+/* ---------------- start ---------------- */
+(async () => {
+  await Promise.all([document.fonts.load('700 60px Caveat'), document.fonts.load('500 60px Caveat')]);
+  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildSurfaces();
+  for (const S of SECTIONS) { if (S.steps[0].enter) S.steps[0].enter(S); S.show(); }
+  // #shot=s4,2,1.5 freezes one section at one step and time (for checking single frames)
+  const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+)(;storm)?$/); // ...;win=shape[;storm] on a #shot of section 5
+  if (wm) AMBIENT_SHOT(wm[1], !!wm[2]);
+  const cm = decodeURIComponent(location.hash).match(/;candle=([a-z ]+)$/); // ...;candle=place on a #shot of section 5
+  if (cm) CANDLE_SHOT(cm[1]);
+  const sm = location.hash.match(/;move=([\w-]+)$/); // ...;move=riffle on a #shot of section 6
+  if (sm) SURFACE_SHOT(sm[1]);
+  const m = location.hash.match(/^#shot=(s\d\w?),(\d+),([\d.]+)(?:,(\d+))?/);
+  const pm = location.hash.match(/^#props=(\w+),(\w+),(\w+),(\d+)(?:,(\w*))?(?:,(\w+))?/); // #props=desk,cover,paper,seed[,badge person[,cover type]]
+  if (pm) { PROPS_SHOT(pm[1], pm[2], pm[3], pm[4], pm[5], pm[6]); document.body.classList.add('shot'); document.getElementById('s3b').classList.add('pick'); document.title = 'ready'; return; }
+  if (m) {
+    const S = SECTIONS.find((x) => x.id === m[1]);
+    document.body.classList.add('shot'); S.root.classList.add('pick');
+    // play through the earlier steps so the frozen frame has their end state behind it
+    for (let i = 0; i <= +m[2]; i++) { const s = S.steps[i]; if (s.enter) s.enter(S); S.i = i; S.u = i < +m[2] ? s.dur : +m[3]; s.draw(S.u, S); }
+    document.title = 'ready';
+    return;
+  }
+  let last = performance.now();
+  const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; for (const S of SECTIONS) if (S.visible) S.tick(dt); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  document.title = 'Book template mockups';
+})();
+</script>
+</body>
+</html>

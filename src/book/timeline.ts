@@ -3,6 +3,9 @@
 // forward or back to get there), draws on its left and/or right page, then holds so it can be read.
 // Drawing added to a spread stays there: turning back to it later shows it as it was left.
 import {plan, type DrawItem, type Narration, type Slot} from '../pencil/draw';
+import type {Light} from './mood';
+import type {Ambient} from './ambient';
+import {wipeFrames, type Surface, type Wipe} from './surface';
 
 export type Step = {
   /** beat id: a narration line with this id will later set this step's timing */
@@ -29,13 +32,53 @@ export type Step = {
   /** tear out the page on `side` of this step's spread (after arriving, before drawing): the rip
    *  runs down by the spine, the page bends with the pull and slides off the desk, a ragged stub
    *  stays in the gutter. The step's drawings then go onto the page revealed underneath. */
-  tear?: {side: 'left' | 'right'; frames?: number; /** a narration line with this mark starts as the rip begins */ mark?: string};
+  tear?: {side: 'left' | 'right'; frames?: number; /** a narration line with this mark starts as the rip begins */ mark?: string;
+    /** loose sheets (surface.ts): this tear's cut, over the film's */
+    cut?: 'down' | 'across';
+    /** a canvas (surface.ts): this wipe's settings, over the film's; its default length follows them */
+    wipe?: Wipe};
   /** draw the right page before the left (so narration anchored on both follows the story order) */
   rightFirst?: boolean;
   /** >1 draws faster */
   speed?: number;
   /** frames between arriving and the first stroke */
   pause?: number;
+  /** the 16:9 camera while this step plays (arrival to the end of its hold), over the film's
+   *  `camera`; setting it on a step of a film without one turns the camera on for that step only */
+  camera?: Camera;
+  /** change the light (mood.ts Light) as this step begins; it stays until a later step changes it */
+  light?: Light;
+  /** ambient life on the desk from this step (ambient.ts Ambient): levels (steam, window, rain,
+   *  candle) ease to the step's from its start and stay until a later step changes them; shavings,
+   *  lightning and a moth given here happen within the step (on their marks, or spread by a seed) */
+  ambient?: Ambient;
+};
+
+/**
+ * The planned camera of the 16:9 layout (see camera.ts). Off unless a film or a step sets it; every
+ * field may differ per step, and a change always blends over the smoothing width, never in a frame.
+ */
+export type Camera = {
+  /** how close: 'auto' (closer on big handwritten lines, wider on drawings: about 1.75x / 1.56x /
+   *  1.32x), or a magnification over the locked whole-desk frame (1 = no closer, 1.4 = a view
+   *  1/1.4 as wide). Default 'auto'. */
+  zoom?: number | 'auto';
+  /** degrees of tilt the frame settles at on a page, mirrored on the facing page, leaning a little
+   *  further into each sideways move; 0 = level. Default 1.5. */
+  angle?: number;
+  /** how long a move takes: smoothing 26 / 16 / 9 frames (wider for zooms). Default 'normal'. */
+  speed?: 'slow' | 'normal' | 'fast';
+  /** how much a sideways move breathes out (1: 10% wider) and dips (1: 80 units); 0 = straight
+   *  slide. Default 1. */
+  arc?: number;
+  /** strength of the slow float while holding (1: about 18 x 12 units and 0.4 deg); 0 = still.
+   *  Default 1. */
+  drift?: number;
+  /** frames the camera looks ahead of the pencil. Default 10. */
+  lead?: number;
+  /** frame this instead of the pencil: a drawn item's `mark` on the open spread, or a point on a
+   *  page in that page's own coordinates (x defaults to the page's middle) */
+  focus?: {mark: string} | {side: Side; y: number; x?: number};
 };
 
 /**
@@ -54,7 +97,7 @@ export const RIFFLE = {sheets: 18, perSheet: 2, frames: 75};
 export const BULK_FRAMES = 54;
 export const TEAR_FRAMES = 96;
 /** a page torn out of `spread` on `side` between frames `start` and `end` */
-export type Tear = {spread: number; side: Side; start: number; end: number};
+export type Tear = {spread: number; side: Side; start: number; end: number; cut?: 'down' | 'across'; wipe?: Wipe};
 
 /**
  * Narration (optional): each line has a `mark`; the drawn item carrying the same mark starts the
@@ -64,7 +107,9 @@ export type Tear = {spread: number; side: Side; start: number; end: number};
  * drawing, whichever is later.
  */
 export const BREATH = 15;
-export const schedule = (steps: Step[], narration: Narration[] = [], voice: Record<string, number> = {}) => {
+/** `opts.surface`: the film's surface (surface.ts), when it is not the notebook: a canvas's wipe then
+ *  takes its own default length (the film must be given the same surface) */
+export const schedule = (steps: Step[], narration: Narration[] = [], voice: Record<string, number> = {}, opts: {surface?: Surface} = {}) => {
   let busy = 0; // the narrator speaks until this frame
   const lines: {id: string; start: number}[] = [];
   const pages: Record<number, {left: Slot[]; right: Slot[]}> = {};
@@ -73,6 +118,12 @@ export const schedule = (steps: Step[], narration: Narration[] = [], voice: Reco
   const tears: Tear[] = [];
   const arrivals: {spread: number; at: number; sheets: number}[] = [];
   const beats: Record<string, {start: number; drawEnd: number; end: number}> = {};
+  /** steps with their own camera, over the frames they play */
+  const cams: {start: number; end: number; camera: Camera}[] = [];
+  /** steps that change the light, with the frame they begin */
+  const lights: {start: number; light: Light}[] = [];
+  /** steps that change the ambient life, with the frames they play */
+  const ambients: {start: number; end: number; ambient: Ambient}[] = [];
   let t = 0;
   let at = steps[0].spread;
   let uid = 0;
@@ -124,7 +175,7 @@ export const schedule = (steps: Step[], narration: Narration[] = [], voice: Reco
     }
     let spokeTear = false;
     if (st.tear) {
-      const frames = st.tear.frames ?? TEAR_FRAMES;
+      const frames = st.tear.frames ?? (opts.surface?.kind === 'canvas' ? wipeFrames({...opts.surface.wipe, ...st.tear.wipe}) : TEAR_FRAMES);
       // the line said over the tear: the rip waits for the narrator to finish the previous line
       const line = st.tear.mark ? narration.find((n) => n.mark === st.tear!.mark && voice[n.id]) : undefined;
       if (line) {
@@ -133,7 +184,8 @@ export const schedule = (steps: Step[], narration: Narration[] = [], voice: Reco
         busy = t + voice[line.id];
         spokeTear = true;
       }
-      tears.push({spread: st.spread, side: st.tear.side, start: t, end: t + frames});
+      tears.push({spread: st.spread, side: st.tear.side, start: t, end: t + frames,
+        ...(st.tear.cut ? {cut: st.tear.cut} : {}), ...(st.tear.wipe ? {wipe: st.tear.wipe} : {})});
       t += frames + 8;
     }
     t += st.pause ?? (turns.length && turns[turns.length - 1].end === t ? 10 : 0);
@@ -143,7 +195,11 @@ export const schedule = (steps: Step[], narration: Narration[] = [], voice: Reco
       if (!items?.length) continue;
       const marks = new Set(items.map((it) => it.mark).filter(Boolean));
       const said = narration.filter((n) => marks.has(n.mark) && voice[n.id]);
-      const pl = plan(items, said, voice, st.speed ?? 1, 0, Math.max(0, busy - t));
+      // what is on this page already (since it was last torn out): what erase, highlight, wash and
+      // scribble items can work on
+      const cut = Math.max(-Infinity, ...tears.filter((x) => x.spread === st.spread && x.side === side).map((x) => x.start));
+      const before = page(st.spread)[side].filter((x) => x.start >= cut).map((x) => x.item);
+      const pl = plan(items, said, voice, st.speed ?? 1, 0, Math.max(0, busy - t), before);
       const off = t;
       for (const s of pl.slots) page(st.spread)[side].push({...s, i: uid++, start: s.start + off, end: s.end + off});
       for (const v of pl.voice) {
@@ -156,8 +212,11 @@ export const schedule = (steps: Step[], narration: Narration[] = [], voice: Reco
     const drawEnd = t;
     t = Math.ceil(Math.max(t + (st.hold ?? 45), spoke ? busy + BREATH : 0)); // whole frames
     beats[st.id] = {start: beatStart, drawEnd, end: t};
+    if (st.camera) cams.push({start: beatStart, end: t, camera: st.camera});
+    if (st.light) lights.push({start: beatStart, light: st.light});
+    if (st.ambient) ambients.push({start: beatStart, end: t, ambient: st.ambient});
   }
-  return {pages, turns, arrivals, beats, lines, end: t, page, maxSheets, tears};
+  return {pages, turns, arrivals, beats, lines, end: t, page, maxSheets, tears, cams, lights, ambients};
 };
 
 export type Schedule = ReturnType<typeof schedule>;
