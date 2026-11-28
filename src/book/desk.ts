@@ -596,7 +596,7 @@ export const BAND_SVG = `<rect x="${BAND_X}" y="${BY - 6}" width="36" height="${
 export const ribbonSVG = (color: CoverColor = 'brown') => {
   const w = 32;
   const y0 = PH - 30;
-  const d = `M${-w / 2} ${y0} C${-w / 2} ${y0 + 80} ${-w / 2 + 18} ${y0 + 150} ${-w / 2 + 26} ${y0 + 226} L10 ${y0 + 206} L${w / 2 + 24} ${y0 + 230} C${w / 2 + 18} ${y0 + 150} ${w / 2} ${y0 + 80} ${w / 2} ${y0}Z`;
+  const d = `M${-w / 2} ${y0} C${-w / 2} ${y0 + 80} ${-w / 2 + 18} ${y0 + 150} ${-w / 2 + 26} ${y0 + 226} L25 ${y0 + 208} L${w / 2 + 24} ${y0 + 230} C${w / 2 + 18} ${y0 + 150} ${w / 2} ${y0 + 80} ${w / 2} ${y0}Z`;
   const [r0, r1, r2, r3] = COVERS[color].ribbon;
   const satin = color === 'brown' ? 'dk-satin' : `dk-satin-${color}`;
   const own = color === 'brown' ? '' : `<defs><linearGradient id="${satin}" gradientUnits="userSpaceOnUse" x1="-16" y1="0" x2="40" y2="0">

@@ -1079,14 +1079,15 @@ const Canvas: React.FC<SurfaceProps> = ({S, surface, frame: f, turn}) => {
   const P = pagesOf(surface);
   const st = stateAt(S, f);
   const a = st.spread;
-  // the drawing on a canvas (relative to the canvas, which lies 60 down)
+  // the drawing on a canvas (relative to the canvas, which lies 60 down: the whole body is moved
+  // back down by 60 below, so in book units, where the tool layer draws, a point is at place.y + s * y)
   const ink = (spread: number | null, key: string, pencil = false, slotsOf?: (side: Side) => Slot[], blur?: string) => {
     if (spread === null && !slotsOf) return null;
     const oneAs = (side: Side, place: Place, withPencil: boolean) => {
       const slots = slotsOf ? slotsOf(side) : spreadMode ? sideSlots(S, spread!, side, f) : oneSlots(S, spread!, f);
       return (
         <g key={side} transform={`translate(${place.x} ${place.y - 60}) scale(${place.s})`} filter={blur}>
-          <Ink slots={slots} frame={f} id={`${key}${side[0]}`} turn={turn} pencil={withPencil ? place : undefined} toBook={(x, y) => ({x: place.x + place.s * x, y: place.y - 60 + place.s * y})} />
+          <Ink slots={slots} frame={f} id={`${key}${side[0]}`} turn={turn} pencil={withPencil ? place : undefined} toBook={(x, y) => ({x: place.x + place.s * x, y: place.y + place.s * y})} />
         </g>
       );
     };
@@ -1095,7 +1096,7 @@ const Canvas: React.FC<SurfaceProps> = ({S, surface, frame: f, turn}) => {
     if (!spreadMode) return one('left', P.left);
     // one pencil for both halves across a short pause (draw.ts handOff)
     const ho = pencil && spread !== null && !slotsOf ? handOff((['left', 'right'] as Side[]).map((sd) => { const pl = P[sd];
-      return {slots: sideSlots(S, spread, sd, f), map: (p: {x: number; y: number}) => ({x: pl.x + pl.s * p.x, y: pl.y - 60 + pl.s * p.y})}; }), f) : undefined;
+      return {slots: sideSlots(S, spread, sd, f), map: (p: {x: number; y: number}) => ({x: pl.x + pl.s * p.x, y: pl.y + pl.s * p.y})}; }), f) : undefined;
     if (ho) return <>{oneNo('left', P.left)}{oneNo('right', P.right)}<ToolHere x={ho.x} y={ho.y} /></>;
     return <>{one('left', P.left)}{one('right', P.right)}</>;
   };
