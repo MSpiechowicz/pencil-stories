@@ -218,18 +218,20 @@ const stickerSheet = `<g><rect width="380" height="500" rx="14" fill="#fbfbfd"/>
   ${star(90, 90, 52, '#f6c443')}${heart(250, 96, 1.5, '#ef6f9c')}${star(280, 250, 40, '#7fc7ee')}${heart(100, 250, 1.2, '#b58be0')}
   <g fill="none" stroke-linecap="round"><path d="M60 420 a70 70 0 0 1 140 0" stroke="#fff" stroke-width="52"/><path d="M60 420 a70 70 0 0 1 140 0" stroke="#ef6f6f" stroke-width="14"/><path d="M76 420 a54 54 0 0 1 108 0" stroke="#f6c443" stroke-width="14"/><path d="M92 420 a38 38 0 0 1 76 0" stroke="#7fc7ee" stroke-width="14"/></g>
   ${star(290, 400, 46, '#8fdcb4')}<path d="M0 0 L380 0 L130 500 L0 500Z" fill="#fff" opacity=".18"/></g>`;
-/** an instant photo of two friends, drawn like the films' own stick figures; the picture shows
- *  through a hole in the white frame (even-odd), not a clip */
-/** one of the films' stick figures standing in a photo, its head (52 across) at cx, cy */
-const posed = (cx: number, cy: number, hair: 'long' | 'pigtails' | 'tufts', mood: 'smile' | 'neutral' = 'smile') => {
-  const items = stick({x: 0, y: 0, s: 1, hair, mood, pose: 'stand'});
-  const head = getBoundingBox(stick({x: 0, y: 0, s: 1, hair: 'none', mood, pose: 'stand'}).find((it) => it.d)!.d!);
-  const k = 44 / (head.x2 - head.x1);
+/** an instant photo of the woman and her daughter, drawn as the films draw them (both in skirts,
+ *  the girl a child with pigtails); the picture shows through a hole in the white frame (even-odd), not a clip */
+/** one of the films' stick figures standing in a photo, its head's middle at cx, cy; drawn at one
+ *  scale for both (a grown-up's head 44 across), so a child is smaller with the same lines */
+const posed = (cx: number, cy: number, o: {hair: 'long' | 'pigtails' | 'tufts'; skirt?: boolean; child?: boolean}, mood: 'smile' | 'neutral' = 'smile') => {
+  const items = stick({x: 0, y: 0, s: 1, ...o, mood, pose: 'stand'});
+  const head = getBoundingBox(stick({x: 0, y: 0, s: 1, child: o.child, hair: 'none', mood, pose: 'stand'}).find((it) => it.d)!.d!);
+  const adult = getBoundingBox(stick({x: 0, y: 0, s: 1, hair: 'none', mood, pose: 'stand'}).find((it) => it.d)!.d!);
+  const k = 44 / (adult.x2 - adult.x1);
   return `<g transform="translate(${cx} ${cy}) scale(${k.toFixed(4)}) translate(${(-(head.x1 + head.x2) / 2).toFixed(2)} ${(-(head.y1 + head.y2) / 2).toFixed(2)})">${drawn(items)}</g>`;
 };
 const photo = `<g><rect width="204" height="244" rx="5" fill="#fbfaf7"/><rect width="204" height="244" rx="5" fill="none" stroke="#d9d5cc" stroke-width="1.5"/>
   <rect x="15" y="15" width="174" height="170" fill="#cfe3ee"/><path d="M15 150 q50 -26 90 -8 q44 16 84 -10 v53 h-174Z" fill="#bcd9b4"/>
-  ${posed(70, 82, 'long')}${posed(134, 92, 'pigtails')}
+  ${posed(70, 82, {hair: 'long', skirt: true})}${posed(134, 112, {hair: 'pigtails', skirt: true, child: true})}
   <path d="M0 5 Q0 0 5 0 H199 Q204 0 204 5 V239 Q204 244 199 244 H5 Q0 244 0 239Z M15 15 V185 H189 V15Z" fill="#fbfaf7" fill-rule="evenodd"/>
   <rect x="15" y="15" width="174" height="170" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
   <path d="M102 222 c-22 -14 -12 -30 0 -18 c12 -12 22 4 0 18Z" fill="#d2463c"/>
@@ -558,36 +560,47 @@ const waxSpots = (cx: number, cy: number, seed0: number, k = 1): string => {
   const edge0 = (REACH ? (cx < 0 ? REACH.l : REACH.r) : COVER_EDGE) + CLEAR, toSpine = cx < 0 ? 1 : -1;
   const room = (a: number) => { const c = Math.cos(a) * toSpine; return c > 0.05 ? (Math.abs(cx) - edge0) / c - 4 * k : Infinity; };
   const rad = (a: number) => Math.max(R0 + 2 * k, Math.min(room(a), R0 + 6 * k + lumps.reduce((t, l) => t + l.h * Math.sin(l.f * a + l.ph), 0) +
-    lobes.reduce((t, l) => t + l.h * Math.exp(-((da(a, l.a) / l.w) ** 2)), 0)));
-  const pool = ring(rad);
-  // where a lobe ends, the wax set in a round bead or two
-  const blob = (r: number) => ring(() => r * (0.85 + rnd() * 0.3), 10);
-  const beads: [number, number, number][] = [];
+    lobes.reduce((t, l) => t + l.h * Math.exp(-((da(a, l.a) / l.w) ** 4)), 0)));
+  // where a lobe ends the wax set thicker: a swelling or two of the pool's own edge (part of the
+  // pool, one outline, never a bead stuck on it)
+  const swells: {a: number; h: number; w: number}[] = [];
   for (const l of lobes) {
     const n = 1 + Math.floor(rnd() * 2);
     for (let i = 0; i < n; i++) {
-      const a = l.a + (rnd() - 0.5) * l.w, r = (3.5 + rnd() * 4) * k, d = rad(a) - (1 + rnd() * 3) * k;
-      if (d + r < room(a)) beads.push([Math.cos(a) * d, Math.sin(a) * d, r]);
+      const a = l.a + (rnd() - 0.5) * l.w * 1.2, h = (2.5 + rnd() * 3.5) * k;
+      swells.push({a, h, w: (h * 3) / (R0 + l.h)});
     }
   }
-  // a few drops that fell clear of the pool
-  for (let i = 0; i < 4; i++) {
-    const a = rnd() * 6.283, d = R0 + (40 + rnd() * 70) * k;
-    if (d + 6 * k < room(a)) beads.push([Math.cos(a) * d, Math.sin(a) * d, (2.5 + rnd() * 4) * k]);
+  const radS = (a: number) => Math.min(room(a), rad(a) + swells.reduce((t, s) => t + s.h * Math.exp(-((da(a, s.a) / s.w) ** 2)), 0));
+  const pool = ring(radS, 180);
+  // a few drops flicked off along one or two of the runs: flat, close in, each smaller than the
+  // last, stretched the way they flew (wax sets flat and a little translucent; it casts almost no shadow)
+  const drops: {x: number; y: number; r: number; rot: number; d: string}[] = [];
+  const runs = [...lobes].sort((p, q) => q.h - p.h).slice(0, 1 + Math.floor(rnd() * 2));
+  for (const l of runs) {
+    const n = Math.floor(rnd() * 4);
+    let d = rad(l.a);
+    for (let i = 0; i < n; i++) {
+      const a = l.a + (rnd() - 0.5) * 0.14, r = Math.max(1.4, 4.2 - i * 1.1 + rnd() * 1.2) * k;
+      d += (7 + i * 9 + rnd() * 8) * k + r;
+      if (d + r * 1.5 >= room(a)) break;
+      const shape = ring((t) => r * (1 + 0.12 * Math.cos(2 * t)) * (0.93 + 0.07 * Math.sin(3 * t + i)), 24);
+      drops.push({x: Math.cos(a) * d, y: Math.sin(a) * d, r, rot: (a * 180) / Math.PI, d: shape});
+      d += r;
+    }
   }
-  const [sx, sy] = sv(1.8 * k, 2.6 * k);
-  const shapes = [pool, ...beads.map(([x, y, r]) => `M${f4(x)} ${f4(y)} ` + blob(r).slice(1).replace(/^(\S+) (\S+)/, (m0, x0, y0) => `${f4(Number(x0) + x)} ${f4(Number(y0) + y)}`))];
-  // beads drawn at their own place (a translate each, simpler than shifting a path)
-  const beadSvg = (paint: (d: string) => string) => beads.map(([x, y, r]) => `<g transform="translate(${f4(x)} ${f4(y)})">${paint(blob(r))}</g>`).join('');
-  void shapes;
+  const dropSvg = (paint: (d: string, r: number) => string) => drops.map((p) => `<g transform="translate(${f4(p.x)} ${f4(p.y)}) rotate(${f4(p.rot)})">${paint(p.d, p.r)}</g>`).join('');
+  const [sx, sy] = sv(1.8 * k, 2.6 * k), [dx, dy] = sv(0.5 * k, 0.7 * k);
   const wax = (d: string) => `<path d="${d}" fill="#f2e8cc"/><path d="${d}" fill="none" stroke="#c9b583" stroke-width="${f4(1.4 * k)}"/>`;
   // keep clear of the book and inside the picture: drop the whole spill if the pool would reach under the cover
   if (Math.abs(cx) < edge0 + R0) return '';
   return `<g transform="translate(${f4(cx)} ${f4(cy)})">
-    <g transform="translate(${f4(sx)} ${f4(sy)})" opacity=".22"><path d="${pool}" fill="#1a1008"/>${beadSvg((d) => `<path d="${d}" fill="#1a1008"/>`)}</g>
-    ${wax(pool)}${beadSvg(wax)}
-    <path d="${ring((a) => rad(a) - 5 * k)}" fill="none" stroke="#fffaf0" stroke-width="${f4(3 * k)}" opacity=".55" transform="translate(${f4(-1.5 * k)} ${f4(-1.5 * k)})"/>
-    ${beadSvg((d) => `<path d="${d}" fill="#fffaf0" opacity=".6" transform="translate(-1 -1) scale(.5)"/>`)}
+    <g transform="translate(${f4(sx)} ${f4(sy)})" opacity=".22"><path d="${pool}" fill="#1a1008"/></g>
+    <g transform="translate(${f4(dx)} ${f4(dy)})" opacity=".14">${dropSvg((d) => `<path d="${d}" fill="#1a1008"/>`)}</g>
+    ${wax(pool)}
+    <g opacity=".88">${dropSvg((d) => `<path d="${d}" fill="#f2e8cc"/><path d="${d}" fill="none" stroke="#c9b583" stroke-width="${f4(0.8 * k)}"/>`)}</g>
+    <path d="${ring((a) => radS(a) - 5 * k, 180)}" fill="none" stroke="#fffaf0" stroke-width="${f4(3 * k)}" opacity=".55" transform="translate(${f4(-1.5 * k)} ${f4(-1.5 * k)})"/>
+    ${dropSvg((d, r) => `<path d="${d}" fill="#fffaf0" opacity=".4" transform="translate(${f4(-0.25 * r)} ${f4(-0.25 * r)}) scale(.4)"/>`)}
   </g>`;
 };
 
