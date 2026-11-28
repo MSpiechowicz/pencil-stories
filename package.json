@@ -5,6 +5,8 @@
   "description": "Daily motivation YouTube Shorts / Instagram Reels, built with Remotion",
   "scripts": {
     "studio": "remotion studio",
+    "sandbox": "node src/sandbox/serve.mjs",
+    "scene": "node src/sandbox/scene.mjs",
     "render": "npm run render:youtube && npm run render:shorts",
     "render:youtube": "remotion render LaidOff20YearsWide out/layoff/.raw-layoff-youtube.mp4 --crf=14 --x264-preset=slow && python3 scripts/master.py out/layoff/.raw-layoff-youtube.mp4 out/layoff/layoff-youtube.mp4 --remove-input",
     "render:shorts": "remotion render LaidOffShortYouTube out/layoff/.raw-layoff-youtube-shorts.mp4 --crf=14 --x264-preset=slow && python3 scripts/master.py out/layoff/.raw-layoff-youtube-shorts.mp4 out/layoff/layoff-youtube-shorts.mp4 --remove-input && remotion render LaidOffShortReels out/layoff/.raw-layoff-instagram-reels.mp4 --crf=16 --x264-preset=slow && python3 scripts/master.py out/layoff/.raw-layoff-instagram-reels.mp4 out/layoff/layoff-instagram-reels.mp4 --remove-input",
@@ -12,6 +14,7 @@
     "render:brian-short": "remotion render LaidOffShort out/layoff/.raw-brian-short.mp4 --crf=14 --x264-preset=slow && python3 scripts/master.py out/layoff/.raw-brian-short.mp4 out/layoff/brian-short.mp4 --remove-input",
     "still": "remotion still PagePreview out/layoff/page-preview.png",
     "typecheck": "tsc --noEmit",
+    "mockups": "node scripts/mockups/build.mjs",
     "covers": "remotion still CoverVertical out/layoff/cover-9x16.png && remotion still ThumbWide out/layoff/thumbnail-16x9.png",
     "brand": "remotion still BrandAvatarFace brand/pencilstories-avatar-face.png && remotion still BrandAvatarIcon brand/pencilstories-avatar-icon.png && remotion still BrandBanner brand/pencilstories-youtube-banner.png && remotion still BrandWordmark brand/pencilstories-wordmark.png --image-format=png && remotion still BrandWatermark brand/pencilstories-youtube-watermark.png --image-format=png",
     "publish": "tools/publish/.venv/bin/python tools/publish/publish.py",
@@ -29,9 +32,13 @@
     "@remotion/cli": "^4.0.546",
     "@remotion/google-fonts": "^4.0.546",
     "@remotion/paths": "^4.0.546",
+    "@remotion/player": "4.0.546",
+    "@remotion/web-renderer": "4.0.546",
+    "@remotion/zod-types": "4.0.546",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "remotion": "^4.0.546"
+    "remotion": "^4.0.546",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

@@ -463,7 +463,7 @@ const scribble = (cx: number, cy: number, rx: number, ry: number, n = 420): stri
 };
 
 export const mom = (x: number, y: number, o: Partial<Parameters<typeof stick>[0]> = {}) => stick({x, y, hair: 'long', skirt: true, mood: 'neutral', ink: 1, ...o});
-const girl = (x: number, y: number, o: Partial<Parameters<typeof stick>[0]> = {}) => stick({x, y, child: true, hair: 'pigtails', skirt: true, mood: 'neutral', ink: 1, solidBuns: true, ...o});
+export const girl = (x: number, y: number, o: Partial<Parameters<typeof stick>[0]> = {}) => stick({x, y, child: true, hair: 'pigtails', skirt: true, mood: 'neutral', ink: 1, solidBuns: true, ...o});
 const dad = (x: number, y: number, o: Partial<Parameters<typeof stick>[0]> = {}) => stick({x, y, mood: 'smile', ink: 1, ...o});
 
 /** Mother at her desk, seen from the front behind the laptop. */

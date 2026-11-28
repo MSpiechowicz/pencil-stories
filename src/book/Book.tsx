@@ -9,48 +9,110 @@
 // stacks change thickness gradually, and their sheet edges fade in and out.
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {pencilAt, type Slot} from '../pencil/draw';
+import {handOff, pencilAt, type Slot} from '../pencil/draw';
 import {INK, PAPER} from '../pencil/art';
 import {HAND_FONT} from '../pencil/fonts';
-import {PencilTip, Strokes} from '../pencil/Journey';
-import {stateAt, tearOf, type Schedule, type Side, type Tear, type Turn} from './timeline';
+import {Strokes} from '../pencil/Journey';
+import {ToolAt, ToolCtx, type Tool} from './tool';
+import {fxTip} from '../pencil/FxLayer';
+import {Tools} from '../pencil/Tools';
+import {shakeAt} from '../pencil/effects';
+import {stateAt, tearOf, type Camera, type Schedule, type Side, type Tear, type Turn} from './timeline';
+import {VH0, VW0, blur, frameView, isPlaced, placeTransform, placeView, wideCameraFor, type Framing} from './camera';
 import {fanSheet, polyD, riffleProgress, stackProgress, swingEase, turnEase, turnGeometry} from './turn';
-import {BAND_SVG, BW, BY, DESK_DEFS, RIBBON_SVG, VIGNETTE, boardSVG, bookShadowSVG, deskSVG} from './desk';
+import {VIGNETTE, shadowAt} from './desk';
+import {deskTone, sceneSVG, type SceneSettings} from './theme';
+import {SHADOW0, moodTrackFor, type Light, type LightAt} from './mood';
+import {AMBIENT_DEFS, ambientAir, ambientDesk, ambientFor, ambientLight, ambientTop, type Ambient} from './ambient';
 import {awayTransform, lean, piecePath, stubPath, tearLine, tearState, tearX} from './tear';
+import {STACK, pagesOf, surfaceOf, type Pages} from './surface';
+import {SURFACE_DEFS, SurfaceScene} from './Surfaces';
 
 export const PW = 1000; // page width (book units)
 export const PH = 1300; // page height
 const RULE = '#c9d7ea';
 
 /** 'ruled': notebook rules and a red margin; 'margin': plain paper with only the red margin;
- *  'plain': clean sketchbook paper */
-export type PaperStyle = 'ruled' | 'margin' | 'plain';
+ *  'plain': clean sketchbook paper; 'grid': squared paper; 'dots': a dot grid */
+export type PaperStyle = 'ruled' | 'margin' | 'plain' | 'grid' | 'dots';
 /** `voice`: narration files under public/<dir>/<id>.wav, placed where the schedule put them;
  *  `outroLine` is spoken with the closing card. `sheets`: sheets in the whole book (the page stacks'
  *  full thickness); by default a little more than the story ever has on the left. */
 export type BookFilm = {S: Schedule; spreads: number; outro: number; total: number; paper?: PaperStyle; sheets?: number;
   voice?: {dir: string; outroLine?: string; frames?: Record<string, number>};
   /** score under public/, starting at frame 0, at one steady level under the narration */
-  music?: string};
+  music?: string;
+  /** the light on the desk (mood.ts Light): its look and where it comes from, from frame 0; steps
+   *  may change it. Without it, and without any step's, no mood layers and the shadows as always. */
+  light?: Light;
+  /** how much of the desk the picture shows, over any camera (camera.ts Framing); nothing set: as always */
+  framing?: Framing;
+  /** the tool that draws: the pencil (as always) or a fine brush, and its size (tool.tsx) */
+  tool?: Tool;
+  /** the 16:9 layout's planned camera, film-wide (steps may override it, see timeline.ts Camera);
+   *  without it, and without any step's, the wide layout is one locked frame */
+  camera?: Camera;
+  /** ambient life on the desk (ambient.ts Ambient): steam, shavings, window light with rain and
+   *  lightning, a burning tea light, a moth; steps may change it. Without it, and without any
+   *  step's, nothing of it is drawn. */
+  ambient?: Ambient}
+  /** the scene, film-wide (theme.ts, props.ts): `desk`, `cover` {color, type, band, ribbon}, and
+   *  what lies on the desk: `props` (an explicit list), `propSeed` (a seeded shuffle), `propsOn` /
+   *  `propsOff`, `propOptions` ({badge}). Nothing set: the walnut desk and brown leather journal.
+   *  `surface` (surface.ts): draw on loose sheets, a wire pad, a sketchbook, an art book or a canvas
+   *  instead of the journal (pass the same surface to `schedule`, so a canvas wipe gets its length). */
+  & SceneSettings;
 const PaperCtx = React.createContext<PaperStyle>('ruled');
+/** how far the light has turned every shadow from the default down-right (radians; 0 = as always) */
+const ShadowCtx = React.createContext(0);
 
 /** Raw SVG text (the desk, the boards: fixed drawings built once) inside the scene. */
 const Raw: React.FC<{svg: string}> = ({svg}) => <g dangerouslySetInnerHTML={{__html: svg}} />;
-const DESK = deskSVG();
-const BOARDS = boardSVG(-1) + boardSVG(1);
+// The fixed drawings (desk, props, boards, band, ribbon) for the film's scene settings, with their
+// shadows turned by the light's turn (radians; 0 without mood lighting): theme.ts `sceneSVG`, built
+// once as text per look and turn (the planks, the costly part, are reused).
 
 /**
- * The paper of one page in its own coordinates (0..PW, 0..PH): ruled or plain, grained, a red
- * margin near its OUTER edge (never against the spine), and a little shade towards the outer edge
+ * The mood over the whole scene (in scene space, so it turns and zooms with the camera like the
+ * vignette): a multiply colour pool from the light, stretched along its aim (1.7 x 0.8), a screen
+ * glow, and a desaturation layer. The outro card stays above it, on the screen.
+ */
+const MoodLayers: React.FC<{l: LightAt}> = ({l}) => {
+  const aim = `rotate(${l.a.toFixed(4)} ${l.x.toFixed(4)} ${l.y.toFixed(4)}) translate(${l.x.toFixed(4)} ${l.y.toFixed(4)}) scale(1.7 0.8) translate(${(-l.x).toFixed(4)} ${(-l.y).toFixed(4)})`;
+  const big = {x: -2400, y: -1000, width: 4800, height: 3400};
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <radialGradient id="mood-mul" gradientUnits="userSpaceOnUse" cx={l.x} cy={l.y} r={l.r} gradientTransform={aim}>
+          <stop offset={0} stopColor={l.c0} /><stop offset={1} stopColor={l.c1} />
+        </radialGradient>
+        <radialGradient id="mood-glow" gradientUnits="userSpaceOnUse" cx={l.x} cy={l.y} r={1900} gradientTransform={aim}>
+          <stop offset={0} stopColor={l.g} stopOpacity={l.ga} /><stop offset={1} stopColor={l.g} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <rect {...big} fill="url(#mood-mul)" style={{mixBlendMode: 'multiply'}} />
+      <rect {...big} fill="url(#mood-glow)" style={{mixBlendMode: 'screen'}} />
+      <rect {...big} fill="#808080" opacity={l.d} style={{mixBlendMode: 'saturation'}} />
+    </g>
+  );
+};
+
+/**
+ * The paper of one page in its own coordinates (0..PW, 0..PH): ruled, squared, dotted or plain,
+ * grained, on ruled and margin paper a red margin near its OUTER edge (never against the spine),
+ * and a little shade towards the outer edge
  * where the page curves down. It is part of the page, so it turns with it.
  */
 const Paper: React.FC<{side: Side}> = ({side}) => {
   const style = React.useContext(PaperCtx);
   return (
     <>
-      <rect width={PW} height={PH} fill={style === 'ruled' ? 'url(#rules)' : PAPER} />
+      <rect width={PW} height={PH} fill={style === 'ruled' ? 'url(#rules)' : style === 'grid' ? 'url(#paper-grid)' : PAPER} />
+      {/* the dot grid fills the page but for an even 75-unit margin: the first and last dots sit clear
+          of the spine's shade, the outer edge's curl, the top and the foot */}
+      {style === 'dots' && <rect x={50} y={50} width={PW - 100} height={PH - 100} fill="url(#paper-dots)" />}
       <rect width={PW} height={PH} fill="url(#grain)" opacity={0.06} style={{mixBlendMode: 'multiply'}} />
-      {style !== 'plain' && <rect x={side === 'left' ? 96 : PW - 99} width={3} height={PH} fill="#e3989b" opacity={0.85} />}
+      {(style === 'ruled' || style === 'margin') && <rect x={side === 'left' ? 96 : PW - 99} width={3} height={PH} fill="#e3989b" opacity={0.85} />}
       <rect width={PW} height={PH} fill={side === 'left' ? 'url(#dk-curlL)' : 'url(#dk-curlR)'} />
     </>
   );
@@ -61,11 +123,13 @@ const pageX = (side: Side) => (side === 'left' ? -PW : 0);
 /** A torn page's edge: a faint shadow where it lies on the page below, then rough fibres only a
  *  little lighter than the paper. sx: +1 right page, -1 left; down to yMax (as far as the rip ran). */
 const TornEdge: React.FC<{sx: number; dx?: number; yMax?: number}> = ({sx, dx = 0, yMax = PH}) => {
+  const turn = React.useContext(ShadowCtx);
   const line = tearLine(sx, dx, yMax);
   if (!line) return null;
+  const [ox, oy] = shadowAt(sx * 1.6, 1.2, turn);
   return (
     <>
-      <path d={line} fill="none" stroke="#3a2a1a" strokeWidth={1.6} opacity={0.14} transform={`translate(${sx * 1.6} 1.2)`} />
+      <path d={line} fill="none" stroke="#3a2a1a" strokeWidth={1.6} opacity={0.14} transform={`translate(${ox} ${oy})`} />
       <path d={line} fill="none" stroke="#f4efe4" strokeWidth={2.2} strokeLinejoin="round" opacity={0.55} />
       <path d={tearLine(sx, dx, yMax, true)} fill="none" stroke="#ddd4c2" strokeWidth={0.9} opacity={0.6} />
     </>
@@ -89,26 +153,39 @@ const Stub: React.FC<{side: Side; id: string; under?: number; frame?: number; sl
   );
 };
 
+/** where the drawing tool's point is this frame (book units): told to the tool layer, which draws
+ *  it over the whole main object (tool.tsx) */
+const ToolPoint: React.FC<{x: number; y: number}> = ({x, y}) => {
+  const c = React.useContext(ToolCtx);
+  if (c) c.pts.push({x, y});
+  return null;
+};
+/** the drawing tool wherever the pages put it this frame, over the pages (rendered after them) */
+const ToolLayer: React.FC<{c: {pts: {x: number; y: number}[]}; tool?: Tool; turn: number}> = ({c, tool, turn}) => (
+  <>{c.pts.map((pt, i) => <ToolAt key={i} x={pt.x} y={pt.y} tool={tool} turn={turn} />)}</>
+);
+
 /** One page with everything drawn on it up to `frame`, placed at its slot in the open book.
  *  `stub`: a page torn out before it left its stub lying on this page. */
 const Page: React.FC<{side: Side; slots: Slot[]; frame: number; id: string; pencil?: boolean; stub?: boolean}> = ({side, slots, frame, id, pencil, stub}) => {
-  const pt = pencil && slots.length ? pencilAt(slots, frame, {x: PW + 420 - pageX(side), y: PH + 260}) : null;
+  const pt = pencil && slots.length ? pencilAt(slots, frame, {x: PW + 420 - pageX(side), y: PH + 260}, fxTip(slots)) : null;
   return (
     <>
       <g transform={`translate(${pageX(side)} 0)`}>
         <Paper side={side} />
-        <Strokes frame={frame} slots={slots} idPrefix={id} />
+        <Strokes frame={frame} slots={slots} idPrefix={id} turn={React.useContext(ShadowCtx)} />
       </g>
       {stub && <Stub side={side} id={id} />}
-      {pt && <g transform={`translate(${pageX(side)} 0)`}><PencilTip x={pt.x} y={pt.y} /></g>}
+      {pt && <ToolPoint x={pt.x + pageX(side)} y={pt.y} />}
     </>
   );
 };
 
 /* ---------------- the page stacks ---------------- */
 
-/** a stack's edge thickness for the sheets lying on that side: 5 nearly empty, 34 holding the book */
-const stackT = (sheets: number, total: number) => 5 + 29 * Math.min(1, Math.max(0, sheets / Math.max(1, total)));
+/** a stack's edge thickness for the sheets lying on that side (surface.ts STACK) */
+const stackT = (sheets: number, total: number) =>
+  STACK.min + STACK.block * (STACK.from + STACK.span * Math.min(1, Math.max(0, sheets / Math.max(1, total))));
 const T0 = 5; // at the spine the binding pinches both stacks to the same thin edge
 
 /** The outline of the page block under one page: pinched at the spine, curving out to its own
@@ -147,7 +224,7 @@ const Block: React.FC<{side: Side; t: number}> = ({side, t}) => {
 
 /** The pages stand above the boards: the two stacks' own outlines, offset down-right and blurred. */
 const StackShadow: React.FC<{tl: number; tr: number}> = ({tl, tr}) => (
-  <g transform="translate(8 12)" opacity={0.55} filter="url(#dk-cast)">
+  <g transform={`translate(${shadowAt(8, 12, React.useContext(ShadowCtx)).join(' ')})`} opacity={0.55} filter="url(#dk-cast)">
     <path d={blockShape('left', tl)} fill="#120a05" />
     <path d={blockShape('right', tr)} fill="#120a05" />
   </g>
@@ -178,6 +255,7 @@ type Face = {slots: Slot[]; id: string; stub?: boolean} | null;
  */
 const SwingSheet: React.FC<{th: number; id: string; frame: number; right: Face; left: Face; inner?: boolean}> = ({th, id, frame, right, left, inner}) => {
   const g = fanSheet(th, PW, PH);
+  const cast = shadowAt(16 * g.sn, 20 * g.sn, React.useContext(ShadowCtx));
   const face = g.side === 'right' ? right : left;
   const flat = Math.abs(g.c) ** 3;
   const edge = Math.min(1, g.steep * 4);
@@ -186,7 +264,7 @@ const SwingSheet: React.FC<{th: number; id: string; frame: number; right: Face; 
     <>
       {g.steep > 0.005 && (
         <path d={`M0 0 L${ex * 0.9} ${-30 * g.sn} L${ex * 0.9} ${PH + 30 * g.sn} L0 ${PH}Z`} fill="#2a1c10" opacity={0.22 * g.steep}
-          transform={`translate(${16 * g.sn} ${20 * g.sn})`} filter="url(#dk-castWide)" />
+          transform={`translate(${cast[0]} ${cast[1]})`} filter="url(#dk-castWide)" />
       )}
       <defs>
         <clipPath id={`sw-${id}`}><path d={g.d} /></clipPath>
@@ -307,6 +385,7 @@ const TearPiece: React.FC<{tear: Tear; frame: number; S: Schedule}> = ({tear, fr
   const sx = tear.side === 'left' ? -1 : 1;
   const {r, away, swing, k} = tearState((frame - tear.start) / (tear.end - tear.start));
   const slots = tornSlots(S, tear);
+  const turn = React.useContext(ShadowCtx);
   const py = r * PH;
   const px = sx * tearX(py);
   const outline = piecePath(sx);
@@ -321,10 +400,11 @@ const TearPiece: React.FC<{tear: Tear; frame: number; S: Schedule}> = ({tear, fr
       <TornEdge sx={sx} dx={1.5} yMax={away > 0 ? PH : py} />
     </>
   );
-  const shadow = (tf: string, strength: number) => (
-    <path d={outline} fill="#1a1008" opacity={(0.25 + 0.15 * k) * strength} filter={`url(#${id}-blur)`}
-      transform={`${tf} translate(${(sx * (4 + 26 * k)).toFixed(3)} ${(6 + 34 * k).toFixed(3)})`} />
-  );
+  const shadow = (tf: string, strength: number) => {
+    const [ox, oy] = shadowAt(sx * (4 + 26 * k), 6 + 34 * k, turn);
+    return <path d={outline} fill="#1a1008" opacity={(0.25 + 0.15 * k) * strength} filter={`url(#${id}-blur)`}
+      transform={`${tf} translate(${ox.toFixed(3)} ${oy.toFixed(3)})`} />;
+  };
   let parts: React.ReactNode;
   if (away <= 0) {
     const rot = `rotate(${(sx * swing).toFixed(4)} ${px.toFixed(2)} ${py.toFixed(2)})`;
@@ -384,12 +464,6 @@ const TearPiece: React.FC<{tear: Tear; frame: number; S: Schedule}> = ({tear, fr
 };
 
 /* ---------------- the vertical (Shorts / Reels) camera ---------------- */
-/** Box blur with edge clamping. */
-const blur = (a: number[], r: number) => a.map((_, i) => {
-  let sum = 0;
-  for (let k = -r; k <= r; k++) sum += a[Math.min(a.length - 1, Math.max(0, i + k))];
-  return sum / (2 * r + 1);
-});
 const PAGE_VIEW = PW + 90; // width of the view on one page (a little paper either side)
 const SPREAD_VIEW = 2 * PW + 150; // the whole open book
 /**
@@ -397,7 +471,10 @@ const SPREAD_VIEW = 2 * PW + 150; // the whole open book
  * draw) the camera frames that page; while pages turn it pulls back to the whole spread; the path
  * is smoothed so it glides, never jumps.
  */
-const tallCamera = (S: Schedule, total: number) => {
+const tallCamera = (S: Schedule, total: number, pages?: Pages) => {
+  // a surface other than the notebook: each side's page where that surface puts it
+  const pageCx = (side: Side) => (pages ? pages[side].x + pages[side].s * PW / 2 : side === 'left' ? -PW / 2 : PW / 2);
+  const pageView = pages ? pages.left.s * PW + 90 : PAGE_VIEW;
   const cx: number[] = [];
   const w: number[] = [];
   let lastSide: Side = 'left';
@@ -422,8 +499,8 @@ const tallCamera = (S: Schedule, total: number) => {
     }
     if (tornSide && best === -Infinity) {
       lastSide = tornSide;
-      cx.push(tornSide === 'left' ? -PW / 2 : PW / 2);
-      w.push(PAGE_VIEW);
+      cx.push(pageCx(tornSide));
+      w.push(pageView);
       continue;
     }
     // nothing begun yet on this spread: frame the page the pencil will start on (not the page the
@@ -434,8 +511,8 @@ const tallCamera = (S: Schedule, total: number) => {
         for (const sl of pg?.[side] ?? []) if (sl.start > f && sl.start < first) { first = sl.start; lastSide = side; }
       }
     }
-    cx.push(lastSide === 'left' ? -PW / 2 : PW / 2);
-    w.push(PAGE_VIEW);
+    cx.push(pageCx(lastSide));
+    w.push(pageView);
   }
   // no ping-pong: a stay on one page shorter than MIN_STAY between stays on the other page (the
   // action hopping across the spread) is shown as the whole spread instead, merged with its
@@ -444,7 +521,7 @@ const tallCamera = (S: Schedule, total: number) => {
   for (let pass = 0; pass < 4; pass++) {
     const runs: {a: number; b: number; v: number}[] = [];
     for (let f = 0; f < cx.length; f++) {
-      const v = w[f] > PAGE_VIEW + 1 ? 0 : Math.sign(cx[f]);
+      const v = w[f] > pageView + 1 ? 0 : Math.sign(cx[f]);
       if (runs.length && runs[runs.length - 1].v === v) runs[runs.length - 1].b = f + 1;
       else runs.push({a: f, b: f + 1, v});
     }
@@ -461,8 +538,10 @@ const tallCamera = (S: Schedule, total: number) => {
   }
   return {cx: blur(blur(blur(cx, 10), 10), 10), w: blur(blur(blur(w, 10), 10), 10)};
 };
-export const tallCameraFor = (S: Schedule, total: number) => tallCamera(S, total);
+export const tallCameraFor = (S: Schedule, total: number, pages?: Pages) => tallCamera(S, total, pages);
 const CAMERAS = new WeakMap<Schedule, ReturnType<typeof tallCamera>>();
+/** the same for a surface other than the notebook, per schedule and surface */
+const SURF_CAMERAS = new WeakMap<Schedule, Map<string, ReturnType<typeof tallCamera>>>();
 
 export type BookLayout = 'wide' | 'tall';
 
@@ -479,6 +558,9 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   const {width: screenW, height: screenH} = useVideoConfig();
   const frame = useCurrentFrame();
   const {S} = film;
+  // what the film draws on: null for the notebook (everything below as always)
+  const surf = surfaceOf(film.surface);
+  const surfPages = surf ? pagesOf(surf) : undefined;
   const f = Math.min(frame, S.end);
   const st = stateAt(S, f);
   // a page shows only what was drawn since it was last torn out; a stub lies on it afterwards
@@ -499,21 +581,71 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   const k = peel && geo ? Math.min(1, 3 * Math.sin(Math.PI * Math.min(1, Math.max(0, st.p)))) : 0;
 
   // view: the open book centred on a 16:9 desk
-  const cy = PH / 2 + 10;
-  let VW = (1460 * 16) / 9;
-  let VH = 1460;
+  let cy = PH / 2 + 10;
+  let VW = VW0;
+  let VH = VH0;
   let vx = 0;
+  // the wide camera's tilt: the scene turns about the view's centre (the vignette with it, as it
+  // zooms with the scene in the tall layout; the outro card stays on the screen, and the camera is
+  // back in the locked frame before the outro begins)
+  let roll = 0;
+  const wide = layout === 'wide' ? wideCameraFor(S, film.total, film.camera, surfPages) : null;
+  if (wide) {
+    const i = Math.min(frame, wide.cx.length - 1);
+    // a main object moved or resized: the camera's push-ins follow it (the whole-desk frame stays)
+    const v = placeView({cx: wide.cx[i], cy: wide.cy[i], w: wide.w[i]}, film.place, false);
+    VW = v.w;
+    VH = (VW * VH0) / VW0;
+    vx = v.cx;
+    cy = v.cy;
+    roll = wide.roll[i];
+  }
   if (layout === 'tall') {
-    if (!CAMERAS.has(S)) CAMERAS.set(S, tallCamera(S, film.total));
-    const cam = CAMERAS.get(S)!;
+    let cam: ReturnType<typeof tallCamera>;
+    if (surfPages) {
+      if (!SURF_CAMERAS.has(S)) SURF_CAMERAS.set(S, new Map());
+      const m = SURF_CAMERAS.get(S)!;
+      const key = `${film.total}|${JSON.stringify(surfPages)}`;
+      if (!m.has(key)) m.set(key, tallCamera(S, film.total, surfPages));
+      cam = m.get(key)!;
+    } else {
+      if (!CAMERAS.has(S)) CAMERAS.set(S, tallCamera(S, film.total));
+      cam = CAMERAS.get(S)!;
+    }
     const i = Math.min(frame, cam.cx.length - 1);
-    VW = cam.w[i];
+    // the tall camera is always on the pages: it follows a moved or resized main object
+    const v = placeView({cx: cam.cx[i], cy, w: cam.w[i]}, film.place, true);
+    VW = v.w;
     VH = (VW * screenH) / screenW;
-    vx = cam.cx[i];
+    vx = v.cx;
+    cy = v.cy;
   }
 
+  // the film's framing: zoomed out to show more of the desk, or in, and shifted
+  if (film.framing) {
+    const v = frameView({cx: vx, cy, w: VW}, film.framing);
+    VH = (VH * v.w) / VW;
+    VW = v.w; vx = v.cx; cy = v.cy;
+  }
+
+  // the light: its look this frame and how far it turns the shadows (none: everything as always)
+  const moods = moodTrackFor(S, film.total, film.light);
+  // ambient life (null without any): a burning tea light takes the light over
+  const amb = ambientFor(film);
+  const light0 = moods ? moods[Math.min(frame, moods.length - 1)] : null;
+  const light = amb ? ambientLight(amb, frame, light0) : light0;
+  const turn = light ? light.turn : 0;
+  // the desk, its props, the cover, band and ribbon for this film, with their shadows from the light
+  const scene = sceneSVG(film, turn);
+  const placeTf = isPlaced(film.place) ? placeTransform(film.place) : undefined;
+  // where the pages put the drawing tool this frame (collected as they render, drawn after them)
+  const tools: {pts: {x: number; y: number}[]} = {pts: []};
+  // the folded flap's shadow is a centred blur under the default light; a moved light pushes it
+  // away from itself by the difference
+  const flapShift = turn ? `translate(${14 * (Math.cos(SHADOW0 + turn) - Math.cos(SHADOW0))} ${14 * (Math.sin(SHADOW0 + turn) - Math.sin(SHADOW0))})` : undefined;
+
   // the page stacks: sheets on the left and right, moving across gradually during any turn
-  const total = bookSheets(film);
+  const total = surf?.pages ?? bookSheets(film);
   const left = sheetsAt(S, f);
   const tl = stackT(left, total);
   const tR = stackT(total - left, total);
@@ -529,8 +661,16 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   } else if (!peel || !geo) {
     base = (
       <>
-        <Page side="left" slots={get(a, 'left')} frame={f} id={`s${a}l`} pencil stub={stub(a, 'left')} />
-        <Page side="right" slots={get(a, 'right')} frame={f} id={`s${a}r`} pencil stub={stub(a, 'right')} />
+        {/* one pencil for both pages: across a short pause from one page to the other it glides
+            between them (draw.ts handOff); otherwise each page places its own */}
+        {(() => {
+          const ho = handOff([{slots: get(a, 'left'), map: (p) => ({x: p.x + pageX('left'), y: p.y})}, {slots: get(a, 'right'), map: (p) => ({x: p.x + pageX('right'), y: p.y})}], f);
+          return <>
+            <Page side="left" slots={get(a, 'left')} frame={f} id={`s${a}l`} pencil={!ho} stub={stub(a, 'left')} />
+            <Page side="right" slots={get(a, 'right')} frame={f} id={`s${a}r`} pencil={!ho} stub={stub(a, 'right')} />
+            {ho && <ToolPoint x={ho.x} y={ho.y} />}
+          </>;
+        })()}
       </>
     );
   } else {
@@ -554,7 +694,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         {/* under the flap; together with the fading one on top it adds up to the usual shadow */}
         <SpineShade opacity={k} />
         {/* the folded flap: its back is the next spread's page on the other side */}
-        <path d={polyD(geo.flap)} fill="#000" opacity={(peel.pages > 1 ? 0.34 : 0.22) * k} filter="url(#flap-shadow)" />
+        <path d={polyD(geo.flap)} fill="#000" opacity={(peel.pages > 1 ? 0.34 : 0.22) * k} filter="url(#flap-shadow)" transform={flapShift} />
         {/* a block of pages turned together: its thickness shows as stacked sheet edges under the flap */}
         {peel.pages > 1 && Array.from({length: Math.min(8, peel.pages + 2)}, (_, i) => {
           const o = (Math.min(8, peel.pages + 2) - i) * 3.2;
@@ -587,17 +727,37 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
     );
   }
 
+  // a scribble with `shake` shakes the whole frame while it lasts (0 otherwise)
+  const shake = tr ? {x: 0, y: 0} : shakeAt([...get(a, 'left'), ...get(a, 'right')], f);
   const outroIn = interpolate(frame, [S.end, S.end + 30], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const subIn = interpolate(frame, [S.end + 45, S.end + 75], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <PaperCtx.Provider value={film.paper ?? 'ruled'}>
-    <AbsoluteFill style={{background: '#3d2b20'}}>
-      <svg viewBox={`${vx - VW / 2} ${cy - VH / 2} ${VW} ${VH}`} width="100%" height="100%" style={{position: 'absolute', inset: 0}}>
+    <ShadowCtx.Provider value={turn}>
+    <AbsoluteFill
+      style={{
+        background: deskTone(film),
+        scale: 1.004
+      }}
+    >
+      <svg viewBox={`${vx - VW / 2 + shake.x} ${cy - VH / 2 + shake.y} ${VW} ${VH}`} width="100%" height="100%" style={{position: 'absolute', inset: 0}}>
         <defs>
           <pattern id="rules" width={PW} height={72} patternUnits="userSpaceOnUse" y={14}>
             <rect width={PW} height={72} fill={PAPER} />
             <rect y={70} width={PW} height={2} fill={RULE} />
           </pattern>
+          {/* squared and dotted paper: a 50-unit grid in the rules' blue, lines and dots */}
+          {film.paper === 'grid' && (
+            <pattern id="paper-grid" width={50} height={50} patternUnits="userSpaceOnUse" x={0} y={25}>
+              <rect width={50} height={50} fill={PAPER} /><path d="M0 0 H50 M0 0 V50" stroke="#bcd0e6" strokeWidth={2} />
+            </pattern>
+          )}
+          {film.paper === 'dots' && (
+            <pattern id="paper-dots" width={50} height={50} patternUnits="userSpaceOnUse" x={0} y={0}>
+              {/* the squared paper's spacing and blue, big enough to stay even when the page is drawn small */}
+              <circle cx={25} cy={25} r={3.6} fill="#bccde2" />
+            </pattern>
+          )}
           <pattern id="grain" width={512} height={512} patternUnits="userSpaceOnUse">
             <image href={staticFile('paper-grain.png')} width={512} height={512} />
           </pattern>
@@ -608,21 +768,46 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
             {SPINE_SHADOW.map(([o, a], i) => <stop key={i} offset={o} stopColor={SPINE_TONE} stopOpacity={a} />)}
           </linearGradient>
         </defs>
-        <defs dangerouslySetInnerHTML={{__html: DESK_DEFS}} />
-        {/* the desk, the book's shadow on it, the two leather boards, the band's ends */}
-        <Raw svg={DESK + bookShadowSVG(-BW, 2 * BW) + BOARDS + BAND_SVG} />
+        <defs dangerouslySetInnerHTML={{__html: scene.defs}} />
+        {amb && <defs dangerouslySetInnerHTML={{__html: AMBIENT_DEFS}} />}
+        {surf && <defs dangerouslySetInnerHTML={{__html: SURFACE_DEFS}} />}
+        <g transform={roll ? `rotate(${(-roll).toFixed(5)} ${vx.toFixed(4)} ${cy.toFixed(4)})` : undefined}>
+        {/* the desk and its props */}
+        <Raw svg={scene.desk} />
+        {/* the main object goes where it lies and as big as it is (as always, unless moved or resized):
+            first the book's shadow on the desk, the two boards and the band's ends */}
+        <g transform={placeTf}><Raw svg={scene.book} /></g>
+        {/* the shavings and the tea light's flame lie on the desk, under the pages */}
+        {amb && <Raw svg={ambientDesk(amb, frame, turn)} />}
+        <ToolCtx.Provider value={tools}>
+        <g transform={placeTf}>
+        {/* another surface draws itself where the notebook lies */}
+        {surf ? <SurfaceScene S={S} surface={surf} frame={f} turn={turn} paper={film.paper ?? 'ruled'} left={left} total={total} get={get} stub={stub} /> : <>
         {/* the pages stand above the boards; the ribbon comes out from between them */}
         <StackShadow tl={tl} tr={tR} />
-        <Raw svg={RIBBON_SVG} />
+        <Raw svg={scene.ribbon} />
         <Block side="left" t={tl} />
         <Block side="right" t={tR} />
         {base}
         {!tr && <SpineShade />}
+        {/* the eraser and the marker of the pencil's tricks, over both pages */}
+        {!tr && <Tools pages={[{slots: get(a, 'left'), dx: -PW}, {slots: get(a, 'right'), dx: 0}]} frame={f} turn={turn} offY={PH + 560} />}
         {tearing && <TearPiece tear={tearing} frame={f} S={S} />}
         {peel && k < 1 && <SpineShade opacity={1 - k} />}
         {/* the binding line stays on top of riffling sheets: they are bound there */}
         {tr && !peel && <rect x={-1} y={0} width={2} height={PH} fill={SPINE_TONE} opacity={0.45} />}
+        </>}
+        {/* the drawing tool, over everything of the main object: no page can cover it */}
+        <ToolLayer c={tools} tool={film.tool} turn={turn} />
+        </g>
+        </ToolCtx.Provider>
+        {/* steam and the moth are in the air, over the pages */}
+        {amb && <Raw svg={ambientAir(amb, frame, turn)} />}
         <Raw svg={VIGNETTE} />
+        {light && <MoodLayers l={light} />}
+        {/* the window's light, the rain on its glass, lightning, and the grain under a tea light */}
+        {amb && <Raw svg={ambientTop(amb, frame, light, viewBox(vx, cy, VW, VH, roll))} />}
+        </g>
       </svg>
       {outroText && (
         <>
@@ -650,8 +835,17 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         </Sequence>
       )}
     </AbsoluteFill>
+    </ShadowCtx.Provider>
     </PaperCtx.Provider>
   );
+};
+
+/** the part of the scene in the frame, as an upright box round the (possibly tilted) view, a
+ *  little larger */
+const viewBox = (cx: number, cy: number, w: number, h: number, roll: number) => {
+  const a = (Math.abs(roll) * Math.PI) / 180;
+  const W = (w * Math.cos(a) + h * Math.sin(a)) * 1.04 + 40, H = (w * Math.sin(a) + h * Math.cos(a)) * 1.04 + 40;
+  return {x: cx - W / 2, y: cy - H / 2, w: W, h: H};
 };
 
 const sheetRect = (side: Side) => {

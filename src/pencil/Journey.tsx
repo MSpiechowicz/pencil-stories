@@ -2,11 +2,13 @@
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {evolvePath, getLength} from '@remotion/paths';
-import {pencilAt, progressOf, textWidth, type Slot} from './draw';
+import {pencilAt, progressOf, writtenWidth, type Slot} from './draw';
 import {INK, PAPER} from './art';
 import {HAND_FONT} from './fonts';
 import {FILMS, TITLE_IN, WIDE, ZOOM_FRAMES, type Variant} from './plan';
 import {Soundtrack} from './Soundtrack';
+import {hasFx} from './effects';
+import {FxStrokes} from './FxLayer';
 import {HOOK_H, HookOnPage} from './Hook';
 
 const W = 1080;
@@ -43,78 +45,81 @@ const piecesOf = (d: string) => {
 /** frames a shape's fill takes to fade in after its outline is closed */
 const FILL_FADE = 8;
 
-/** `idPrefix`: keeps clip ids unique when the same strokes are drawn twice in one SVG (book pages) */
-export const Strokes: React.FC<{frame: number; slots: Slot[]; idPrefix?: string}> = ({frame, slots, idPrefix = ''}) => (
-  <>
-    {slots.map((s) => {
-      if (frame < s.start) return null;
-      const p = progressOf(s, frame);
-      const it = s.item;
-      const color = it.color ?? INK;
-      if (it.text !== undefined) {
-        const size = it.size ?? 56;
-        const cid = `${idPrefix}t${s.i}`;
-        const w = textWidth(it) * 1.25 + 40;
-        const turn = it.rot ? `rotate(${it.rot} ${it.pivot?.x ?? it.x} ${it.pivot?.y ?? it.y})` : undefined;
-        return (
-          <g key={s.i} transform={turn}>
-            <clipPath id={cid}>
-              <rect x={s.x0 - 20 - (it.center ? textWidth(it) * 0.125 : 0)} y={it.y! - size * 1.25} width={w * p} height={size * 1.75} />
-            </clipPath>
-            <text x={it.x} y={it.y} textAnchor={it.center ? 'middle' : 'start'} fontFamily={HAND_FONT} fontWeight={it.weight ?? 700} fontSize={size} fill={color} clipPath={`url(#${cid})`}>
-              {it.text}
-            </text>
-          </g>
-        );
-      }
-      const done = p >= 1;
-      const pieces = !done && !it.tube && !it.clip ? piecesOf(it.d!) : null;
-      if (pieces && pieces.length > 1) {
-        const total = pieces[pieces.length - 1].b;
-        const at = p * total;
-        return (
-          <g key={s.i} opacity={it.opacity ?? 1}>
-            {pieces.map((pc, k) => {
-              if (at <= pc.a || pc.b <= pc.a) return null;
-              const local = Math.min(1, (at - pc.a) / (pc.b - pc.a));
-              const dsh = local >= 1 ? null : evolvePath(local, pc.d);
-              return <path key={k} d={pc.d} fill="none" stroke={color} strokeWidth={it.w ?? 6.5} strokeLinecap="round" strokeLinejoin="round"
-                strokeDasharray={dsh?.strokeDasharray} strokeDashoffset={dsh?.strokeDashoffset} />;
-            })}
-          </g>
-        );
-      }
-      const dash = done ? null : evolvePath(p, it.d!);
-      const common = {
-        d: it.d,
-        strokeLinecap: 'round' as const,
-        strokeLinejoin: 'round' as const,
-        strokeDasharray: dash?.strokeDasharray,
-        strokeDashoffset: dash?.strokeDashoffset,
-        opacity: it.opacity ?? 1,
-      };
-      if (it.tube) {
-        return (
-          <g key={s.i}>
-            <path {...common} fill="none" stroke={color} strokeWidth={it.tube} />
-            <path {...common} fill="none" stroke={it.inner ?? PAPER} strokeWidth={Math.max(1, it.tube - 2 * (it.w ?? 5))} />
-          </g>
-        );
-      }
-      return (
-        it.clip ? (
-          <g key={s.i}>
-            <clipPath id={`${idPrefix}clip${s.i}`}><path d={it.clip} /></clipPath>
-            <path {...common} fill="none" stroke={color} strokeWidth={it.w ?? 6.5} clipPath={`url(#${idPrefix}clip${s.i})`} />
-          </g>
-        ) :
-        <path key={s.i} {...common} fill={done && it.fill ? it.fill : 'none'}
-          fillOpacity={(it.fillOpacity ?? 1) * Math.min(1, Math.max(0, (frame - s.end) / FILL_FADE))}
-          stroke={color} strokeWidth={it.w ?? 6.5} />
-      );
-    })}
-  </>
-);
+/** `idPrefix`: keeps clip ids unique when the same strokes are drawn twice in one SVG (book pages).
+ *  A page with an erase, highlight, wash or scribble on it is drawn by FxStrokes (FxLayer.tsx), with
+ *  every plain stroke drawn as here; `turn`: how far the light has turned its shadows (radians). */
+export const Strokes: React.FC<{frame: number; slots: Slot[]; idPrefix?: string; turn?: number}> = ({frame, slots, idPrefix = '', turn = 0}) =>
+  hasFx(slots) ? <FxStrokes frame={frame} slots={slots} idPrefix={idPrefix} turn={turn} stroke={strokeOf} /> : <>{slots.map((s) => strokeOf(s, frame, idPrefix))}</>;
+
+/** one plain stroke (a line or a line of text) as far as the pencil has drawn it at `frame` */
+const strokeOf = (s: Slot, frame: number, idPrefix: string): React.ReactNode => {
+  if (frame < s.start) return null;
+  const p = progressOf(s, frame);
+  const it = s.item;
+  const color = it.color ?? INK;
+  if (it.text !== undefined) {
+    const size = it.size ?? 56;
+    const cid = `${idPrefix}t${s.i}`;
+    // the writing shows up to the pencil's point (its real width, a little room for the last stroke)
+    const w = writtenWidth(it) + 40;
+    const turn = it.rot ? `rotate(${it.rot} ${it.pivot?.x ?? it.x} ${it.pivot?.y ?? it.y})` : undefined;
+    return (
+      <g key={s.i} transform={turn}>
+        <clipPath id={cid}>
+          <rect x={s.x0 - 20} y={it.y! - size * 1.25} width={w * p} height={size * 1.75} />
+        </clipPath>
+        <text x={it.x} y={it.y} textAnchor={it.center ? 'middle' : 'start'} fontFamily={HAND_FONT} fontWeight={it.weight ?? 700} fontSize={size} fill={color} clipPath={`url(#${cid})`}>
+          {it.text}
+        </text>
+      </g>
+    );
+  }
+  const done = p >= 1;
+  const pieces = !done && !it.tube && !it.clip ? piecesOf(it.d!) : null;
+  if (pieces && pieces.length > 1) {
+    const total = pieces[pieces.length - 1].b;
+    const at = p * total;
+    return (
+      <g key={s.i} opacity={it.opacity ?? 1}>
+        {pieces.map((pc, k) => {
+          if (at <= pc.a || pc.b <= pc.a) return null;
+          const local = Math.min(1, (at - pc.a) / (pc.b - pc.a));
+          const dsh = local >= 1 ? null : evolvePath(local, pc.d);
+          return <path key={k} d={pc.d} fill="none" stroke={color} strokeWidth={it.w ?? 6.5} strokeLinecap="round" strokeLinejoin="round"
+            strokeDasharray={dsh?.strokeDasharray} strokeDashoffset={dsh?.strokeDashoffset} />;
+        })}
+      </g>
+    );
+  }
+  const dash = done ? null : evolvePath(p, it.d!);
+  const common = {
+    d: it.d,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    strokeDasharray: dash?.strokeDasharray,
+    strokeDashoffset: dash?.strokeDashoffset,
+    opacity: it.opacity ?? 1,
+  };
+  if (it.tube) {
+    return (
+      <g key={s.i}>
+        <path {...common} fill="none" stroke={color} strokeWidth={it.tube} />
+        <path {...common} fill="none" stroke={it.inner ?? PAPER} strokeWidth={Math.max(1, it.tube - 2 * (it.w ?? 5))} />
+      </g>
+    );
+  }
+  return (
+    it.clip ? (
+      <g key={s.i}>
+        <clipPath id={`${idPrefix}clip${s.i}`}><path d={it.clip} /></clipPath>
+        <path {...common} fill="none" stroke={color} strokeWidth={it.w ?? 6.5} clipPath={`url(#${idPrefix}clip${s.i})`} />
+      </g>
+    ) :
+    <path key={s.i} {...common} fill={done && it.fill ? it.fill : 'none'}
+      fillOpacity={(it.fillOpacity ?? 1) * Math.min(1, Math.max(0, (frame - s.end) / FILL_FADE))}
+      stroke={color} strokeWidth={it.w ?? 6.5} />
+  );
+};
 
 /**
  * Screen layouts. 'tall' is the 9:16 phone video: the page fills the screen.

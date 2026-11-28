@@ -1,0 +1,142 @@
+// Builds the mockup page: one HTML file that shows what the book template can do and what is
+// proposed for it, step by step, on the real desk scene with real story drawings.
+//
+//   npm run mockups              build out/mockups/index.html (renders the BookLab clip once)
+//   npm run mockups -- --clips   render the BookLab clip again (after changing the page turns)
+//   npm run mockups -- --no-clips  skip the clip (the "already there" section then says so)
+//   npm run mockups -- --open    open the page when it is built
+//
+// What comes from where:
+// - the desks, the covers, the props and their layouts: the real code (src/book/desk.ts,
+//   props.ts, theme.ts, bundled through scripts/mockups/real.ts). Each desk with its own layout,
+//   each cover colour and type, the ribbons and the band are drawn here once and saved as pictures
+//   (the wood and leather filters are too slow to animate live in a browser); the prop shuffle of
+//   section 3b runs live in the page on the same bundled code, so the page shows what a film with
+//   those settings would draw;
+// - the drawings: scripts/mockups/export-story.ts;
+// - the page itself (layout, the step player and every animation): scripts/mockups/template.html.
+//
+// Needs Chrome or Chromium (set CHROME=/path/to/it if it is not found) and ffmpeg.
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..', '..');
+const OUT = join(ROOT, 'out', 'mockups');
+const CACHE = join(OUT, '.cache');
+const ARGS = new Set(process.argv.slice(2));
+mkdirSync(CACHE, {recursive: true});
+const bin = (name) => join(ROOT, 'node_modules', '.bin', name);
+const log = (s) => console.log(`mockups: ${s}`);
+
+const CHROME = process.env.CHROME || ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser'].find((c) => {
+  try { execFileSync('which', [c], {stdio: 'ignore'}); return true; } catch { return false; }
+});
+if (!CHROME) throw new Error('Chrome or Chromium not found. Set CHROME=/path/to/chrome.');
+
+/* ---------------- the real scene code ---------------- */
+// src/book/desk.ts (desks, covers, the desk's own pieces), props.ts (the prop library, the hand
+// layouts and the seeded shuffle) and theme.ts (a whole scene for a film's settings), bundled once
+// for this build and once into the page, where the prop shuffle of section 3b runs live.
+const realEsm = join(CACHE, 'real.mjs'), realPage = join(CACHE, 'real.js');
+execFileSync(bin('esbuild'), [join(HERE, 'real.ts'), '--bundle', '--format=esm', `--outfile=${realEsm}`, '--log-level=warning']);
+execFileSync(bin('esbuild'), [join(HERE, 'real.ts'), '--bundle', '--format=iife', '--global-name=REAL', `--outfile=${realPage}`, '--log-level=warning']);
+const R = await import(pathToFileURL(realEsm).href + `?t=${Date.now()}`);
+
+/** each desk as section 3 shows it: its cover colour, cover type and paper */
+const THEMES = {
+  walnut: {cover: 'brown', material: 'leather', paper: 'plain'},
+  kitchen: {cover: 'teal', material: 'cloth', paper: 'ruled'},
+  office: {cover: 'navy', material: 'leather', paper: 'margin'},
+  teen: {cover: 'lilac', material: 'print', paper: 'ruled'},
+};
+
+/* ---------------- pictures ---------------- */
+
+const PW = 1000, PH = 1300, T0 = 5;
+const VW = (1460 * 16) / 9, VH = 1460, CY = PH / 2 + 10;
+const blockShape = (side, t) => { const out = side === 'left' ? -1 : 1; const xo = out * PW;
+  return `M0 0 L${xo} 0 L${xo + out * t} ${t * 0.5} L${xo + out * t} ${PH} A${t} ${t} 0 0 ${out > 0 ? 1 : 0} ${xo} ${PH + t} L${xo * 0.3} ${PH + t} C${xo * 0.14} ${PH + t} ${xo * 0.06} ${PH + T0} 0 ${PH + T0} Z`; };
+const block = (side, t) => { const out = side === 'left' ? -1 : 1; const xo = out * PW; let s = `<path d="${blockShape(side, t)}" fill="#e7e0cf"/>`;
+  for (let k = 3; k < t; k += 3) { const k0 = (T0 * k) / t;
+    s += `<path d="M0 ${PH + k0} C${xo * 0.06} ${PH + k0} ${xo * 0.14} ${PH + k} ${xo * 0.3} ${PH + k} L${xo} ${PH + k} A${k} ${k} 0 0 ${out > 0 ? 0 : 1} ${xo + out * k} ${PH} L${xo + out * k} ${k * 0.5 + 6}" fill="none" stroke="#cbbfa4" stroke-width="1.4" opacity="${0.85 * Math.min(1, (t - k) / 3)}"/>`; }
+  return s; };
+/** the page stacks' shadow and the two stacks, as the film draws them under the pages */
+const STACKS = `<g transform="translate(8 12)" opacity="0.55" filter="url(#dk-cast)"><path d="${blockShape('left', 13)}" fill="#120a05"/><path d="${blockShape('right', 26)}" fill="#120a05"/></g>`;
+/** a real scene (theme.ts sceneSVG: desk, props, the book's shadow, boards, band; the ribbon) with
+ *  the page stacks, as the film draws everything under the pages */
+const bookOf = (sc) => `${sc.desk}${sc.book ?? ""}${STACKS}${sc.ribbon}${block('left', 13)}${block('right', 26)}`;
+/** draw SVG content at the film's 16:9 framing and save it as a picture */
+const picture = (name, content, {width = 3840, alpha = false} = {}) => {
+  const height = Math.round(width * 9 / 16);
+  const html = join(CACHE, `${name}.html`), png = join(CACHE, `${name}.png`);
+  writeFileSync(html, `<!doctype html><html><body style="margin:0;background:${alpha ? 'transparent' : '#000'}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${-VW / 2} ${CY - VH / 2} ${VW} ${VH}" width="${width}" height="${height}"><defs>${R.DESK_DEFS}</defs>${content}</svg></body></html>`);
+  execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', ...(alpha ? ['--default-background-color=00000000'] : []),
+    `--window-size=${width},${height}`, `--screenshot=${png}`, pathToFileURL(html).href], {stdio: 'ignore'});
+  if (alpha) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, join(OUT, `${name}.png`)]); return `${name}.png`; }
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-q:v', '2', join(OUT, `${name}.jpg`)]);
+  return `${name}.jpg`;
+};
+
+/* ---------------- build ---------------- */
+
+log('story drawings');
+const exportJs = join(CACHE, 'export-story.mjs');
+execFileSync(bin('esbuild'), [join(HERE, 'export-story.ts'), '--bundle', '--platform=node', '--format=esm', `--outfile=${exportJs}`, '--log-level=warning']);
+execFileSync('node', [exportJs, join(CACHE, 'story.json')]);
+
+const scene = {themes: {}, covers: {}, materials: {}, books: {}, ribbons: {},
+  // the desk's definitions; every prop drawing brings its own (props.ts PROP_DEFS)
+  defs: R.DESK_DEFS, vignette: R.VIGNETTE,
+  // the objects the shuffle deals on each desk, for the clickable list (the drawings come live from REAL)
+  lib: {items: R.PROP_LIBRARY.filter((i) => i.desks.length).map((i) => ({id: i.id, label: i.label, themes: i.desks}))}};
+// the desk eraser itself, without the crumbs lying round it, for the eraser to pick up and rub with
+scene.eraser = R.eraser(0, 0, 0).replace(/<g class="dk-crumbs">[\s\S]*?<\/g>/, '');
+if (scene.eraser.includes('dk-crumbs')) throw new Error('scripts/mockups/build.mjs: could not separate the eraser from its crumbs; eraser() in src/book/desk.ts changed');
+scene.shav = [[1150, 1045, 40, 200, 250], [1238, 1068, 33, 80, 210], [1108, 1008, 29, 310, 230], [1264, 902, 29, 140, 260], [1196, 1118, 34, 20, 240], [1118, 872, 25, 250, 200], [1258, 1004, 26, 330, 220]]
+  .map(([x, y, r, rot, span]) => ({x, y, svg: R.shaving(x, y, r, rot, span)}));
+for (const [name, T] of Object.entries(THEMES)) {
+  log(`desk: ${R.DESKS[name].label}`);
+  scene.themes[name] = {label: R.DESKS[name].label, cover: T.cover, material: T.material, paper: T.paper,
+    // the desk with its own layout and the book, exactly as a film with these settings draws it
+    bg: picture(`bg-${name}`, bookOf(R.sceneSVG({desk: name, cover: {color: T.cover, type: T.material}}, 0))),
+    bare: picture(`bare-${name}`, R.planksOf(name))};
+}
+for (const [mat, M] of Object.entries(R.COVER_TYPES)) {
+  log(`covers: ${M.label}`);
+  scene.materials[mat] = {label: M.label};
+  for (const [name, C] of Object.entries(R.COVERS)) {
+    scene.covers[name] = {label: C.label, swatch: C.leather};
+    scene.books[`${name}-${mat}`] = picture(`book-${name}-${mat}`, `${R.bookShadowSVG(-R.BW, 2 * R.BW)}${R.boardsSVG(name, mat)}${STACKS}${block('left', 13)}${block('right', 26)}`, {width: 2560, alpha: true});
+    // the ribbon marker's tail below the pages, one picture per cover colour (the ribbon is dyed to match)
+    if (mat === 'leather') scene.ribbons[name] = picture(`ribbon-${name}`, `<clipPath id="th-rib"><rect x="-200" y="${PH + 6}" width="400" height="600"/></clipPath><g clip-path="url(#th-rib)">${R.ribbonSVG(name)}</g>`, {width: 2560, alpha: true});
+    // the elastic band's two ends, where they show above and below the pages, as their own picture
+    scene.band ??= picture('band', `<clipPath id="th-band"><rect x="-2400" y="-1000" width="4800" height="1000"/><rect x="-2400" y="${PH + 28}" width="4800" height="1000"/></clipPath><g clip-path="url(#th-band)">${R.BAND_SVG}</g>`, {width: 2560, alpha: true});
+  }
+}
+
+const font = join(CACHE, 'caveat.woff2');
+if (!existsSync(font)) {
+  log('handwriting font');
+  const mod = readFileSync(join(ROOT, 'node_modules', '@remotion', 'google-fonts', 'dist', 'esm', 'Caveat.mjs'), 'utf8');
+  const url = mod.match(/latin: "(https:\/\/fonts\.gstatic\.com[^"]+)"/)?.[1];
+  if (!url) throw new Error('Caveat font URL not found in @remotion/google-fonts');
+  writeFileSync(font, Buffer.from(await (await fetch(url)).arrayBuffer()));
+}
+
+const clip = join(OUT, 'book-lab.mp4');
+if (!ARGS.has('--no-clips') && (ARGS.has('--clips') || !existsSync(clip))) {
+  log('BookLab clip (the real page turns and tears; a few minutes)');
+  execFileSync(bin('remotion'), ['render', 'BookLab', clip, '--scale=0.5', '--crf=22', '--muted', '--log=error'], {cwd: ROOT, stdio: 'inherit'});
+}
+scene.clip = existsSync(clip) ? 'book-lab.mp4' : null;
+
+const b64 = (f) => readFileSync(f).toString('base64');
+let html = readFileSync(join(HERE, 'template.html'), 'utf8');
+for (const [k, v] of Object.entries({FONT: b64(font), GRAIN: b64(join(ROOT, 'public', 'paper-grain.png')), STORY: readFileSync(join(CACHE, 'story.json'), 'utf8'), SCENE: JSON.stringify(scene), REAL: readFileSync(realPage, 'utf8')})) html = html.split(`{{${k}}}`).join(v);
+const page = join(OUT, 'index.html');
+writeFileSync(page, html);
+log(`built ${page}`);
+if (ARGS.has('--open')) execFileSync(process.platform === 'darwin' ? 'open' : 'xdg-open', [page], {stdio: 'ignore'});
