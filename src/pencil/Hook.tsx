@@ -4,7 +4,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, interpolate} from 'remotion';
 
-import {textWidth, type DrawItem, type Slot} from './draw';
+import {writtenWidth, type DrawItem, type Slot} from './draw';
 import {INK, PAPER, RED, box, heart} from './art';
 import {marks, stick} from './stick';
 import {HAND_FONT} from './fonts';
@@ -14,7 +14,7 @@ import {Strokes} from './Journey';
 export const staticSlots = (items: DrawItem[]): Slot[] =>
   items.map((item, i) => {
     // a centred text starts half its width left of x, as in plan()
-    const x0 = item.center ? (item.x ?? 0) - textWidth(item) / 2 : item.x ?? 0;
+    const x0 = item.center ? (item.x ?? 0) - writtenWidth(item) / 2 : item.x ?? 0;
     // long finished, so fills that fade in after their stroke are fully in
     return {item, i, start: -40, end: -30, len: 1, p0: {x: 0, y: 0}, p1: {x: 0, y: 0}, x0, x1: x0};
   });

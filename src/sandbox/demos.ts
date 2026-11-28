@@ -1,0 +1,196 @@
+// One-click demos for the sandbox's sections: each step of the approved mockup lab (the snapshot of
+// 2026-11-27, pencil-stories-mockups-snapshot-2026-11-27/page, sections 0 to 6) as a set of
+// settings, with the lab's own label and order and its caption, shortened. A demo sets everything
+// its step needs (and the page move or drawing it plays on) and resets only its own section's other
+// settings, so leftovers do not spoil it; the desk, its objects and the main object stay as they are
+// unless the step is about them.
+//
+// not possible yet:
+// - 0 "Flip-through forward" and "Bulk turn back" appear twice in the lab's clip (segments 8, 9):
+//   the same moves as 2 and 3, so they are not repeated here.
+// - 2b "Hard switch (the blink)": the lab shows a one-frame jump to show what to avoid; the sandbox's
+//   fades are at least 24 frames (lightChange fadeFrames >= 24), so this demo is the shortest fade
+//   allowed, not a one-frame blink (as the lab says it should be).
+// - 3b "Props, cover and paper as settings" has no steps in the lab (it is a set of switches); its
+//   switches are the Desk and Main object settings, with two demos below (shuffle, coffee spots).
+// - 6 "Sketchbook, one page": there is no one-page spiral sketchbook; the nearest is the one-page
+//   pad (kraft board, rings along the top), used here.
+import {mainObjectSchema, moveSchema, sandboxSchema, type SandboxProps} from '../book/sandboxSchema';
+import {deskSpots} from '../book/theme';
+import {sandboxFilm} from '../book/Sandbox';
+import {toByHand, infoOf} from './model';
+
+export type Demo = {id: string; label: string; note: string; apply: (d: SandboxProps) => void};
+type Sec = 'mainObject' | 'drawing' | 'pencilTricks' | 'pageMoves' | 'camera' | 'light' | 'desk' | 'ambient';
+
+// zod hands back the same default objects on every parse: every parsed value is copied before it is
+// changed, so a demo never edits the schema's own defaults
+const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+const parse = (v: unknown) => copy(sandboxSchema.parse(v));
+const DEF = () => parse({});
+type Move = SandboxProps['pageMoves']['moves'][number];
+const move = (m: Record<string, unknown>) => copy(moveSchema.parse(m)) as Move;
+const LINE = 'His best run yet. Forty days.';
+/** a drawing to watch: the character and a line of handwriting (kept if already there) */
+const story = (d: SandboxProps) => {
+  if (d.drawing.character === 'none') d.drawing.character = 'man';
+  if (!d.drawing.handwriting.trim()) d.drawing.handwriting = LINE;
+};
+/** the light: one mood, no changes */
+const mood = (d: SandboxProps, m: string) => {
+  d.light = parse({light: {light: 'mood light', look: {mood: m}}}).light;
+};
+/** an object on the desk if it is not there yet (the desk goes "by hand" from exactly what lies there) */
+const ensure = (d: SandboxProps, id: string, x: number, y: number, rot = 0) => {
+  if (deskSpots(sandboxFilm(d)).some((s) => s.id === id)) return;
+  const q = toByHand(d, infoOf(d));
+  const o = q.desk.objects as Extract<SandboxProps['desk']['objects'], {layout: 'by hand'}>;
+  o.placed.push({object: id as never, x, y, turnDegrees: rot});
+  d.desk = q.desk;
+};
+const ambientOff = (d: SandboxProps) => { d.ambient = DEF().ambient; };
+const tricksOff = (d: SandboxProps) => { d.pencilTricks = DEF().pencilTricks; };
+/** the planned camera only pushes in on a page held long enough */
+const planned = (d: SandboxProps, c: Record<string, unknown> = {}) => {
+  d.camera = parse({camera: {mode: 'planned', ...c}}).camera;
+  d.pageMoves.holdAfterDrawing = Math.max(d.pageMoves.holdAfterDrawing, 150);
+};
+/** a mood change across the first page turn: `at` = where the fade's middle lies, frames from the
+ *  turn's middle (the default page change takes 34 frames, so its middle is 17 in) */
+const across = (fade: number, at: number) => ({fadeFrames: fade, leadFrames: Math.round(fade / 2 - 17 - at)});
+const turnOnce = (d: SandboxProps) => { d.pageMoves.moves = [move({move: 'page change', direction: 'forward'})]; };
+
+export const DEMOS: Partial<Record<Sec, Demo[]>> = {
+  /* 0. What the book can already do (the BookLab clip's moves) */
+  pageMoves: [
+    {id: 'move-page-forward', label: 'Page turn forward', note: 'One sheet folds over from its corner, with a highlight along the fold and a soft shadow beneath.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'page change', direction: 'forward', framesPerTurn: 34})]; }},
+    {id: 'move-flip-forward', label: 'Flip-through forward', note: 'Many sheets fan over the spine one after another, for time passing.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'flip-through', direction: 'forward', spreads: 3, sheets: 18, frames: 75})]; }},
+    {id: 'move-bulk-back', label: 'Bulk turn back', note: 'One thick block of pages swings back over the spine in a single move.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'bulk turn', direction: 'back', spreads: 3, frames: 54})]; }},
+    {id: 'move-bulk-forward', label: 'Bulk turn forward', note: 'One thick block of pages swings forward over the spine in a single move.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'bulk turn', direction: 'forward', spreads: 3, frames: 54})]; }},
+    {id: 'move-flip-back', label: 'Flip-through back', note: 'The sheets fan back the other way, to an earlier page.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'flip-through', direction: 'back', spreads: 3, sheets: 18, frames: 60})]; }},
+    {id: 'move-tear-right', label: 'Tear out the right page', note: 'The page rips down by the spine, bends with the pull and slides off, leaving a ragged stub.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'tear or wipe', side: 'right'})]; }},
+    {id: 'move-tear-left', label: 'Tear out the left page', note: 'The same tear on the left page; the stub stays in later turns.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'tear or wipe', side: 'left'})]; }},
+    // not in the lab
+    {id: 'move-three-pages', label: 'Three pages in a row', note: 'Three single page turns, one after another, a short pause between.',
+      apply: (d) => { d.pageMoves.moves = [move({move: 'page change', direction: 'forward', spreads: 3, framesBetweenTurns: 6})]; }},
+  ],
+
+  /* 1. A moving camera for the 16:9 cut */
+  camera: [
+    {id: 'camera-locked', label: 'Today: locked frame', note: 'How the wide video looks today: one still frame of the whole book.',
+      apply: (d) => { story(d); d.camera = {mode: 'locked'}; }},
+    {id: 'camera-push-in', label: 'Push in', note: 'As the pencil starts, the camera eases in on its page and settles at a slight tilt.',
+      apply: (d) => { story(d); planned(d, {speed: 'normal', tiltDegrees: 1.5}); }},
+    {id: 'camera-follow', label: 'Follow the pencil', note: 'The camera drifts down the page a little ahead of the pencil, closer on the big line, wider on the drawing.',
+      apply: (d) => { story(d); d.drawing.handwritingSize = Math.max(d.drawing.handwritingSize, 90); planned(d, {focus: {frames: 'the pencil'}, leadFrames: 14, drift: 1}); }},
+    {id: 'camera-glide', label: 'Glide to the other page', note: 'Crossing the spine, the camera breathes out, dips and leans into the move, then settles.',
+      apply: (d) => { story(d); d.drawing.characterPage = 'left'; planned(d, {arc: 1.6}); }},
+    {id: 'camera-pull-back', label: 'Pull back for the turn', note: 'Before a page turn the camera pulls back to the whole book, so the turn plays in full view.',
+      apply: (d) => { story(d); planned(d); if (!d.pageMoves.moves.length) turnOnce(d); }},
+    // not in the lab: the framing over any camera
+    {id: 'camera-see-more', label: 'See more of the desk', note: 'The whole picture zoomed out a little, more of the desk round the book.',
+      apply: (d) => { d.framing = {zoom: 0.8, x: 0, y: 0}; }},
+  ],
+
+  /* 2. Mood lighting that follows the story */
+  light: [
+    {id: 'light-day', label: 'Neutral day', note: "Today's look: flat, even light for the whole video.", apply: (d) => mood(d, 'day')},
+    {id: 'light-lamp', label: 'Evening lamp', note: 'A warm pool of light from the top left, darker towards the edges.', apply: (d) => mood(d, 'lamp')},
+    {id: 'light-night', label: 'Night', note: 'The warmth drains into cold blue moonlight.', apply: (d) => mood(d, 'night')},
+    {id: 'light-low', label: 'The lowest point', note: 'Darker and almost colourless.', apply: (d) => mood(d, 'low')},
+    {id: 'light-grey', label: 'Grey morning', note: 'Flat, washed-out daylight with the colour pulled down.', apply: (d) => mood(d, 'grey')},
+    {id: 'light-dawn', label: 'Dawn', note: 'Warm, soft light returns with a pink edge.', apply: (d) => mood(d, 'dawn')},
+    /* 2b. Changing mood across a page turn */
+    {id: 'light-turn-blink', label: 'Hard switch (the blink)', note: 'What to avoid: the mood jumps in the middle of the turn. Here as short as the sandbox allows (24 frames).',
+      apply: (d) => { story(d); turnOnce(d); mood(d, 'lamp'); Object.assign(d.light, {change: {change: 'at a move', atMove: 1, look: {mood: 'night'}, comesFrom: {place: 'varied'}, aim: {aim: 'auto'}, ...across(24, 0)}}); }},
+    {id: 'light-turn-ease', label: 'Ease across the turn', note: 'The fade starts as the page lifts and ends just after it lands; the turn covers the change.',
+      apply: (d) => { story(d); turnOnce(d); mood(d, 'lamp'); Object.assign(d.light, {change: {change: 'at a move', atMove: 1, look: {mood: 'night'}, comesFrom: {place: 'varied'}, aim: {aim: 'auto'}, ...across(78, 0)}}); }},
+    {id: 'light-turn-slow', label: 'Slow burn', note: 'The light changes well before the turn and finishes while the new page is drawn; six seconds.',
+      apply: (d) => { story(d); turnOnce(d); mood(d, 'lamp'); Object.assign(d.light, {change: {change: 'at a move', atMove: 1, look: {mood: 'night'}, comesFrom: {place: 'varied'}, aim: {aim: 'auto'}, ...across(180, 9)}}); }},
+    {id: 'light-turn-two', label: 'Two changes close together', note: 'Evening to night to the lowest point within three seconds; the fades blend into one slide.',
+      apply: (d) => {
+        story(d); turnOnce(d); mood(d, 'lamp');
+        Object.assign(d.light, {change: {change: 'at a move', atMove: 1, look: {mood: 'night'}, comesFrom: {place: 'varied'}, aim: {aim: 'auto'}, ...across(72, -15)},
+          moreChanges: [{atMove: 1, look: {mood: 'low'}, comesFrom: {place: 'varied'}, aim: {aim: 'auto'}, ...across(72, 33)}]});
+      }},
+  ],
+
+  /* 3. A desk of its own for each story (and 3b's switches) */
+  desk: [
+    ...([['walnut', 'Walnut desk (today)', 'brown', 'leather', 'plain', "Today's desk: dark walnut, brown leather, plain paper, used notes and pencil shavings."],
+      ['kitchen', 'Kitchen table', 'teal', 'cloth', 'ruled', "The mother's story: light oak, a teal cloth cover, ruled paper, crayons and a child's drawing."],
+      ['office', 'Office desk', 'navy', 'leather', 'margin', 'A work story: pale laminate, a navy cover, a keyboard, a phone, sticky notes and a staff badge.'],
+      ['teen', "Teenager's desk", 'lilac', 'print', 'ruled', "A daughter's story: a pale painted desk, a lilac printed cover, coloured pencils, stickers and a phone."]] as const)
+      .map(([desk, label, cover, material, paper, note]): Demo => ({id: `desk-${desk}`, label, note, apply: (d) => {
+        d.desk = {...d.desk, desk, top: {texture: "desk's own wood"}, objects: {layout: "desk's own"}};
+        d.mainObject = copy(mainObjectSchema.parse({kind: 'notebook', coverColor: cover, coverMaterial: material, paper}));
+      }})),
+    {id: 'desk-shuffle', label: 'Shuffle the props', note: "3b: the desk's objects dealt from its own library by a seed; another seed, another desk.",
+      apply: (d) => { d.desk.objects = parse({desk: {objects: {layout: 'shuffled', seed: 7}}}).desk.objects; }},
+    {id: 'desk-coffee', label: 'Coffee spots by the mug', note: '3b: the mug has left a dried ring and a few drops on the desk beside it.',
+      apply: (d) => { ensure(d, 'mug', -1330, 1430); d.desk.coffeeSpill = true; }},
+  ],
+
+  /* 4. More things the pencil can do */
+  pencilTricks: [
+    {id: 'trick-eraser', label: 'Eraser', note: 'The desk eraser rubs a line out, then the pencil writes over it, a faint ghost and crumbs left.',
+      apply: (d) => { story(d); tricksOff(d); Object.assign(d.pencilTricks.eraser, {on: true, target: 'handwriting', trace: true, crumbs: true, writeOver: 'Day one.'}); }},
+    {id: 'trick-highlighter', label: 'Highlighter', note: 'After the line is written, a marker sweeps over the phrase that carries the point.',
+      apply: (d) => { story(d); tricksOff(d); Object.assign(d.pencilTricks.highlighter, {on: true, part: 'Forty days', colour: '#ffe14d'}); if (!d.drawing.handwriting.includes('Forty days')) d.pencilTricks.highlighter.part = ''; }},
+    {id: 'trick-wash', label: 'Colour wash', note: 'Watercolour bleeds into a finished outline, fast at first, pigment settling at the edge.',
+      apply: (d) => { story(d); tricksOff(d); Object.assign(d.pencilTricks.wash, {on: true, shape: 'ground under the feet', from: 'random', seed: 3}); }},
+    {id: 'trick-scribble', label: 'Scribble-out', note: 'An angry zigzag with a heavier line and one hard slash; the frame stays still.',
+      apply: (d) => { story(d); tricksOff(d); Object.assign(d.pencilTricks.scribble, {on: true, target: 'character', shakeFrame: false}); }},
+  ],
+
+  /* 5. Small ambient life on the desk */
+  ambient: [
+    {id: 'ambient-steam', label: 'Steam from the mug', note: 'Soft steam drifts up from the coffee, with a faint moving shadow on the notes beside it.',
+      apply: (d) => { ambientOff(d); ensure(d, 'mug', -1330, 1430); mood(d, 'lamp'); d.ambient.steam.on = true; }},
+    {id: 'ambient-shavings', label: 'Shavings pile up', note: 'Single curls drop from the desk pencil\'s tip like falling leaves and settle beside each other.',
+      apply: (d) => { ambientOff(d); story(d); ensure(d, 'pencil', 1080, 180, 72); d.ambient.shavings = {...d.ambient.shavings, on: true, when: {timing: 'spread over the film', count: 8, seed: 1}}; }},
+    {id: 'ambient-window-rain', label: 'Window light and rain', note: 'Moonlight through a window; rain runs down the glass in soft shadows; lightning flashes twice.',
+      apply: (d) => { ambientOff(d); mood(d, 'night'); Object.assign(d.ambient.window, {on: true, rain: 'medium', strength: 0.2}); d.ambient.storm = {...d.ambient.storm, on: true, when: {timing: 'spread over the film', count: 2, seed: 1}}; }},
+    {id: 'ambient-candle-moth', label: 'Candle and a moth', note: 'A tea light for night scenes: the flame and its warm pool waver; a moth circles it once.',
+      apply: (d) => { ambientOff(d); ensure(d, 'candle', -1190, 900); mood(d, 'night'); d.desk.waxSpill = true; d.ambient.teaLight.on = true; d.ambient.moth = {...d.ambient.moth, on: true, when: {timing: 'spread over the film', count: 1, seed: 1}}; }},
+    {id: 'ambient-dawn', label: 'All together, at dawn', note: 'Everything on at its quiet strength: dawn light through the window, steam, shavings.',
+      apply: (d) => {
+        ambientOff(d); story(d); ensure(d, 'mug', -1330, 1430); ensure(d, 'pencil', 1080, 180, 72); mood(d, 'dawn');
+        Object.assign(d.ambient.window, {on: true, strength: 0.16}); d.ambient.steam.on = true;
+        d.ambient.shavings = {...d.ambient.shavings, on: true, when: {timing: 'spread over the film', count: 4, seed: 2}};
+      }},
+  ],
+
+  /* 6. Other things to draw on */
+  mainObject: [
+    {id: 'object-sheets', label: 'Loose sheets', note: 'A stack of loose sheets; each move lays the finished sheet aside.', apply: (d) => { d.mainObject = copy(mainObjectSchema.parse({kind: 'loose sheets'})); }},
+    {id: 'object-one-page', label: 'Sketchbook, one page', note: 'One page at a time (the one-page pad: the nearest the sandbox has to a one-page sketchbook).', apply: (d) => { d.mainObject = copy(mainObjectSchema.parse({kind: 'one-page pad'})); }},
+    {id: 'object-sketchbook', label: 'Sketchbook, two pages', note: 'A spiral-bound sketchbook open flat, rings down the middle.', apply: (d) => { d.mainObject = copy(mainObjectSchema.parse({kind: 'two-page sketchbook'})); }},
+    {id: 'object-art-book', label: 'Art book', note: 'A large, heavy art book with a frame round each plate and a dark linen cover.', apply: (d) => { d.mainObject = copy(mainObjectSchema.parse({kind: 'art book'})); }},
+    {id: 'object-canvas', label: 'Canvas', note: 'A stretched canvas lying on the desk, no pages; its "tear" is a wipe.', apply: (d) => { d.mainObject = copy(mainObjectSchema.parse({kind: 'canvas'})); }},
+  ],
+
+  /* not in the lab: a few starting points for the drawing */
+  drawing: [
+    {id: 'drawing-line', label: 'Character and a line', note: 'The man and one line of handwriting on the facing page.',
+      apply: (d) => { d.drawing.character = 'man'; d.drawing.handwriting = LINE; }},
+    {id: 'drawing-big-line', label: 'A big handwritten line', note: 'Only a large line of handwriting, no character.',
+      apply: (d) => { d.drawing.character = 'none'; d.drawing.handwriting = 'Day one. Again.'; d.drawing.handwritingSize = 110; }},
+    {id: 'drawing-mother-daughter', label: 'Mother and daughter', note: 'The woman with her daughter beside her, from Missing Piece.',
+      apply: (d) => { d.drawing.character = 'woman'; d.drawing.companions = [parse({drawing: {companions: [{character: 'daughter'}]}}).drawing.companions[0]]; }},
+  ],
+};
+
+/** a demo applied to a copy of the settings, filled in and checked by the schema */
+export const withDemo = (p: SandboxProps, demo: Demo): SandboxProps => {
+  const d = JSON.parse(JSON.stringify(p)) as SandboxProps;
+  demo.apply(d);
+  return sandboxSchema.parse(d);
+};

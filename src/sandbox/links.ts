@@ -1,0 +1,23 @@
+// What belongs to an object on the desk: the settings that only show with it (wax round the tea
+// light, steam from the mug, shavings from the pencil...). One table, used by the object's settings
+// in the panel, its right-click menu and nowhere else, so they always say the same thing.
+import type {P} from './model';
+
+export type Link = {label: string; get: (p: P) => boolean; set: (d: P, on: boolean) => void; hint?: string};
+export const LINKS: Record<string, Link[]> = {
+  candle: [
+    {label: 'Burning (lights the desk)', get: (p) => p.ambient.teaLight.on, set: (d, v) => { d.ambient.teaLight.on = v; }},
+    {label: 'Spilt wax round it', get: (p) => p.desk.waxSpill, set: (d, v) => { d.desk.waxSpill = v; }},
+    {label: 'A moth round the flame', get: (p) => p.ambient.moth.on, set: (d, v) => { d.ambient.moth.on = v; if (v) d.ambient.teaLight.on = true; }, hint: 'needs it burning'},
+  ],
+  mug: [
+    {label: 'Steam rising', get: (p) => p.ambient.steam.on, set: (d, v) => { d.ambient.steam.on = v; }},
+    {label: 'Coffee spilt beside it', get: (p) => p.desk.coffeeSpill, set: (d, v) => { d.desk.coffeeSpill = v; }},
+  ],
+  pencil: [
+    {label: 'Shavings from its tip', get: (p) => p.ambient.shavings.on, set: (d, v) => { d.ambient.shavings.on = v; }},
+  ],
+  badge: [
+    {label: "Photo: the woman (off: the man)", get: (p) => p.desk.badgePhoto === 'woman', set: (d, v) => { d.desk.badgePhoto = v ? 'woman' : 'man'; }},
+  ],
+};
