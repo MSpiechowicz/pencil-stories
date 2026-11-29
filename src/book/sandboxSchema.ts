@@ -51,6 +51,7 @@ export const mainObjectSchema = z.discriminatedUnion('kind', [
     kind: z.literal('notebook'),
     coverColor: choice(keysOf(COVERS), 'brown', "the leather journal's cover colour (the ribbon is dyed to match)"),
     coverMaterial: choice(keysOf(COVER_TYPES), 'leather', 'leather (grain, stitching, brass corners), cloth, card or printed card'),
+    coverScuffs: flag(false, 'pale worn patches on the cover boards'),
     elasticBand: flag(true, 'the elastic band across the right board'),
     ribbonMarker: flag(true, 'the ribbon marker coming out between the pages'),
     ribbonOffset: num(-120, 120, 1, 36, 'how far off the spine the ribbon comes out, px: + right, - left (a real one is never dead in the middle)'),

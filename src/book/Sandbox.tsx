@@ -33,7 +33,7 @@ const objectOf = (m: P['mainObject']): {surface?: Surface; paper?: BookFilm['pap
   switch (m.kind) {
     case 'notebook':
       return {paper: m.paper, sheets: m.sheetsInBook || undefined,
-        cover: {color: m.coverColor, type: m.coverMaterial, band: m.elasticBand, ribbon: m.ribbonMarker, ribbonX: m.ribbonOffset}};
+        cover: {color: m.coverColor, type: m.coverMaterial, band: m.elasticBand, ribbon: m.ribbonMarker, ribbonX: m.ribbonOffset, scuffs: m.coverScuffs}};
     case 'loose sheets':
       return {paper: m.paper, surface: {kind: 'sheets', lie: m.lie, pile: m.finishedPileSide, cut: m.tearCut}};
     case 'canvas':

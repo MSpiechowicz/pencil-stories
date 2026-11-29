@@ -548,10 +548,10 @@ const COVER_PATTERNS = `<defs>
   <pattern id="dk-dots" width="64" height="64" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="7" fill="#fff" opacity=".3"/><circle cx="48" cy="48" r="7" fill="#fff" opacity=".3"/><circle cx="48" cy="16" r="3" fill="#fff" opacity=".2"/><circle cx="16" cy="48" r="3" fill="#fff" opacity=".2"/></pattern></defs>`;
 
 /** one board, outside up: its colour, its surface (leather grain and pores, a weave, or plain card),
- *  scuffs, and on leather the edge line, the stitching and the two brass corners. Everything is
+ *  scuffs (only with `worn`: off by default), and on leather the edge line, the stitching and the two brass corners. Everything is
  *  clipped to the board's outline, so nothing can reach past the cover. The brown leather board is
  *  exactly the journal of the first films. */
-export const boardSVG = (sx: 1 | -1, color: CoverColor = 'brown', type: CoverType = 'leather'): string => {
+export const boardSVG = (sx: 1 | -1, color: CoverColor = 'brown', type: CoverType = 'leather', worn = false): string => {
   const C = COVERS[color];
   const x0 = Math.min(0, sx * BW);
   seed = sx > 0 ? 303 : 313;
@@ -571,15 +571,15 @@ export const boardSVG = (sx: 1 | -1, color: CoverColor = 'brown', type: CoverTyp
   return `<clipPath id="${cid}"><path d="${boardPath(sx)}"/></clipPath>
     <g clip-path="url(#${cid})">
       ${layer(C.leather)}
-      ${surface}${scuffs}
+      ${surface}${worn ? scuffs : ''}
       ${leather ? `${inset(3)} fill="none" stroke="${C.edge}" stroke-opacity=".45" stroke-width="5"/>` : ''}
       ${leather ? `${inset(18)} fill="none" stroke="${C.thread}" stroke-opacity=".7" stroke-width="3.5" stroke-dasharray="14 10"/>` : ''}
       ${leather ? brassCorner(outer, BY, -sx, 1) + brassCorner(outer, BY + BH, -sx, -1) : ''}
     </g>`;
 };
 /** both boards, with the cloth weave or the printed dots defined once if the cover needs them */
-export const boardsSVG = (color: CoverColor = 'brown', type: CoverType = 'leather'): string =>
-  (type === 'cloth' || type === 'print' ? COVER_PATTERNS : '') + boardSVG(-1, color, type) + boardSVG(1, color, type);
+export const boardsSVG = (color: CoverColor = 'brown', type: CoverType = 'leather', worn = false): string =>
+  (type === 'cloth' || type === 'print' ? COVER_PATTERNS : '') + boardSVG(-1, color, type, worn) + boardSVG(1, color, type, worn);
 
 /** the shadow of the open book on the desk: wide and soft, plus a tight dark line where it touches */
 export const bookShadowSVG = (x: number, w: number) =>
