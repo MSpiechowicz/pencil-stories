@@ -1,7 +1,7 @@
 // Ambient life on the desk (pure, no React), ported from the approved mockup
 // (scripts/mockups/template.html, buildAmbient): faint movement round the book so a held frame is
 // never frozen. Steam from the mug, pencil shavings that drop from the desk pencil's tip and pile up,
-// light through a window with rain on the glass and lightning, a burning tea light that becomes the
+// light through a window with rain or snow on the glass and lightning, a burning tea light that becomes the
 // mood light's source, a moth that crosses once round its flame, and the hands of a watch lying on
 // the desk, keeping the story's time (watch.ts), a phone that lights up on a story beat (phone.ts),
 // and a beam of light from a window with dust motes in the light (dust.ts), and the lit bulbs of a
@@ -28,6 +28,7 @@ import {PHONE_C, PHONE_IDS, PHONE_TINT, beatAt, beatFrames, lightIn, litScreen, 
 import {drawSpotLit, type PropId} from './props';
 import {LIGHTS, XMAS_LIVE_DEFS, fairyLit, fairySwitch, type FairyBulbs} from './xmas';
 import {BEAM, DUST_DEFS, beamGeom, beamSVG, dustSVG, makeMotes, type Beam, type BeamGeom, type Dust, type Mote} from './dust';
+import {SNOW_DEFS, ridgeTrack, snowAmountOf, snowPlan, snowSVG, type Snow, type SnowPlan} from './snow';
 
 /* ---------------- settings ---------------- */
 
@@ -41,6 +42,7 @@ export type WindowPreset = 'top left' | 'top' | 'top center' | 'top right' | 'le
  *  window (and its rain) flipped across the middle of the picture, so the light comes from the right */
 export type WindowPlace = {x: number; y: number; angle?: number; size?: number; skew?: number; mirror?: boolean};
 export type RainName = 'light' | 'medium' | 'heavy';
+export type {Snow, SnowAmountName, SnowSize, SnowWind} from './snow';
 
 export type Ambient = {
   /** frames a level change on a step takes (at least 24; the tea light's, at least 150). Default 60. */
@@ -56,9 +58,15 @@ export type Ambient = {
    *  left') or your own place; `shape` (default 'four panes'); `strength` (default 0.16); `color`
    *  (default: the mood's glow, paled); `rain` on the glass, as soft shadows inside the panes
    *  (true or 'light' = 0.34, 'medium' 0.6, 'heavy' 1; off unless set); `seed`: how the drops lie
-   *  and run (default 23). Place, shape and seed are film-wide (the first given); a step may change
-   *  `strength`, `rain` and `color`. */
-  window?: {at?: WindowPreset | WindowPlace; shape?: WindowShape; strength?: number; color?: string; rain?: boolean | number | RainName; seed?: number};
+   *  and run (default 23). `weather`: 'rain' (default) or 'snow': flakes fall past the glass as
+   *  soft shadows inside the panes (far ones tiny specks, nearer ones six-armed crystals turning as
+   *  they fall), the window's light cooler and a little brighter, and `rain` is not drawn; `snow`
+   *  sets them (see snow.ts Snow: amount, wind, size, settle, seed). The settled ridge on each
+   *  pane's lower edge builds with the time snow has fallen, over the film, and holds when the snow
+   *  stops. Place, shape, weather, seed and the snow's wind, size, settle and seed are film-wide
+   *  (the first given); a step may change `strength`, `rain`, `color` and the snow's `amount`. */
+  window?: {at?: WindowPreset | WindowPlace; shape?: WindowShape; strength?: number; color?: string; rain?: boolean | number | RainName; seed?: number;
+    weather?: 'rain' | 'snow'; snow?: Snow};
   /** lightning (needs a window): a bright flash with a weaker second flicker, on `marks` or `count`
    *  strikes (default 2) from `seed` (default 1); `strength` (default 1) */
   storm?: Moments & {strength?: number};
@@ -164,6 +172,9 @@ export type AmbientPlan = {
   mug: {x: number; y: number} | null; tip: {x: number; y: number} | null; candle: {x: number; y: number} | null;
   curls: Curl[]; strikes: Strike[]; flights: Flight[];
   window: {place: Required<WindowPlace>; shape: WindowShape; seed: number} | null;
+  /** snow instead of rain (only when the window's weather is snow): per frame, how much is falling
+   *  and how deep the settled snow lies (0..1), and the flakes and panes' edges */
+  snow?: {amount: number[]; ridge: number[]; plan: SnowPlan};
   /** the watches on the desk, and the story's time: minutes past midnight at frame 0, and each
    *  swing forward (from frame `a`, over `frames`, by `by` minutes) */
   watches: WatchOnDesk[]; time: {start: number; jumps: {a: number; frames: number; by: number}[]};
@@ -364,12 +375,20 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
   const dustSet = F.dust ?? steps.find((s) => s.ambient.dust)?.ambient.dust;
   const dustK = track(F.dust ? (F.dust.strength ?? 1) : 0, (x) => (x.dust ? (x.dust.strength ?? 1) : undefined));
 
+  // the window's weather is film-wide (the first given): snow takes the rain's place
+  const windows = [F.window, ...steps.map((s) => s.ambient.window)];
+  const snowOf = <K extends keyof Snow>(k: K) => windows.map((w) => w?.snow?.[k]).find((v) => v !== undefined);
+  const snowing = windows.find((w) => w?.weather)?.weather === 'snow';
+  const snowAmount = snowing ? track(F.window ? snowAmountOf(F.window.snow?.amount) : 0, (x) => (x.window?.snow?.amount === undefined ? undefined : snowAmountOf(x.window.snow.amount))) : [];
+
   const place = winSet ? (typeof winSet.at === 'object' ? {angle: 0, size: 1, skew: -14, mirror: false, ...winSet.at} : WINDOWS[winSet.at ?? 'top left']) : null;
   return {
     steam, win, rain, burn, winColor,
     mug: mugO ? {x: mugO.x, y: mugO.y} : null, tip, candle: candleO ? {x: candleO.x, y: candleO.y} : null,
     curls, strikes, flights,
     window: place && winSet ? {place, shape: winSet.shape ?? 'four panes', seed: winSet.seed ?? 23} : null,
+    ...(place && winSet && snowing ? {snow: {amount: snowAmount, ridge: ridgeTrack(snowAmount, snowOf('settle') ?? true),
+      plan: snowPlan(SHAPES[winSet.shape ?? 'four panes'], {wind: snowOf('wind'), size: snowOf('size'), settle: snowOf('settle'), seed: snowOf('seed')})}} : {}),
     watches, time: {start, jumps}, lights, lightsOn, twinkle, phones, beats,
     beamK, beamOn, dustK, beam: beamSet ? beamGeom(beamSet) : null, dust: dustSet ? {set: dustSet, motes: makeMotes(dustSet)} : null,
   };
@@ -411,7 +430,7 @@ export const ambientLight = (p: AmbientPlan, frame: number, light: LightAt | nul
 };
 
 /** filters of the ambient layers (defined once: the book is drawn once per frame) */
-export const AMBIENT_DEFS = DUST_DEFS + XMAS_LIVE_DEFS + `
+export const AMBIENT_DEFS = DUST_DEFS + XMAS_LIVE_DEFS + SNOW_DEFS + `
   <filter id="amb-steam" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="amb-win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
   <filter id="amb-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
@@ -626,6 +645,9 @@ const dropsOf = (seed: number): Drops => {
   return d;
 };
 
+/** the window light in snow: the colour it turns towards, and how much snow turns it all the way */
+const SNOW_LIGHT = [226, 237, 255], SNOW_FULL = 0.3;
+
 /** the lightning this frame: each strike rises over three frames and falls back over a fifth of
  *  a second */
 export const flashAt = (p: AmbientPlan, frame: number) => p.strikes.reduce((a, {f, k}) => {
@@ -646,13 +668,17 @@ export const ambientTop = (p: AmbientPlan, frame: number, light: LightAt | null,
     const fl = flashAt(p, frame);
     const {place, shape, seed} = p.window;
     const tf = `${place.mirror ? 'scale(-1 1) ' : ''}translate(${place.x} ${place.y}) rotate(${place.angle}) skewX(${place.skew}) scale(${place.size})`;
-    // the window's light is the mood's glow, paled (white by day)
-    const color = p.winColor[clamp(frame, 0, p.winColor.length - 1)] ?? (light ? rgb(hex(light.g).map((v) => lerp(v, 255, 0.55))) : '#ffffff');
+    // the window's light is the mood's glow, paled (white by day); in snow cooler (unless a colour
+    // is given) and a little brighter, as the snow comes in
+    const sn = p.snow ? at(p.snow.amount, frame) : 0, snowy = clamp(sn / SNOW_FULL, 0, 1);
+    const given = p.winColor[clamp(frame, 0, p.winColor.length - 1)];
+    const pale = given ?? (light ? rgb(hex(light.g).map((v) => lerp(v, 255, 0.55))) : '#ffffff');
+    const color = given || snowy <= 0 ? pale : rgb(hex(pale).map((v, i) => lerp(v, SNOW_LIGHT[i], 0.6 * snowy)));
     const panes = SHAPES[shape];
     // clouds passing: the light breathes a little; a flash lifts it
-    s += `<g opacity="${f4(Math.min(1, k * (1 + 0.05 * Math.sin(u * 0.9)) * (1 + 2.4 * fl)))}">` +
+    s += `<g opacity="${f4(Math.min(1, k * (1 + 0.4 * snowy) * (1 + 0.05 * Math.sin(u * 0.9)) * (1 + 2.4 * fl)))}">` +
       `<g filter="url(#amb-win)" style="mix-blend-mode:screen" transform="${tf}">${panes.map((d) => `<path d="${d}" fill="${color}"/>`).join('')}</g>`;
-    const r = at(p.rain, frame);
+    const r = p.snow ? 0 : at(p.rain, frame);
     if (r > 0) {
       const D = dropsOf(seed);
       let run = '';
@@ -672,6 +698,12 @@ export const ambientTop = (p: AmbientPlan, frame: number, light: LightAt | null,
       // the rain is a hint on the glass, a shadow inside the panes; the drawing must stay easy to read
       s += `<clipPath id="amb-panes">${panes.map((d) => `<path d="${d}"/>`).join('')}</clipPath>` +
         `<g opacity="${f4(r)}" style="mix-blend-mode:multiply" transform="${tf}"><g clip-path="url(#amb-panes)" filter="url(#amb-drop)"><rect width="1340" height="1140" fill="none"/>${D.beads}${run}</g></g>`;
+    }
+    // the snow: soft shadows of flakes and the ridge on each pane's lower edge, inside the panes
+    const rg = p.snow ? at(p.snow.ridge, frame) : 0;
+    if (p.snow && (sn > 0 || rg > 0)) {
+      s += `<clipPath id="amb-panes">${panes.map((d) => `<path d="${d}"/>`).join('')}</clipPath>` +
+        `<g style="mix-blend-mode:multiply" transform="${tf}"><g clip-path="url(#amb-panes)">${snowSVG(p.snow.plan, frame, sn, rg)}</g></g>`;
     }
     s += '</g>';
     if (fl > 0) s += `<rect x="-2400" y="-1000" width="4800" height="3400" fill="#dfe8ff" opacity="${f4(0.13 * fl)}" style="mix-blend-mode:screen"/>`;

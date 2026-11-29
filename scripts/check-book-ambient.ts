@@ -3,15 +3,19 @@
 // wavers; every shaving starting at the pencil's tip and landing at rest, clear of the book and
 // inside the picture; the effects following their objects on each lab desk; the moth starting and
 // ending outside every frame it could be seen in (16:9 locked or with the camera, 9:16), so its
-// first and last visible frames are at the frame's edge; the lightning's profile; and the fairy lights
+// first and last visible frames are at the frame's edge; the lightning's profile; the fairy lights
 // (xmas.ts): the lit level and twinkle easing with no jump, every bulb's rhythm smooth and never dark,
-// the string clear of the book.
+// the string clear of the book; and the window's snow (snow.ts): the rain's plans left as they were,
+// each pane's lower edge worked out from its outline, the levels and the ridge easing without a snap,
+// every flake entering above the box and leaving below it (never appearing or vanishing inside), and
+// every frame a pure function.
 // Run: npx tsx scripts/check-book-ambient.ts
-import {ambientFor, ambientLight, flashAt, mothPos, type AmbientPlan} from '../src/book/ambient';
+import {SHAPES, ambientFor, ambientLight, flashAt, mothPos, type AmbientPlan, type WindowShape} from '../src/book/ambient';
+import {snowAt, snowSVG} from '../src/book/snow';
+import {schedule} from '../src/book/timeline';
 import {VH0, VW0, CY, wideCameraFor} from '../src/book/camera';
 import {tallCameraFor, type BookFilm, type BookLayout} from '../src/book/Book';
 import {moodTrackFor} from '../src/book/mood';
-import {schedule} from '../src/book/timeline';
 import {XMAS_BOX, bulbLevel} from '../src/book/xmas';
 import {deskLayout} from '../src/book/theme';
 import {ambientLab} from '../src/book/AmbientLab';
@@ -114,4 +118,88 @@ for (const layout of ['wide', 'tall'] as const) for (const {name, film} of ambie
   const [x0, y0, x1, y1] = XMAS_BOX.lights, a = (-5 * Math.PI) / 180;
   const reach = Math.max(...[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([px, py]) => -1176 + px * Math.cos(a) - py * Math.sin(a)));
   console.log(`  string's nearest point to the spine: ${Math.abs(reach).toFixed(0)} (cover 1056)`);
+}
+
+/* ---------------- the window's snow ---------------- */
+
+console.log('\nsnow');
+const rainy = ambientLab('wide').filter(({film}) => ambientFor(film)?.window);
+console.log(`  rain films keep their plan: ${rainy.length} lab films with a window, ${rainy.filter(({film}) => 'snow' in (ambientFor(film) as object)).length} with a snow field (expected 0)`);
+
+const SS = schedule([
+  {id: 'a', spread: 0, hold: 600, speed: 6, left: [{text: 'snow', x: 140, y: 220, size: 80, color: '#222'}]},
+  {id: 'b', spread: 0, hold: 400, speed: 6, left: [{text: 'more', x: 140, y: 420, size: 80, color: '#222'}], ambient: {fade: 90, window: {snow: {amount: 'heavy'}}}},
+  {id: 'c', spread: 0, hold: 400, speed: 6, left: [{text: 'none', x: 140, y: 620, size: 80, color: '#222'}], ambient: {fade: 90, window: {snow: {amount: 0}}}},
+]);
+const snowFilm = (shape: WindowShape, wind: 'still' | 'gentle' | 'gusty' = 'gentle', settle = true): BookFilm =>
+  ({S: SS, spreads: 1, outro: 0, total: SS.end, paper: 'plain', light: {mood: 'night'}, ambient: {window: {shape, strength: 0.3, weather: 'snow', snow: {amount: 'light', wind, settle}}}});
+
+{
+  const p = ambientFor(snowFilm('four panes')) as AmbientPlan;
+  const sn = p.snow!;
+  console.log(`  film ${SS.end} frames; amount ${stepJerk(sn.amount)} (from ${sn.amount[0]} to heavy ${Math.max(...sn.amount).toFixed(2)} to ${sn.amount[sn.amount.length - 1].toFixed(2)})`);
+  const mono = sn.ridge.every((v, f) => f === 0 || v >= sn.ridge[f - 1] - 1e-12);
+  console.log(`  ridge ${stepJerk(sn.ridge)}; from ${sn.ridge[0].toFixed(3)} to ${sn.ridge[sn.ridge.length - 1].toFixed(3)}, never falls: ${mono}, within 0..1: ${sn.ridge.every((v) => v >= 0 && v <= 1)}`);
+  const flat = ambientFor(snowFilm('four panes', 'gentle', false)) as AmbientPlan;
+  const sets = (q: AmbientPlan) => q.snow!.plan.panes.reduce((n, pane) => n + pane.sets.length, 0);
+  console.log(`  without settle: ridge max ${Math.max(...flat.snow!.ridge)}, settling flakes ${sets(flat)} (with settle: ${sets(p)})`);
+}
+
+// each pane's lower edge from its outline: the flat ones, and the round window's lower arcs against the circle
+for (const shape of Object.keys(SHAPES) as WindowShape[]) {
+  const pl = (ambientFor(snowFilm(shape)) as AmbientPlan).snow!.plan;
+  const ys = pl.panes.map((q) => `${Math.min(...q.pts.map((a) => a[1])).toFixed(0)}..${Math.max(...q.pts.map((a) => a[1])).toFixed(0)}`);
+  let line = `  ${shape}: ${pl.panes.length} panes, ${pl.flakes.length} flakes; lower edges ${ys.slice(0, 4).join(', ')}${ys.length > 4 ? ' ...' : ''}`;
+  if (shape === 'round') {
+    // the bottom two quarters: their arc (SHAPES draws it bowing in towards the middle) is of radius 540
+    // about the point that mirrors the window's middle across the arc's chord
+    const k = Math.sqrt(540 ** 2 - 30 ** 2);
+    const err = pl.panes.slice(2).flatMap((q, i) => {
+      const sx = i === 0 ? 1 : -1, c = {x: 670 + sx * 30 + 670 + sx * k - 670, y: 570 + k + 600 - 570};
+      return q.pts.filter(([x]) => Math.abs(x - 670) > 32 && Math.abs(x - 670) < 538).map(([x, y]) => Math.abs(y - (c.y - Math.sqrt(540 ** 2 - (x - c.x) ** 2))));
+    });
+    line += `; bottom quarters against the circle: largest gap ${Math.max(...err).toFixed(3)} units`;
+  }
+  console.log(line);
+}
+
+// no pops: over window shapes and winds, each flake's move between frames, its entry and its exit
+for (const shape of ['four panes', 'round', 'blinds'] as WindowShape[]) for (const wind of ['still', 'gentle', 'gusty'] as const) {
+  const pl = (ambientFor(snowFilm(shape, wind)) as AmbientPlan).snow!.plan;
+  const WH = 1140, frames = 700;
+  let step = 0, wraps = 0, seenWraps = 0, dO = 0, dOsettle = 0, swellStep = 0;
+  let prev = snowAt(pl, 0, 0.55);
+  for (let f = 1; f < frames; f++) {
+    const cur = snowAt(pl, f, 0.55);
+    cur.items.forEach((it, i) => {
+      const was = prev.items[i];
+      if (it.id !== was.id) throw new Error('flakes out of order');
+      if (it.id.startsWith('s')) { dOsettle = Math.max(dOsettle, Math.abs(it.o - was.o)); return; }
+      dO = Math.max(dO, Math.abs(it.o - was.o));
+      if (it.y < was.y - 300) {
+        // wrapped: it left past the bottom (all of it below the box) and came in above the top (all of it above)
+        wraps++;
+        if (!(was.y - was.r > WH + 6 && it.y + it.r < -6)) seenWraps++;
+      } else step = Math.max(step, Math.hypot(it.x - was.x, it.y - was.y));
+    });
+    cur.swell.forEach((row, pi) => row.forEach((v, si) => { swellStep = Math.max(swellStep, Math.abs(v - prev.swell[pi][si])); }));
+    prev = cur;
+  }
+  console.log(`  ${shape}, ${wind}: ${frames} frames at a steady level: fastest flake ${step.toFixed(1)} units a frame; ${wraps} wraps, ${seenWraps} of them in view (expected 0); strength change per frame ${dO.toFixed(4)}, settling flakes' ${dOsettle.toFixed(4)}; ridge swell step ${swellStep.toFixed(4)}`);
+}
+
+// a level easing in: no flake changes by more than a small share in a frame; each frame is a pure function
+{
+  const pl = (ambientFor(snowFilm('four panes')) as AmbientPlan).snow!.plan;
+  const lv = (f: number) => Math.min(1, Math.max(0, (f - 100) / 100));
+  let worst = 0;
+  for (let f = 100; f < 400; f++) {
+    const q = snowAt(pl, f, lv(f)).items, r = snowAt(pl, f + 1, lv(f + 1)).items;
+    q.forEach((it, i) => { worst = Math.max(worst, Math.abs(it.o - r[i].o)); });
+  }
+  const none = snowAt(pl, 100, 0).items.every((it) => it.o === 0);
+  const first = snowSVG(pl, 321, 0.55, 0.6);
+  snowSVG(pl, 50, 1, 0.9);
+  const again = snowSVG(pl, 321, 0.55, 0.6);
+  console.log(`  amount rising 0 to 1 over 100 frames: no flake's strength changes by more than ${worst.toFixed(4)} (of at most 0.34) in a frame; none shown at amount 0: ${none}; same frame drawn twice, another between: ${first === again ? 'identical' : 'DIFFERENT'} (${first.length} characters)`);
 }

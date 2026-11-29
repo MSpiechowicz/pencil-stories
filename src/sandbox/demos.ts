@@ -158,6 +158,8 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
       apply: (d) => { ambientOff(d); story(d); ensure(d, 'pencil', 1080, 180, 72); d.ambient.shavings = {...d.ambient.shavings, on: true, when: {timing: 'spread over the film', count: 8, seed: 1}}; }},
     {id: 'ambient-window-rain', label: 'Window light and rain', note: 'Moonlight through a window; rain runs down the glass in soft shadows; lightning flashes twice.',
       apply: (d) => { ambientOff(d); mood(d, 'night'); Object.assign(d.ambient.window, {on: true, rain: 'medium', strength: 0.2}); d.ambient.storm = {...d.ambient.storm, on: true, when: {timing: 'spread over the film', count: 2, seed: 1}}; }},
+    {id: 'ambient-window-snow', label: 'Window light and snow', note: 'The same window on a snowy night, its light cooler and a little brighter; crystals and specks fall past the glass, a thin ridge of snow builds on each pane\'s lower edge.',
+      apply: (d) => { ambientOff(d); mood(d, 'night'); Object.assign(d.ambient.window, {on: true, weather: 'snow', snowAmount: 'medium', wind: 'gentle', flakeSize: 'mixed', settle: true, strength: 0.2}); }},
     {id: 'ambient-candle-moth', label: 'Candle and a moth', note: 'A tea light for night scenes: the flame and its warm pool waver; a moth circles it once.',
       apply: (d) => { ambientOff(d); ensure(d, 'candle', -1190, 900); mood(d, 'night'); d.desk.waxSpill = true; d.ambient.teaLight.on = true; d.ambient.moth = {...d.ambient.moth, on: true, when: {timing: 'spread over the film', count: 1, seed: 1}}; }},
     {id: 'ambient-dawn', label: 'All together, at dawn', note: 'Everything on at its quiet strength: dawn light through the window, steam, shavings.',

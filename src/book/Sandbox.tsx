@@ -277,9 +277,13 @@ const ambientChangeOf = (a: P['ambient'], c: AmbientChange, win: number): Ambien
   const out: Ambient = {fade: c.fadeFrames};
   if (c.steam !== 'keep') out.steam = c.steam === 'on' ? (a.steam.on ? a.steam.strength : 1) : 0;
   const colour = c.windowColour && c.windowColour.colour === 'own' ? c.windowColour.value : undefined;
-  if (c.windowLight !== 'keep' || c.rain !== 'keep' || colour) {
+  const snow = c.snow && c.snow !== 'keep' ? c.snow : undefined;
+  if (c.windowLight !== 'keep' || c.rain !== 'keep' || snow || colour) {
     out.window = {strength: c.windowLight === 'keep' ? win : c.windowLight === 'on' ? (a.window.on ? a.window.strength : 0.16) : 0};
     if (c.rain !== 'keep') out.window.rain = c.rain === 'none' ? 0 : c.rain;
+    // (a window that is not on from the start takes its weather from here: the first given holds)
+    if (a.window.weather === 'snow') out.window = {...out.window, weather: 'snow', snow: {wind: a.window.wind, size: a.window.flakeSize, settle: a.window.settle, seed: a.window.snowSeed}};
+    if (snow) out.window.snow = {...out.window.snow, amount: snow === 'none' ? 0 : snow};
     if (colour) out.window.color = colour;
   }
   if (c.teaLight !== 'keep') out.candle = c.teaLight === 'burns' ? (a.teaLight.on ? a.teaLight.strength : 1) : 0;
@@ -347,7 +351,11 @@ const ambientOf = (a: P['ambient'], timed = true): Ambient | undefined => {
   if (a.window.on) {
     const w = a.window;
     out.window = {at: w.at.place === 'preset' ? w.at.preset : {x: w.at.x, y: w.at.y, angle: w.at.angle, size: w.at.size, skew: w.at.skew, ...(w.at.fromTheRight ? {mirror: true} : {})},
-      shape: w.shape, strength: w.strength, seed: w.seed, ...(w.colour.from === 'own' ? {color: w.colour.colour} : {}), ...(w.rain === 'none' ? {} : {rain: w.rain})};
+      shape: w.shape, strength: w.strength, seed: w.seed, ...(w.colour.from === 'own' ? {color: w.colour.colour} : {}),
+      // what falls: snow (its own settings; no rain) or the rain
+      ...(w.weather === 'snow'
+        ? {weather: 'snow', snow: {amount: w.snowAmount, wind: w.wind, size: w.flakeSize, settle: w.settle, seed: w.snowSeed}}
+        : w.rain === 'none' ? {} : {rain: w.rain})};
   }
   if (a.storm.on) out.storm = {...momentsOf(a.storm.when), strength: a.storm.strength};
   if (a.teaLight.on) out.candle = a.teaLight.strength;
