@@ -8,3 +8,4 @@ tools/tts/samples/
 secrets/
 tools/publish/.venv/
 __pycache__/
+.claude/worktrees/
