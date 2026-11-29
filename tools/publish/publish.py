@@ -4,6 +4,7 @@
                      [--privacy private|unlisted|public] [--publish-at 2026-12-01T18:00:00Z] [--force]
     npm run publish -- <story> --set-thumbnail --go     (after verifying the channel: youtube.com/verify)
     npm run publish -- <story> --status                 (YouTube's processing status of the uploads)
+    npm run publish -- <story> --playlist [--go]        (add already uploaded videos to their playlists)
 
 Without --go nothing is uploaded: it checks every file and credential and prints exactly what
 would be posted (a dry run). Without platform flags, all three are selected.
@@ -14,10 +15,16 @@ records what it posted in out/<story>/published.json, so the same video is never
 
 YouTube: OAuth "Desktop app" client in secrets/youtube_client_secret.json; the first run opens a
 browser to sign in (pick the PencilStories channel) and keeps the token in secrets/youtube_token.json.
---privacy defaults to private (review it in Studio, then make it public); --publish-at schedules it
+--privacy defaults to unlisted (check it, then make it public by hand in Studio); --publish-at schedules it
 (YouTube publishes it at that UTC time). Until Google approves the API audit, uploads made through
 the API stay private whatever is asked. After each upload it waits (up to 10 min) for YouTube to
-process the video and reports whether it was processed or rejected (videos.list, youtube.readonly).
+process the video and reports whether it was processed or rejected (videos.list).
+
+Every YouTube upload is sent with notifications off (no subscriptions-feed post), declared as not
+containing altered or synthetic media (Studio's "AI use: No"; set "ai": true in a youtube/shorts
+section of publish.json to declare it), as having no paid promotion ("paid": true to declare one), and added to its public playlist: the 16:9 film to
+"Stories", the Short to "Shorts". A playlist that does not exist yet is created (public). Playlists
+need the full "youtube" scope: a token signed in with fewer scopes is asked to sign in again.
 
 Instagram: INSTAGRAM_USER_ID and INSTAGRAM_ACCESS_TOKEN in .env. Instagram fetches the video from a
 public URL, so the Reel and its cover are first uploaded to Cloudflare R2 (R2_* in .env); the video
@@ -38,7 +45,11 @@ import r2_upload  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SECRETS = ROOT / "secrets"
-YT_SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"]
+# "youtube" covers uploading, reading and managing playlists
+YT_SCOPES = ["https://www.googleapis.com/auth/youtube"]
+# which public playlist each kind of upload goes into
+PLAYLISTS = {"youtube": ("Stories", "Short illustrated stories, drawn in pencil."),
+             "shorts": ("Shorts", "The stories as Shorts.")}
 GRAPH = "https://graph.facebook.com/v21.0"
 
 
@@ -73,7 +84,14 @@ def youtube_client():
     secret, token = SECRETS / "youtube_client_secret.json", SECRETS / "youtube_token.json"
     if not secret.exists():
         raise SystemExit("missing secrets/youtube_client_secret.json (Google Cloud > Credentials > OAuth client, Desktop app)")
-    creds = Credentials.from_authorized_user_file(str(token), YT_SCOPES) if token.exists() else None
+    creds = None
+    if token.exists():
+        # a token signed in with fewer scopes (before playlists were added) has to sign in again
+        granted = set(json.loads(token.read_text()).get("scopes") or [])
+        if set(YT_SCOPES) <= granted:
+            creds = Credentials.from_authorized_user_file(str(token), YT_SCOPES)
+        else:
+            print("The saved YouTube sign-in lacks the permission to manage playlists; signing in again.")
     if creds and creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
@@ -90,14 +108,21 @@ def youtube_client():
 def youtube_upload(yt, meta, privacy, publish_at):
     from googleapiclient.http import MediaFileUpload
 
-    status = {"privacyStatus": "private" if publish_at else privacy, "selfDeclaredMadeForKids": False}
+    status = {"privacyStatus": "private" if publish_at else privacy, "selfDeclaredMadeForKids": False,
+              # Studio's "AI use": no real person made to say anything, no altered real footage, no
+              # realistic made-up scene, no AI music as the main focus
+              "containsSyntheticMedia": bool(meta.get("ai", False))}
     if publish_at:
         status["publishAt"] = publish_at
     body = {"snippet": {"title": meta["title"], "description": meta["description"], "tags": meta.get("tags", []),
                         "categoryId": meta.get("category", "1"), "defaultLanguage": "en", "defaultAudioLanguage": "en"},
-            "status": status}
+            "status": status,
+            # Studio's "Paid promotion": no product placement or sponsorship ("paid": true to declare one)
+            "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(meta.get("paid", False))}}
     media = MediaFileUpload(str(ROOT / meta["file"]), mimetype="video/mp4", chunksize=16 * 1024 * 1024, resumable=True)
-    req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    # notifySubscribers=False: no subscriptions-feed post or subscriber notification (Studio's
+    # "Publish to subscriptions feed and notify subscribers", unchecked); the API default is True
+    req = yt.videos().insert(part="snippet,status,paidProductPlacementDetails", body=body, media_body=media, notifySubscribers=False)
     resp = None
     while resp is None:
         st, resp = req.next_chunk()
@@ -113,6 +138,53 @@ def youtube_upload(yt, meta, privacy, publish_at):
     final = youtube_wait_processed(yt, vid)
     return {"id": vid, "url": f"https://youtu.be/{vid}", "privacy": resp["status"].get("privacyStatus"),
             "publish_at": publish_at, "upload_status": final.get("upload")}
+
+
+def find_or_create_playlist(yt, kind, go):
+    """The channel's playlist for this kind of upload, found by title; created (public) if missing.
+    Returns (its id, whether it was just created); the id is None in a dry run when it does not exist yet."""
+    title, about = PLAYLISTS[kind]
+    req = yt.playlists().list(part="snippet", mine=True, maxResults=50)
+    while req is not None:
+        resp = req.execute()
+        for p in resp.get("items", []):
+            if p["snippet"]["title"] == title:
+                return p["id"], False
+        req = yt.playlists().list_next(req, resp)
+    if not go:
+        return None, False
+    p = yt.playlists().insert(part="snippet,status", body={
+        "snippet": {"title": title, "description": about, "defaultLanguage": "en"},
+        "status": {"privacyStatus": "public"}}).execute()
+    print(f"  created the public playlist \"{title}\": https://www.youtube.com/playlist?list={p['id']}")
+    return p["id"], True
+
+
+def in_playlist(yt, pid, vid):
+    from googleapiclient.errors import HttpError
+    try:
+        return bool(yt.playlistItems().list(part="id", playlistId=pid, videoId=vid).execute().get("items"))
+    except HttpError as e:
+        # a playlist created moments ago is not readable yet (404 playlistNotFound): nothing is in it
+        if e.resp.status == 404:
+            return False
+        raise
+
+
+def add_to_playlist(yt, kind, vid, go):
+    """Put an uploaded video in its playlist (once: a video already there is left alone)."""
+    title = PLAYLISTS[kind][0]
+    pid, new = find_or_create_playlist(yt, kind, go)
+    if pid and not new and in_playlist(yt, pid, vid):
+        print(f"  already in the playlist \"{title}\"")
+        return pid
+    if not go:
+        print(f"  would add https://youtu.be/{vid} to the playlist \"{title}\"" + ("" if pid else " (created public)"))
+        return pid
+    yt.playlistItems().insert(part="snippet", body={
+        "snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
+    print(f"  added to the playlist \"{title}\"")
+    return pid
 
 
 def youtube_status(yt, ids):
@@ -157,6 +229,32 @@ def youtube_wait_processed(yt, vid, timeout=600, every=15):
     else:
         print(f"  status: {describe_status(s)}")
     return s
+
+
+def studio_checklist(videos, privacy, publish_at):
+    """What still has to be done by hand in YouTube Studio after an upload: the settings the API has
+    no field for. `videos` is [(kind, upload result or None for a dry run)]."""
+    out = ["=" * 72, "AFTER THE UPLOAD, BY HAND IN YOUTUBE STUDIO (the API cannot set these)", "=" * 72]
+    for t, res in videos:
+        where = res["url"] if res else "(the new video)"
+        label = "16:9 film" if t == "youtube" else "Short"
+        out.append(f"[{t}] {label} {where}  (Studio -> Content{' -> Shorts' if t == 'shorts' else ''} -> pencil icon)")
+        steps = []
+        if t == "youtube":
+            steps.append("End screen: Editor -> End screen -> \"Import from video\" (copy the last film's), or add "
+                         "Subscribe + Best for viewer; it covers the last 5-20 s")
+        else:
+            steps.append("Thumbnail: YouTube app or Studio -> Edit -> Thumbnail -> pick a frame (the API "
+                         "cannot set a Short's thumbnail; Shorts have no end screens)")
+        steps.append("Featured places: Details -> Show more -> untick \"Allow automatic Featured places\"")
+        if publish_at:
+            steps.append(f"Visibility: scheduled for {publish_at}, it goes public by itself")
+        elif privacy != "public":
+            steps.append(f"Visibility: it is {privacy}; when it all looks right, set it to Public "
+                         "(it is already in its playlist)")
+        out += [f"  [ ] {s}" for s in steps]
+    out.append("=" * 72 + "\n")
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------- Instagram
@@ -224,11 +322,14 @@ def main():
     ap.add_argument("--shorts", action="store_true")
     ap.add_argument("--instagram", action="store_true")
     ap.add_argument("--go", action="store_true", help="really publish (otherwise a dry run)")
-    ap.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
+    ap.add_argument("--privacy", default="unlisted", choices=["private", "unlisted", "public"],
+                    help="unlisted by default: check it, then make it public by hand in Studio")
     ap.add_argument("--publish-at", help="schedule the YouTube uploads (UTC, e.g. 2026-12-01T18:00:00Z)")
     ap.add_argument("--force", action="store_true", help="post again even if the log says it was posted")
     ap.add_argument("--set-thumbnail", action="store_true",
                     help="only (re)set the custom thumbnail of the already uploaded YouTube video")
+    ap.add_argument("--playlist", action="store_true",
+                    help="only add this story's already uploaded YouTube videos to their playlists")
     ap.add_argument("--status", action="store_true",
                     help="only show YouTube's processing status of this story's uploaded videos (read-only)")
     a = ap.parse_args()
@@ -251,6 +352,19 @@ def main():
         for t, vid in posted.items():
             s = found.get(vid)
             print(f"[{t}] https://youtu.be/{vid}: {describe_status(s) if s else 'not found (deleted?)'}")
+        return
+    if a.playlist:
+        posted = {t: log[t]["id"] for t in ("youtube", "shorts") if t in targets and log.get(t, {}).get("id")}
+        if not posted:
+            raise SystemExit("no uploaded YouTube videos in the log for this story")
+        print(f"{'ADDING' if a.go else 'DRY RUN (add --go to add them)'}: {a.story} -> playlists\n")
+        yt = youtube_client()
+        for t, vid in posted.items():
+            print(f"[{t}] https://youtu.be/{vid}")
+            pid = add_to_playlist(yt, t, vid, a.go)
+            if a.go:
+                log[t]["playlist"] = pid
+                save_log(a.story, log)
         return
     if a.set_thumbnail:
         from googleapiclient.http import MediaFileUpload
@@ -286,15 +400,18 @@ def main():
             who = "YouTube (sign-in on first run)"
             words = f"{meta['title']}\n{meta['description']}"
             how = f"scheduled for {a.publish_at}" if a.publish_at else f"privacy: {a.privacy}"
+        if t != "instagram":
+            how += f", playlist \"{PLAYLISTS[t][0]}\", no subscriber notification, AI use: {'yes' if meta.get('ai') else 'no'}, paid promotion: {'yes' if meta.get('paid') else 'no'}"
         print(f"[{t}] {f.relative_to(ROOT)} ({f.stat().st_size / 1e6:.1f} MB) -> {who}, {how}")
         print("    " + words.replace("\n", "\n    ") + "\n")
-        if t == "shorts":
-            print("    NOTE: the Short's thumbnail must be picked by hand afterwards (the API cannot set it)\n")
         plan.append(t)
+    yt_plan = [t for t in plan if t != "instagram"]
+    if yt_plan:
+        print(studio_checklist([(t, None) for t in yt_plan], a.privacy, a.publish_at))
     if not a.go or not plan:
         return
 
-    yt = None
+    yt, done_by_hand = None, []
     for t in plan:
         meta = cfg[t]
         print(f"[{t}] publishing...")
@@ -303,16 +420,18 @@ def main():
         else:
             yt = yt or youtube_client()
             res = youtube_upload(yt, meta, a.privacy, a.publish_at)
+            try:  # the upload is done whatever happens here; --playlist adds it later
+                res["playlist"] = add_to_playlist(yt, t, res["id"], True)
+            except Exception as e:
+                print(f"  NOT added to the playlist ({str(e)[:160]}); run again with --playlist --go")
         res["posted"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         log[t] = res
         save_log(a.story, log)
         print(f"[{t}] done: {res['url']}\n")
-        if t == "shorts":
-            # the API cannot give a Short a custom thumbnail (thumbnails.set is ignored for Shorts);
-            # it has to be picked by hand in the YouTube app or Studio
-            print(f"[shorts] SET THE COVER BY HAND: YouTube app or Studio -> {res['url']} -> Edit -> Thumbnail "
-                  f"(pick a frame; the API cannot set a Short's thumbnail)\n")
-
+        if t != "instagram":
+            done_by_hand.append((t, res))
+    if done_by_hand:
+        print(studio_checklist(done_by_hand, a.privacy, a.publish_at))
 
 if __name__ == "__main__":
     main()
