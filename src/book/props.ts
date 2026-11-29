@@ -68,14 +68,34 @@ const colourPencil = (len: number, col: string, dark: string) => `<g>
   <path d="M${len} -13 L${len + 70} 0 L${len} 13Z" fill="#ecd3ad"/><path d="M${len} -13 q10 6 0 13 q10 6 0 13" fill="${col}"/>
   <path d="M${len + 44} -5 L${len + 70} 0 L${len + 44} 5Z" fill="${col}"/></g>`;
 /** a child's crayon drawing (sun, house, a figure, grass), on the kitchen table's loose sheet */
-const kidDrawing = `<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
-  <circle cx="470" cy="130" r="56" stroke="#e8b12a" stroke-width="13" fill="#f5d564"/>
-  <path d="M470 40 v-28 M380 130 h-30 M404 66 l-22 -22 M536 66 l22 -22 M404 196 l-22 22 M540 200 l20 20" stroke="#e8b12a" stroke-width="12"/>
-  <path d="M330 420 h210 v190 h-210Z" stroke="#c9453b" stroke-width="13" fill="#f0a39b"/><path d="M310 424 L435 310 L560 424" stroke="#7a4a2a" stroke-width="14"/>
-  <rect x="408" y="510" width="56" height="100" stroke="#7a4a2a" stroke-width="11" fill="#b98a5c"/>
-  <path d="M250 640 q24 -30 48 0 q24 -30 48 0 q24 -30 48 0 q24 -30 48 0 q24 -30 48 0 q24 -30 48 0 q24 -30 48 0" stroke="#4e9a52" stroke-width="13"/>
-  <circle cx="340" cy="240" r="24" stroke="#3f6fc0" stroke-width="10"/><path d="M340 264 v70 M310 290 h60 M340 334 l-24 44 M340 334 l24 44" stroke="#3f6fc0" stroke-width="10"/>
-  <path d="M420 700 q40 30 90 4 M300 720 q60 22 130 -6" stroke="#d2463c" stroke-width="9" opacity=".7"/></g>`;
+const kidDrawing = (() => {
+  // flowers in the grass: a stem and five round petals around a yellow middle
+  const flower = (x: number, y: number, c: string) => `<path d="M${x} ${y} v-46 M${x} ${y - 18} q-16 -6 -20 -20" stroke="#4e9a52" stroke-width="8"/>
+    ${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + 15 * Math.sin((a * Math.PI) / 180)).toFixed(1)}" cy="${(y - 62 - 15 * Math.cos((a * Math.PI) / 180)).toFixed(1)}" r="10" fill="${c}" stroke="${c}" stroke-width="4"/>`).join('')}
+    <circle cx="${x}" cy="${y - 62}" r="8" fill="#f5d564" stroke="#e8b12a" stroke-width="4"/>`;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+  <!-- the sun in the corner, a cloud and two birds -->
+  <circle cx="118" cy="116" r="50" stroke="#e8b12a" stroke-width="12" fill="#f5d564"/>
+  <path d="M118 36 v-20 M118 196 v20 M38 116 h-20 M198 116 h22 M62 60 l-16 -16 M174 60 l16 -16 M62 172 l-16 16 M174 172 l18 18" stroke="#e8b12a" stroke-width="11"/>
+  <path d="M410 150 q-10 -46 36 -46 q14 -36 58 -22 q34 -22 60 10 q40 6 26 48 q-4 22 -36 18 h-118 q-30 0 -26 -8Z" stroke="#7fa7d6" stroke-width="10" fill="#e6eef8"/>
+  <path d="M276 92 q14 -16 26 0 q12 -16 26 0 M330 160 q10 -12 20 0 q10 -12 20 0" stroke="#3a3f47" stroke-width="7"/>
+  <!-- the house on the left: chimney, roof, a window with a cross, the door with its knob -->
+  <path d="M262 330 v-74 h36 v108" stroke="#7a4a2a" stroke-width="11" fill="#c9453b"/>
+  <path d="M86 410 h250 v204 h-250Z" stroke="#c9453b" stroke-width="13" fill="#f0a39b"/>
+  <path d="M64 414 L211 292 L358 414" stroke="#7a4a2a" stroke-width="14" fill="#b98a5c"/>
+  <path d="M118 448 h70 v62 h-70Z M153 448 v62 M118 479 h70" stroke="#3f6fc0" stroke-width="9" fill="#cfe2f6"/>
+  <rect x="234" y="500" width="62" height="114" stroke="#7a4a2a" stroke-width="11" fill="#b98a5c"/><circle cx="282" cy="560" r="5" fill="#7a4a2a" stroke="#7a4a2a" stroke-width="3"/>
+  <!-- the tree on the right -->
+  <path d="M530 614 v-150 M560 614 v-150" stroke="#7a4a2a" stroke-width="11"/><path d="M530 470 h30" stroke="#7a4a2a" stroke-width="9"/>
+  <path d="M500 476 q-50 -6 -40 -56 q-20 -50 32 -66 q16 -44 66 -26 q50 -6 46 46 q30 40 -8 76 q-20 30 -96 26Z" stroke="#3f8a45" stroke-width="12" fill="#8fcf7e"/>
+  <circle cx="512" cy="410" r="8" fill="#d2463c" stroke="#d2463c" stroke-width="3"/><circle cx="572" cy="438" r="8" fill="#d2463c" stroke="#d2463c" stroke-width="3"/><circle cx="548" cy="380" r="8" fill="#d2463c" stroke="#d2463c" stroke-width="3"/>
+  <!-- the grass right across the sheet, and the figure standing on it between the house and the tree, waving -->
+  <path d="M40 618 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0 q24 -26 48 0" stroke="#4e9a52" stroke-width="12"/>
+  <circle cx="414" cy="456" r="27" stroke="#3f6fc0" stroke-width="10"/><path d="M402 450 v1 M426 450 v1 M402 466 q12 10 24 0" stroke="#3f6fc0" stroke-width="7"/>
+  <path d="M414 483 v72 M414 506 l-40 26 M414 506 l38 -38 M414 555 l-26 58 M414 555 l26 58" stroke="#3f6fc0" stroke-width="10"/>
+  ${flower(112, 760, '#d2463c')}${flower(268, 774, '#b25bc9')}${flower(430, 756, '#e88a2a')}
+  <path d="M60 790 l8 -22 M178 800 l6 -20 M346 796 l-6 -22 M512 790 l8 -20" stroke="#4e9a52" stroke-width="7"/></g>`;
+})();
 /** a sticky note: stuck along its top edge, the free bottom-right corner curling up off the desk */
 const sticky = (grad: string, seed: number) => {
   const rn = seeded(seed);
