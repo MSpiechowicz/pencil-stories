@@ -20,7 +20,7 @@ export const PHONE_IDS = Object.keys(PHONE_TINT);
 
 export type PhoneMessage = 'message' | 'missed call' | 'reminder';
 const ICONS: Record<PhoneMessage, [string, string]> = {
-  message: ['#34c759', '<path d="M-9 -6 h18 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-9 l-6 5 v-5 h-3 a4 4 0 0 1 -4 -4 v-8 a4 4 0 0 1 4 -4Z" fill="#fff"/>'],
+  message: ['#34c759', '<path transform="translate(0 -4.5)" d="M-9 -6 h18 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-9 l-6 5 v-5 h-3 a4 4 0 0 1 -4 -4 v-8 a4 4 0 0 1 4 -4Z" fill="#fff"/>'],
   // a phone handset (the usual call glyph)
   'missed call': ['#d2463c', '<path transform="translate(-10.2 -10.2) scale(.85)" fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>'],
   reminder: ['#ff9f0a', '<path d="M0 -10 a7 7 0 0 1 7 7 v5 l3 3 h-20 l3 -3 v-5 a7 7 0 0 1 7 -7Z M-3 7 a3 3 0 0 0 6 0Z" fill="#fff"/>'],
