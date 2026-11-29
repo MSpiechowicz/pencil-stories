@@ -123,6 +123,7 @@ export const infoOf = (p: P): Info => {
     amb.strikes.forEach((s, i) => { if (i % 2 === 0) out.push({id: `ambient:storm:${i / 2}`, label: 'Lightning', group: 'ambient', start: s.f, end: s.f + 14}); });
     amb.flights.forEach((fl, i) => out.push({id: `ambient:moth:${i}`, label: 'Moth', group: 'ambient', start: fl.start, end: fl.start + fl.frames}));
     amb.curls.forEach((c, i) => out.push({id: `ambient:shavings:${i}`, label: 'Shaving', group: 'ambient', start: c.t0, end: c.t0 + 40}));
+    if (amb.watches.length) amb.time.jumps.forEach((j, i) => out.push({id: `ambient:watch:${i}`, label: 'Watch: time moves on', group: 'ambient', start: j.a, end: j.a + j.frames}));
   }
   out.sort((a, b) => a.start - b.start);
   return {film, total, markers: out, byId: new Map(out.map((m) => [m.id, m]))};

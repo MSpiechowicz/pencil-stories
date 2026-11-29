@@ -287,6 +287,7 @@ const ambientChangeOf = (a: P['ambient'], c: AmbientChange, win: number): Ambien
   if (c.shavings) out.shavings = {count: c.shavings, seed: c.seed ?? 1, ...(a.shavings.on ? {radius: a.shavings.radius} : {})};
   if (c.lightning) out.storm = {count: c.lightning, seed: c.seed ?? 1, ...(a.storm.on ? {strength: a.storm.strength} : {})};
   if (c.moths) out.moth = {count: c.moths, seed: c.seed ?? 1, ...(a.moth.on ? {frames: a.moth.frames} : {})};
+  if (c.watchTime && c.watchTime !== 'keep') out.watch = {time: c.watchTime, ...(c.watchSwingFrames ? {jump: c.watchSwingFrames} : {})};
   return out;
 };
 
@@ -300,9 +301,10 @@ const lookOf = (l: Look): Light => ({
 });
 
 const deskOf = (d: P['desk']): SceneSettings => {
-  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false};
-  // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee and wax do
-  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man';
+  const watch = {dial: d.watchDial ?? 'cream', strap: d.watchStrap ?? 'tan'} as const;
+  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch};
+  // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee, wax and the watch's look do
+  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan';
   const o = d.objects;
   const props: PropsSpec = o.layout === 'shuffled'
     ? {propSeed: o.seed, ...(o.alwaysOn.length ? {propsOn: o.alwaysOn as PropId[]} : {}), ...(o.neverOn.length ? {propsOff: o.neverOn as PropId[]} : {})}
@@ -336,6 +338,9 @@ const ambientOf = (a: P['ambient'], timed = true): Ambient | undefined => {
   if (a.storm.on) out.storm = {...momentsOf(a.storm.when), strength: a.storm.strength};
   if (a.teaLight.on) out.candle = a.teaLight.strength;
   if (timed && a.moth.on) out.moth = {...momentsOf(a.moth.when), frames: a.moth.frames};
+  // the watch's time is part of the look (its hands are drawn whenever it is on the desk)
+  const w = a.watch ?? {time: '21:40', seconds: 'tick'};
+  if (w.time !== '21:40' || w.seconds !== 'tick') out.watch = {time: w.time, seconds: w.seconds};
   return Object.keys(out).length ? out : undefined;
 };
 

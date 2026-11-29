@@ -80,7 +80,7 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <h1>Book template: <em>animation lab</em></h1>
   <p>Everything the book template can do, and everything proposed for it, on the real desk scene with real Day One and Missing Piece drawings. Click a numbered step to play just that part, or "Play all steps" to run a section through. Rows marked with a property name are settings you can change. Rebuild this page any time with <code>npm run mockups</code>.</p>
   <nav>
-    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s6">6 Other surfaces</a>
+    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s6">6 Other surfaces</a>
   </nav>
 </header>
 
@@ -146,6 +146,14 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <div class="stage"></div>
   <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
   <p class="how">In the code: looping layers over the desk drawing, each a pure function of the frame number, so renders stay identical every time. The window takes <code>x</code>, <code>y</code>, <code>angle</code> and <code>size</code> (four presets here), a <code>shape</code> (four panes, six panes, arched, round, blinds), <code>rain</code> (light by default, so it never floods the drawing) and <code>storm</code> for lightning, whose strikes come from a <code>seed</code> or from marks in the story. Decided for the real build: steam rises from wherever the mug is on that desk, and shavings fall from wherever the desk pencil's tip is, so both follow a shuffled desk and are left out when their object is not there. The tea light is a desk object like any other (<code>candle</code>, placed by name or dealt a free place like the others, with <code>wax</code> for the spilt drops round it), and it becomes the mood light's source while it burns, so the pool of light and the shadows move with it; the <code>moth</code> is its own setting and takes a <code>seed</code> or a story mark.</p>
+</section>
+
+<section id="s5b">
+  <h2><span class="n">5b</span> A watch that keeps the story's time <span class="tag live">in the code</span></h2>
+  <p class="lead">A watch lies on the notes beside the book. Its second hand keeps real time, so a held frame never looks frozen, and on a story mark (later that night, the next morning) the hands swing forward to the new time. The first two steps zoom in so you can read the dial; the last is the real framing, where it should be a detail you find, not one you notice.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">New drawing: there is no watch in the prop library yet, so this one is drawn here for the first time (a wristwatch and a pocket watch; a standing desk clock does not read from straight above). In the code it would be a desk object like the candle (<code>watch</code>, placed by name or dealt a free place, left out when there is none), with <code>kind</code>, <code>dial</code>, <code>strap</code>, <code>seconds</code> (<code>tick</code>, <code>sweep</code> or <code>off</code>) and <code>start</code>, the time it shows when the film begins (e.g. <code>'21:40'</code>). A story step can carry <code>time: '23:05'</code>: on that step the hands swing forward to it over <code>jump</code> seconds, easing in and out, always forwards (a time earlier than the one shown means the next day, so the hour hand goes round). Between marks the hands keep real time. Everything is a pure function of the frame number. The hands and the case cast their shadows on the dial and the desk, down-right with the light.</p>
 </section>
 
 <section id="s6">
@@ -612,7 +620,7 @@ function arrange(theme, seed, want = new Set(), drop = new Set(), alt = {}) {
   const spec = {propSeed: seed, propsOn: [...want], propsOff: [...drop], propOptions: alt};
   return {used: REAL.arrangeProps(theme, seed, spec.propsOn, spec.propsOff).spots.map((s) => s.id), svg: REAL.propsSVG(theme, spec)};
 }
-let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null;
+let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null;
 function buildProps() {
   const root = document.getElementById('s3b');
   const state = {desk: 'walnut', cover: 'brown', material: 'leather', band: true, ribbon: true, paper: 'plain', seed: 1, want: new Set(), drop: new Set(), alt: {badge: 'man'}};
@@ -1084,6 +1092,210 @@ function buildAmbient() {
   propRow(root, 'storm', [[false, 'rain only'], [true, 'rain and lightning']], false, (v) => { storm = v; S5.go(2, false); });
 }
 
+/* ---------------- 5b. a watch that keeps the story's time ---------------- */
+// New drawing (there is no watch in src/book yet). Built in its own coordinates round the dial's
+// centre, 12 o'clock up; the watch lies turned by `rot` on the desk. The light comes from the top
+// left, so every shadow (the watch's on the desk, the case rim's and the hands' on the dial) is
+// offset down-right in desk space, outside the watch's own turn, and the hands' shadows turn with
+// the hands but keep that offset.
+function buildWatch() {
+  const root = document.getElementById('s5b');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.calendar).render(1e9);
+  el('defs', {}, st.fx).innerHTML = `
+    <linearGradient id="w5-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#b7bec6"/><stop offset="1" stop-color="#6c737b"/></linearGradient>
+    <linearGradient id="w5-steelV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#8d949c"/></linearGradient>
+    <linearGradient id="w5-steelR" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#aab1b9"/><stop offset="1" stop-color="#7a828a"/></linearGradient>
+    <linearGradient id="w5-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeab0"/><stop offset=".45" stop-color="#d2a548"/><stop offset="1" stop-color="#7f5a1c"/></linearGradient>
+    <linearGradient id="w5-goldR" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f6dc95"/><stop offset=".5" stop-color="#c69636"/><stop offset="1" stop-color="#8f6826"/></linearGradient>
+    <filter id="w5-cast" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="w5-flat" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="w5-contact" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter>
+    <filter id="w5-hand" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
+    <filter id="w5-glint" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="w5-rim" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter>`;
+  const DIALS = {
+    cream: {face: '#f3ead3', edge: '#d9cba7', mark: '#2c2a26', hand: '#23252a', lume: null, sec: RED},
+    white: {face: '#fbfbf8', edge: '#d8d9d4', mark: '#1f2226', hand: '#1c2a4a', lume: null, sec: RED},
+    black: {face: '#1d1f22', edge: '#0c0d0e', mark: '#f1eee6', hand: '#f1eee6', lume: '#e9f1d2', sec: '#e8a33c'},
+  };
+  const STRAPS = {tan: ['#b9824a', '#8c5a2b', '#e2b98a'], brown: ['#6b4026', '#45271a', '#9a6a48'], black: ['#2a2624', '#121010', '#55504c']};
+  const SPOTS = {'left': [-1176, 720, 6], 'lower left': [-1168, 860, -6]};
+  const P = {kind: 'wristwatch', dial: 'cream', strap: 'tan', spot: 'left', seconds: 'tick', jump: 1.6};
+
+  const g = el('g', {}, st.fx);
+  const f2 = (v) => v.toFixed(2), f4 = (v) => v.toFixed(4);
+  // the hour marks and numbers, round the dial
+  const marks = (D, R, roman) => {
+    let s = '';
+    for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, big = i % 5 === 0, q = i % 15 === 0;
+      if (roman && big) continue;
+      const r0 = big ? R - (q ? 17 : 13) : R - 4.5, w = big ? (q ? 5.5 : 3.6) : 1.2;
+      s += `<path d="M${f2(Math.sin(a) * r0)} ${f2(-Math.cos(a) * r0)} L${f2(Math.sin(a) * (R - 1))} ${f2(-Math.cos(a) * (R - 1))}" stroke="${D.mark}" stroke-width="${w}" stroke-linecap="butt"/>`;
+      if (big && D.lume) s += `<circle cx="${f2(Math.sin(a) * (R - 22))}" cy="${f2(-Math.cos(a) * (R - 22))}" r="${q ? 3.2 : 2.4}" fill="${D.lume}" opacity=".85"/>`;
+    }
+    if (roman) ['XII', 'I', 'II', 'III', 'IIII', 'V', '', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, i) => { if (!n) return; const a = i * 30 * Math.PI / 180, r = R - 15;
+      s += `<text x="${f2(Math.sin(a) * r)}" y="${f2(-Math.cos(a) * r + 6)}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${n.length > 3 ? 13 : 16}" fill="${D.mark}" transform="rotate(${i * 30} ${f2(Math.sin(a) * r)} ${f2(-Math.cos(a) * r)})">${n}</text>`; });
+    return s;
+  };
+  const facets = (c, L, w, sh, t) => `<path class="fl" d="M0 ${-L} L${-w} ${-sh} L${-w * 0.5} ${t} L0 ${t}Z" fill="${c}"/><path class="fr" d="M0 ${-L} L${w} ${-sh} L${w * 0.5} ${t} L0 ${t}Z" fill="${c}"/>`;
+  // the hands, pointing up from the centre (the shadow copies are filled flat and blurred)
+  const HANDS = {
+    // dauphine hands: a long point, widest a little out from the centre, split down the middle into
+    // two facets; show() shades each facet by how it faces the top-left light as the hand turns
+    hour: (c, r) => facets(c, r * 0.6, r * 0.094, r * 0.15, r * 0.13),
+    minute: (c, r) => facets(c, r * 0.86, r * 0.072, r * 0.18, r * 0.16),
+    second: (c, r) => `<path d="M0 16 V${-(r - 10)}" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><circle cy="12" r="3.4" fill="${c}"/>`,
+    sub: (c) => `<path d="M0 4 V-15" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><circle r="2.4" fill="${c}"/>`,
+  };
+  let hand = {};
+  const build = () => {
+    const D = DIALS[P.dial], pocket = P.kind === 'pocket watch', [x0, y, rot] = SPOTS[P.spot], x = x0 - (pocket ? 14 : 0);
+    const metal = pocket ? 'url(#w5-gold)' : 'url(#w5-steel)', metalR = pocket ? 'url(#w5-goldR)' : 'url(#w5-steelR)', rim = pocket ? '#6b4a16' : '#5d646c';
+    const R = pocket ? 100 : 80, dialR = pocket ? 88 : 66;
+    const [sc, sd, sl] = STRAPS[P.strap];
+    // the parts that lie beyond the case, in the watch's own turn: two leather straps, or a bow and chain
+    let body = '', flat = '', caseSh = '';
+    if (!pocket) {
+      // like a real strap: the buckle side is short (about 2/3 of the tail), the tail with the holes is long
+      const strap = (dir) => { const y0 = dir * 70, y1 = dir < 0 ? -215 : 370, w0 = 38, w1 = 33;
+        const d = dir < 0 ? `M${-w0} ${y0} L${-w1} ${y1 + 8} Q${-w1} ${y1} ${-w1 + 8} ${y1} L${w1 - 8} ${y1} Q${w1} ${y1} ${w1} ${y1 + 8} L${w0} ${y0}Z`
+          : `M${-w0} ${y0} L${-w1} ${y1 - 40} Q${-w1 + 4} ${y1 - 6} 0 ${y1} Q${w1 - 4} ${y1 - 6} ${w1} ${y1 - 40} L${w0} ${y0}Z`;
+        // the buckle: a steel frame a little wider than the strap; the strap's end is folded round its
+        // near bar, the tongue is hinged on that bar and lies across the frame onto its far side
+        const bx = w1 + 8, by = y1 + 2, bt = y1 - 56, br = 15; // half width, near bar, far side, corner
+        const frame = `M${-bx} ${by} V${bt + br} Q${-bx} ${bt} ${-bx + br} ${bt} H${bx - br} Q${bx} ${bt} ${bx} ${bt + br} V${by} Z`;
+        flat += `<path d="${d}"/>` + (dir < 0 ? `<path d="${frame}" fill="none" stroke="#1a1008" stroke-width="10"/>` : '');
+        // the stitching: one thread colour on both edges, a light thread with its tiny shadow
+        const stitch = (x0, x1) => `<path d="M${x0 + 0.8} ${y0 + 1.2} L${x1 + 0.8} ${y1 - dir * 30 + 1.2}" stroke="#000" stroke-width="2" stroke-dasharray="7 6" opacity=".22"/>
+          <path d="M${x0} ${y0} L${x1} ${y1 - dir * 30}" stroke="${sl}" stroke-width="2" stroke-dasharray="7 6" opacity=".9"/>`;
+        let s = `<path d="${d}" fill="${sc}"/><path d="${d}" fill="none" stroke="${sd}" stroke-width="2.5"/>
+          ${stitch(-w0 + 7, -w1 + 7)}${stitch(w0 - 7, w1 - 7)}
+          <path d="M${-w0 + 2} ${y0} L${-w1 + 2} ${y1 - dir * 14}" stroke="#fff" stroke-width="3" opacity=".14"/>`;
+        // punched holes: the hole itself (dark, the desk under it in the strap's shade), the leather
+        // pressed down round it, the shaded near wall at its top left and the lit far wall at its bottom right
+        if (dir > 0) for (let k = 0; k < 6; k++) { const hy = y1 - 80 - k * 26;
+          s += `<ellipse cx="0" cy="${hy}" rx="6.4" ry="5.6" fill="none" stroke="${sd}" stroke-width="1.6" opacity=".55"/>
+            <ellipse cx="0" cy="${hy}" rx="4.4" ry="3.8" fill="#1c120b"/>
+            <path d="M-4.2 ${hy + 1.2} A4.4 3.8 0 0 0 3.2 ${hy + 2.6}" fill="none" stroke="${sl}" stroke-width="1.3" opacity=".7"/>
+            <path d="M-3.4 ${hy - 2.4} A4.4 3.8 0 0 1 3.8 ${hy - 1.4}" fill="none" stroke="#000" stroke-width="1.4" opacity=".55"/>`; }
+        else s += `
+          <rect x="${-w1 - 3}" y="${y1 + 30}" width="${2 * w1 + 6}" height="14" rx="5" fill="${sc}" stroke="${sd}" stroke-width="2"/>
+          <path d="M${-w1} ${y1 + 32.5} H${w1}" stroke="#fff" stroke-width="1.6" opacity=".22"/><path d="M${-w1} ${y1 + 41.5} H${w1}" stroke="#000" stroke-width="1.6" opacity=".2"/>
+          <path d="${frame}" fill="none" stroke="${rim}" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="${frame}" fill="none" stroke="url(#w5-steelV)" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M${-bx - 1.5} ${by - 6} V${bt + br} Q${-bx - 1.5} ${bt - 1.5} ${-bx + br} ${bt - 1.5} H${bx - br}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>
+          <path d="M${bx + 1.5} ${bt + br} V${by - 6}" fill="none" stroke="#000" stroke-width="1.4" opacity=".3"/>
+          <path d="M${-w1 + 1} ${by - 8} Q0 ${by - 11} ${w1 - 1} ${by - 8} L${w1 - 1} ${by + 8} L${-w1 + 1} ${by + 8}Z" fill="${sc}" stroke="${sd}" stroke-width="1.8"/>
+          <path d="M${-w1 + 3} ${by - 7.5} Q0 ${by - 10} ${w1 - 3} ${by - 7.5}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".3"/>
+          <path d="M${-w1 + 2} ${by + 9} H${w1 - 2}" stroke="#000" stroke-width="2" opacity=".25"/>
+          <path d="M3 ${by + 1} L2.4 ${bt - 1.5}" stroke="#000" stroke-width="6" stroke-linecap="round" opacity=".22"/>
+          <path d="M-2.6 ${by - 2} L-1.8 ${bt - 4} Q0 ${bt - 7} 1.8 ${bt - 4} L2.6 ${by - 2}Z" fill="url(#w5-steel)" stroke="${rim}" stroke-width="1"/>
+          <path d="M-1 ${by - 3} L-0.6 ${bt - 3}" stroke="#fff" stroke-width="1" opacity=".6"/>`;
+        return s; };
+      body = strap(-1) + strap(1) +
+        // the lugs that hold the straps, and the crown at three o'clock
+        [-1, 1].map((dir) => [-1, 1].map((sx) => `<path d="M${sx * 36} ${dir * 62} L${sx * 38} ${dir * 88} L${sx * 50} ${dir * 88} L${sx * 55} ${dir * 56}Z" fill="${metal}" stroke="${rim}" stroke-width="1.2"/>`).join('')).join('') +
+        `<rect x="${R - 2}" y="-11" width="20" height="22" rx="4" fill="${metal}" stroke="${rim}" stroke-width="1.2"/><path d="M${R + 4} -9 V9 M${R + 9} -9 V9 M${R + 14} -9 V9" stroke="${rim}" stroke-width="1" opacity=".6"/>`;
+      caseSh = `<circle r="${R}"/><rect x="${R - 2}" y="-11" width="20" height="22" rx="4"/>` + [-1, 1].map((dir) => [-1, 1].map((sx) => `<path d="M${sx * 36} ${dir * 62} L${sx * 38} ${dir * 88} L${sx * 50} ${dir * 88} L${sx * 55} ${dir * 56}Z"/>`).join('')).join('');
+    } else {
+      // a bow at twelve and a chain lying off in a loose curve, its links alternately flat and on edge
+      let chain = '', chainSh = '';
+      const B = [[0, -168], [-90, -262], [-170, -120], [-290, 80]]; // off the frame's left edge, clear of the paperclip and the book
+      const bz = (t, k) => (1 - t) ** 3 * B[0][k] + 3 * (1 - t) ** 2 * t * B[1][k] + 3 * (1 - t) * t * t * B[2][k] + t ** 3 * B[3][k];
+      for (let i = 0; i <= 30; i++) { const t = i / 30, px = bz(t, 0), py = bz(t, 1), qx = bz(Math.min(1, t + 0.01), 0), qy = bz(Math.min(1, t + 0.01), 1);
+        const a = Math.atan2(qy - py, qx - px) * 180 / Math.PI, flat = i % 2 === 0;
+        chain += `<ellipse cx="${f2(px)}" cy="${f2(py)}" rx="10" ry="${flat ? 6 : 2.4}" fill="none" stroke="${metal}" stroke-width="${flat ? 3.4 : 4}" transform="rotate(${f2(a)} ${f2(px)} ${f2(py)})"/>`;
+        chainSh += `<ellipse cx="${f2(px)}" cy="${f2(py)}" rx="11" ry="7" transform="rotate(${f2(a)} ${f2(px)} ${f2(py)})"/>`; }
+      // the link that joins them stands on edge through the top of the bow: under the ring's wire
+      // where it goes in, over it where it comes out
+      const link = `<ellipse cy="-158" rx="2.6" ry="11" fill="none" stroke="${metal}" stroke-width="3.6"/>`;
+      body = chain + link + `<circle cy="-128" r="24" fill="none" stroke="${metal}" stroke-width="7"/><circle cy="-128" r="24" fill="none" stroke="${rim}" stroke-width="1" opacity=".5"/>
+        <path d="M-2.6 -158 A2.6 11 0 0 1 2.6 -158" fill="none" stroke="${metal}" stroke-width="3.6"/><path d="M-6 -150.5 Q0 -147 6 -150.5" stroke="#000" stroke-width="2" opacity=".25" fill="none"/>
+        <rect x="-13" y="-112" width="26" height="16" rx="4" fill="${metal}" stroke="${rim}" stroke-width="1.2"/><path d="M-9 -110 V-98 M-4 -110 V-98 M1 -110 V-98 M6 -110 V-98" stroke="${rim}" stroke-width="1" opacity=".6"/>`;
+      flat = chainSh + `<ellipse cy="-158" rx="4" ry="12"/>`;
+      caseSh = `<circle r="${R}"/><circle cy="-128" r="24" fill="none" stroke="#1a1008" stroke-width="8"/><rect x="-13" y="-112" width="26" height="16"/>`;
+    }
+    const sub = pocket ? `<circle cy="42" r="19" fill="none" stroke="${D.mark}" stroke-width="1" opacity=".7"/>${Array.from({length: 12}, (_, i) => { const a = i * 30 * Math.PI / 180;
+      return `<path d="M${f2(Math.sin(a) * 15)} ${f2(42 - Math.cos(a) * 15)} L${f2(Math.sin(a) * 18.5)} ${f2(42 - Math.cos(a) * 18.5)}" stroke="${D.mark}" stroke-width="1"/>`; }).join('')}` : '';
+    const cid = 'w5c' + (++uid);
+    const handG = (name, c, cx = 0, cy = 0) => `<g class="h-${name}" transform="translate(${cx} ${cy})">${HANDS[name](c, dialR)}</g>`;
+    const handSet = (c, sec, pocketSub) => `${handG('hour', c)}${handG('minute', c)}${P.seconds === 'off' ? '' : pocketSub ? handG('sub', sec) : handG('second', sec)}`;
+    // turn the dial's local offset into desk space, for the hands that sit off centre (the pocket watch's seconds)
+    const rr = rot * Math.PI / 180, subX = pocket ? -42 * Math.sin(rr) : 0, subY = pocket ? 42 * Math.cos(rr) : 0;
+    g.setAttribute('transform', `translate(${x} ${y})`);
+    g.innerHTML = `
+      <g transform="translate(9 13)" filter="url(#w5-cast)" opacity=".38" fill="#1a1008"><g transform="rotate(${rot})">${caseSh}</g></g>
+      <g transform="translate(3 4.5)" filter="url(#w5-flat)" opacity=".34" fill="#1a1008"><g transform="rotate(${rot})">${flat}</g></g>
+      <g transform="translate(1.5 2.2)" filter="url(#w5-contact)" opacity=".45" fill="#1a1008"><g transform="rotate(${rot})">${caseSh}${flat}</g></g>
+      <g transform="rotate(${rot})">${body}
+        <circle r="${R}" fill="${metal}"/><circle r="${R}" fill="none" stroke="${rim}" stroke-width="1.6"/>
+        <circle r="${R - 8}" fill="${metalR}"/>
+        <clipPath id="${cid}"><circle r="${dialR}"/></clipPath>
+        <circle r="${dialR}" fill="${D.face}"/>
+        <g clip-path="url(#${cid})">${marks(D, dialR, pocket)}${sub}
+          ${pocket ? '' : `<text y="${dialR * 0.42}" text-anchor="middle" font-family="Georgia, serif" font-size="9" letter-spacing="2" fill="${D.mark}" opacity=".7">QUARTZ</text>`}
+          <circle r="${dialR + 14}" fill="none" stroke="#000" stroke-width="22" opacity=".3" filter="url(#w5-rim)" transform="rotate(${-rot}) translate(5 7) rotate(${rot})"/>
+        </g>
+        <circle r="${dialR}" fill="none" stroke="${D.edge}" stroke-width="1.5"/>
+      </g>
+      <g class="hsh" transform="translate(1.8 2.6)" filter="url(#w5-hand)" opacity=".3">${handSet('#000', '#000', pocket)}</g>
+      <g class="hands">${handSet(D.hand, D.sec, pocket)}<circle r="5.5" fill="${D.hand}"/><circle r="2.2" fill="${P.seconds === 'off' || pocket ? D.hand : D.sec}"/></g>
+      <path d="M${-dialR * 0.78} ${-dialR * 0.3} A${dialR * 0.84} ${dialR * 0.84} 0 0 1 ${dialR * 0.3} ${-dialR * 0.78}" fill="none" stroke="#fff" stroke-width="${pocket ? 16 : 12}" stroke-linecap="round" opacity="${D.lume ? 0.07 : 0.16}" filter="url(#w5-glint)"/>
+      <circle r="${dialR}" fill="#fff" opacity=".035"/>`;
+    const q = (s) => [...g.querySelectorAll(s)];
+    const lit = (c) => mix(c, '#ffffff', 0.4), dark = (c) => mix(c, '#000000', 0.35);
+    const hands = (n) => [...g.querySelectorAll(`.hands .h-${n}`)].map((e) => ({e, fl: e.querySelector('.fl'), fr: e.querySelector('.fr'), lo: dark(D.hand), hi: D.hand === '#f1eee6' ? '#ffffff' : lit(D.hand)}));
+    hand = {rot, subX, subY, hour: q('.h-hour'), minute: q('.h-minute'), second: q('.h-second'), sub: q('.h-sub'), facets: [...hands('hour'), ...hands('minute')]};
+    for (const e of hand.sub) e.dataset.c = `${f2(subX)} ${f2(subY)}`;
+  };
+
+  // the time: story minutes since midnight, and real seconds for the second hand. Both run on
+  // across loops and steps here (the page loops; a film never does), so the hands never jump back.
+  const START = 21 * 60 + 40, JUMP = 75; // 21:40, and a story mark that moves the story on 1 h 15 min
+  let base = START, secs = 0, lastU = 0, jumped = 0;
+  const jumpAt = (u, at) => at == null ? 0 : JUMP * ease(seg(u, at, at + P.jump));
+  const tickE = (f) => { const k = f / 0.09; return k >= 1 ? 1 : 1 - (1 - k) ** 3 + 0.12 * Math.sin(Math.PI * k); }; // a quartz tick: quick, a touch of recoil
+  const show = (mins, s) => {
+    const h = ((mins / 60) % 12) * 30, m = (mins % 60) * 6;
+    const sa = P.seconds === 'sweep' ? (s % 60) * 6 : (Math.floor(s) % 60 + tickE(s % 1)) * 6;
+    const set = (els, a, c = '0 0') => els.forEach((e) => e.setAttribute('transform', `translate(${e.dataset.c || c}) rotate(${f4(hand.rot + a)})`));
+    set(hand.hour, h); set(hand.minute, m); set(hand.second, sa); set(hand.sub, sa);
+    // each facet's brightness: how much its outward side faces the light (from the top left)
+    for (const f of hand.facets) { const a = (hand.rot + (f.e.classList.contains('h-hour') ? h : m)) * Math.PI / 180;
+      const k = clamp(0.5 + 0.5 * (0.6 * Math.cos(a) + 0.8 * Math.sin(a)), 0, 1); // the left facet's outward side, turned, against the light
+      f.fl.setAttribute('fill', mix(f.lo, f.hi, k)); f.fr.setAttribute('fill', mix(f.lo, f.hi, 1 - k)); }
+  };
+  let c0 = {...st.cam}, m0 = MOODS.lamp, mCur = MOODS.lamp;
+  const enter = () => { c0 = {...st.cam}; m0 = mCur; base += jumped; jumped = 0; lastU = 0; };
+  const frame = (u, cam, mood, at) => {
+    let d = u - lastU; if (d < 0) { base += jumped; d = u; } lastU = u; // a loop came round: keep the jump it made
+    secs += d; base += d / 60; jumped = jumpAt(u, at);
+    const e = ease(u / 1.4);
+    st.view(lerp(c0.cx, cam.cx, e), lerp(c0.cy, cam.cy, e), lerp(c0.w, cam.w, e));
+    mCur = moodMix(m0, mood, e); st.mood(mCur);
+    show(base + jumped, secs);
+  };
+  const near = () => { const [x, y] = SPOTS[P.spot]; return {cx: x + 160, cy: y, w: 760}; };
+  const FULL = {cx: 0, cy: CY, w: VW0};
+  build();
+  const SW = section('s5b', [
+    {label: 'Keeps time while the pencil draws', dur: 8, loop: true, enter, caption: 'Close up, at the lamp: the second hand ticks once a second, a quick quartz step with a hint of recoil (or sweeps smoothly, or is left off), and the minute and hour hands creep on with it. The hands sit just above the dial, so each casts a small shadow down-right, and the case rim shades the dial\'s top-left edge.', draw: (u) => frame(u, near(), MOODS.lamp, null)},
+    {label: 'A story mark moves the time on', dur: 7, loop: true, enter, caption: 'On a story step with a time (here an hour and a quarter later), the minute and hour hands swing forward together, easing in and out, while the second hand keeps ticking at its own pace. The swing always goes forwards; how long it takes is the jump setting. Each loop here moves the story on again, so you can watch it more than once.', draw: (u) => frame(u, near(), MOODS.lamp, 2.2)},
+    {label: 'At the real framing, at night', dur: 8, loop: true, enter, caption: 'The whole desk, as a film frames it: the watch is small beside the book and the time change is something you find rather than notice. If it pulls the eye away from the drawing, it is too big or too bright.', draw: (u) => frame(u, FULL, MOODS.night, 3)},
+  ]);
+  const again = (i) => () => { build(); SW.go(i ?? SW.i, false); };
+  WATCH_SHOT = (kind, dial, spot) => { Object.assign(P, {kind, dial, spot}); build(); };
+  WATCH_VIEW = (cx, cy, w) => st.view(cx, cy, w);
+  propRow(root, 'kind', [['wristwatch', 'wristwatch'], ['pocket watch', 'pocket watch']], 'wristwatch', (v) => { P.kind = v; again()(); });
+  propRow(root, 'dial', Object.entries(DIALS).map(([k, D]) => [k, k, D.face]), 'cream', (v) => { P.dial = v; again()(); });
+  propRow(root, 'strap', Object.entries(STRAPS).map(([k, c]) => [k, k, c[0]]), 'tan', (v) => { P.strap = v; again()(); });
+  propRow(root, 'at', Object.keys(SPOTS).map((k) => [k, k]), 'left', (v) => { P.spot = v; again()(); });
+  propRow(root, 'seconds', [['tick', 'tick'], ['sweep', 'sweep'], ['off', 'off']], 'tick', (v) => { P.seconds = v; again()(); });
+  propRow(root, 'jump', [[1.6, 'quick (1.6 s)'], [3.2, 'slow (3.2 s)']], 1.6, (v) => { P.jump = v; again(1)(); });
+}
+
 /* ---------------- 6. other surfaces ---------------- */
 function buildSurfaces() {
   const root = document.getElementById('s6');
@@ -1513,13 +1725,15 @@ function buildSurfaces() {
 /* ---------------- start ---------------- */
 (async () => {
   await Promise.all([document.fonts.load('700 60px Caveat'), document.fonts.load('500 60px Caveat')]);
-  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildSurfaces();
+  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildWatch(); buildSurfaces();
   for (const S of SECTIONS) { if (S.steps[0].enter) S.steps[0].enter(S); S.show(); }
   // #shot=s4,2,1.5 freezes one section at one step and time (for checking single frames)
   const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+)(;storm)?$/); // ...;win=shape[;storm] on a #shot of section 5
   if (wm) AMBIENT_SHOT(wm[1], !!wm[2]);
   const cm = decodeURIComponent(location.hash).match(/;candle=([a-z ]+)$/); // ...;candle=place on a #shot of section 5
   if (cm) CANDLE_SHOT(cm[1]);
+  const wa = decodeURIComponent(location.hash).match(/;watch=([a-z ]+),([a-z]+),([a-z ]+)$/); // ...;watch=kind,dial,place on a #shot of section 5b
+  if (wa) WATCH_SHOT(wa[1], wa[2], wa[3]);
   const sm = location.hash.match(/;move=([\w-]+)$/); // ...;move=riffle on a #shot of section 6
   if (sm) SURFACE_SHOT(sm[1]);
   const m = location.hash.match(/^#shot=(s\d\w?),(\d+),([\d.]+)(?:,(\d+))?/);
@@ -1530,6 +1744,8 @@ function buildSurfaces() {
     document.body.classList.add('shot'); S.root.classList.add('pick');
     // play through the earlier steps so the frozen frame has their end state behind it
     for (let i = 0; i <= +m[2]; i++) { const s = S.steps[i]; if (s.enter) s.enter(S); S.i = i; S.u = i < +m[2] ? s.dur : +m[3]; s.draw(S.u, S); }
+    const vw = location.hash.match(/;view=(-?[\d.]+),(-?[\d.]+),([\d.]+)/); // ...;view=cx,cy,width: a closer look on a #shot of section 5b
+    if (vw && m[1] === 's5b') WATCH_VIEW(+vw[1], +vw[2], +vw[3]);
     document.title = 'ready';
     return;
   }

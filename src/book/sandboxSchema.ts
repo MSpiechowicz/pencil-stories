@@ -403,10 +403,14 @@ export const deskSchema = z.object({
   coffeeSpill: flag(false, 'the mug has left coffee beside it'),
   waxSpill: flag(false, 'the tea light has spilt wax round it'),
   waxSeed: num(1, 99, 1, 1, 'how the wax lies'),
+  watchDial: choice(['cream', 'white', 'black'], 'cream', "the watch's dial (the 'watch' or 'pocket-watch' object)"),
+  watchStrap: choice(['tan', 'brown', 'black'], 'tan', "the wristwatch's leather strap"),
 }).describe("the desk's own objects change only with 'shuffled' or 'by hand' (or the coffee/wax options) on the walnut desk");
 
 /* ---------------- 8. ambient ---------------- */
 
+const TIME = /^\d{1,2}:\d{2}(:\d{2})?$/;
+const TIME_OR_KEEP = /^(keep|\d{1,2}:\d{2}(:\d{2})?)$/;
 /** when an effect happens: `count` times spread over the film from a seed, or each time the
  *  character / the handwriting starts being drawn (its story mark) */
 const when = (count: number, max: number) => z.discriminatedUnion('timing', [
@@ -431,6 +435,8 @@ const ambientChange = {
   lightning: num(0, 10, 1, 0, 'lightning strikes during this step (needs the window); 0 = none'),
   moths: num(0, 10, 1, 0, 'moth flights during this step (needs the tea light burning); 0 = none'),
   seed: num(1, 99, 1, 1, 'where in the step they happen'),
+  watchTime: z.string().regex(TIME_OR_KEEP).describe("(new) the story's new time, HH:MM: the watch's hands swing forward to it as this move begins ('keep': no change) (default keep)").optional(),
+  watchSwingFrames: numOpt(12, 300, 1, 48, '(new) frames the hands take to swing forward'),
 };
 export const ambientSchema = z.object({
   steam: group(z.object({on: on('steam rising from the mug (if one is on the desk)'), strength: num(0.1, 2, 0.05, 1, '1 = the mockup\'s look')})),
@@ -455,6 +461,10 @@ export const ambientSchema = z.object({
   storm: group(z.object({on: on('lightning (needs the window)'), when: when(2, 10), strength: num(0.1, 2, 0.05, 1, 'flash strength')})),
   teaLight: group(z.object({on: on('the tea light burns and becomes the light source (needs the tea light on the desk: desk > shuffled or by hand, with "candle")'), strength: num(0.1, 1, 0.05, 1, 'how strongly it burns')})),
   moth: group(z.object({on: on('a moth circles the burning tea light'), when: when(1, 10), frames: num(60, 900, 10, 300, 'each flight, frames')})),
+  watch: group(z.object({
+    time: z.string().regex(TIME).describe("the time the watch shows as the film begins, HH:MM or HH:MM:SS (needs the 'watch' or 'pocket-watch' object on the desk)").default('21:40'),
+    seconds: choice(['tick', 'sweep', 'off'], 'tick', 'the second hand: ticks once a second, sweeps smoothly, or is left off'),
+  })),
   change: z.discriminatedUnion('change', [
     z.object({change: z.literal('none')}),
     z.object({change: z.literal('at a move'), ...ambientChange}),

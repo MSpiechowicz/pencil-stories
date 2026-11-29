@@ -17,6 +17,14 @@ export const LINKS: Record<string, Link[]> = {
   pencil: [
     {label: 'Shavings from its tip', get: (p) => p.ambient.shavings.on, set: (d, v) => { d.ambient.shavings.on = v; }},
   ],
+  watch: [
+    {label: 'Black dial (off: cream)', get: (p) => p.desk.watchDial === 'black', set: (d, v) => { d.desk.watchDial = v ? 'black' : 'cream'; }},
+    {label: 'Second hand ticking (off: none)', get: (p) => p.ambient.watch.seconds !== 'off', set: (d, v) => { d.ambient.watch.seconds = v ? 'tick' : 'off'; }},
+  ],
+  'pocket-watch': [
+    {label: 'Black dial (off: cream)', get: (p) => p.desk.watchDial === 'black', set: (d, v) => { d.desk.watchDial = v ? 'black' : 'cream'; }},
+    {label: 'Seconds hand ticking (off: none)', get: (p) => p.ambient.watch.seconds !== 'off', set: (d, v) => { d.ambient.watch.seconds = v ? 'tick' : 'off'; }},
+  ],
   badge: [
     {label: "Photo: the woman (off: the man)", get: (p) => p.desk.badgePhoto === 'woman', set: (d, v) => { d.desk.badgePhoto = v ? 'woman' : 'man'; }},
   ],

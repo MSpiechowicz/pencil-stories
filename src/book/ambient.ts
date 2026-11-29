@@ -2,7 +2,8 @@
 // (scripts/mockups/template.html, buildAmbient): faint movement round the book so a held frame is
 // never frozen. Steam from the mug, pencil shavings that drop from the desk pencil's tip and pile up,
 // light through a window with rain on the glass and lightning, a burning tea light that becomes the
-// mood light's source, and a moth that crosses once round its flame.
+// mood light's source, a moth that crosses once round its flame, and the hands of a watch lying on
+// the desk, keeping the story's time (watch.ts).
 // - Every effect follows its object: the steam rises from wherever the mug lies on this desk, the
 //   shavings fall from wherever the desk pencil's tip is, the flame burns in the tea light, all
 //   read from the same layout the desk is drawn from (theme.ts deskLayout). An effect whose object
@@ -11,14 +12,15 @@
 //   ease, curls fade in at the tip, the moth flies in from outside the picture); every eased move
 //   starts and ends at rest. Lightning is the one fast thing, and it still rises over three frames.
 // - Shadows fall the scene's way (the light's `turn`, desk.ts shadowAt).
-// - Off unless a film or a step sets `ambient`: without it nothing here runs and the film renders
-//   exactly as before.
+// - Off unless a film or a step sets `ambient`, or a watch lies on the desk (its hands have to be
+//   drawn): without them nothing here runs and the film renders exactly as before.
 // Book units as Book.tsx: the spine at x = 0, the pages y = 0..1300, the cover's edge 1056 out.
 import {shadowAt, shaving} from './desk';
 import {lightAt, mixLight, type LightAt} from './mood';
 import {PICTURE, pencilTip, type Placed} from './props';
 import {deskLayout, type SceneSettings} from './theme';
 import type {Schedule} from './timeline';
+import {minutesOf, watchHands, type WatchOnDesk} from './watch';
 
 /* ---------------- settings ---------------- */
 
@@ -62,11 +64,21 @@ export type Ambient = {
    *  the far edge, its shadow under it: on `marks` or `count` times (default 1) from `seed`
    *  (default 1), each flight `frames` long (default 300); flights never overlap */
   moth?: Moments & {frames?: number};
+  /** the watch on the desk (the 'watch' or 'pocket-watch' object; its dial and strap are
+   *  propOptions.watch). On the film: `time`, what it shows as the film begins ('HH:MM' or
+   *  'HH:MM:SS', default '21:40'), and `seconds`: the second hand ticks once a second ('tick', the
+   *  default), sweeps ('sweep') or is left off ('off'). On a step: `time`, the story's new time, to
+   *  which the hands swing forward as the step begins, easing in and out over `jump` frames
+   *  (default 48), always forwards (an earlier time is the next day round the dial). Between marks
+   *  the hands keep real time. */
+  watch?: {time?: string; seconds?: 'tick' | 'sweep' | 'off'; jump?: number};
 };
 
 const LEVEL = {fade: 60, window: 0.16, rain: {light: 0.34, medium: 0.6, heavy: 1} as Record<RainName, number>};
 const MIN_FADE = 24;
 const CANDLE_FADE = 150; // frames, at least, for the tea light catching or going out
+const WATCH = {time: '21:40', jump: 48};
+const WATCH_IDS = ['watch', 'pocket-watch'];
 /** the window presets (the mockup's four) */
 export const WINDOWS: Record<WindowPreset, Required<WindowPlace>> = {
   'top left': {x: -1180, y: -560, angle: 20, skew: -14, size: 1, mirror: false},
@@ -114,8 +126,17 @@ export type AmbientPlan = {
   mug: {x: number; y: number} | null; tip: {x: number; y: number} | null; candle: {x: number; y: number} | null;
   curls: Curl[]; strikes: Strike[]; flights: Flight[];
   window: {place: Required<WindowPlace>; shape: WindowShape; seed: number} | null;
+  /** the watches on the desk, and the story's time: minutes past midnight at frame 0, and each
+   *  swing forward (from frame `a`, over `frames`, by `by` minutes) */
+  watches: WatchOnDesk[]; time: {start: number; jumps: {a: number; frames: number; by: number}[]};
 };
 type FilmLike = SceneSettings & {S: Schedule; total: number; ambient?: Ambient};
+/** is a watch asked for on this desk? (it is never dealt by a shuffle: only by name) */
+const watchAsked = (film: FilmLike) => {
+  const off = film.propsOff ?? [];
+  const ids = [...(film.props ?? []).map((p) => (typeof p === 'string' ? p : p.id)), ...(film.propsOn ?? [])];
+  return ids.some((id) => WATCH_IDS.includes(id) && !off.includes(id));
+};
 
 /** the frames a story mark starts on (every item carrying it, on any page) */
 const markFrames = (S: Schedule, marks: string[]) => {
@@ -155,7 +176,7 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
   const {S, total} = film;
   const A = film.ambient;
   const steps = S.ambients ?? [];
-  if (!A && !steps.length) return null;
+  if (!A && !steps.length && !watchAsked(film)) return null;
   const F = A ?? {};
   const {walnut, objects} = deskLayout(film);
   const find = (id: string) => objects.find((o) => o.id === id) ?? null;
@@ -244,19 +265,36 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
     }
   });
 
+  // the watch: the story's time from the film's start, each step's time a swing forward from
+  // wherever the hands are then (real time keeps running: a minute every 1800 frames)
+  const watches: WatchOnDesk[] = objects.filter((o) => WATCH_IDS.includes(o.id)).map((o) => ({
+    x: o.x, y: o.y, rot: o.rot, scale: o.scale ?? 1, pocket: o.id === 'pocket-watch', dial: film.propOptions?.watch?.dial ?? 'cream',
+    seconds: F.watch?.seconds ?? 'tick'}));
+  const start = minutesOf(F.watch?.time ?? WATCH.time);
+  const jumps: AmbientPlan['time']['jumps'] = [];
+  for (const st of steps) {
+    const w = st.ambient.watch;
+    if (!w?.time) continue;
+    const frames = Math.max(12, w.jump ?? F.watch?.jump ?? WATCH.jump);
+    const now = start + st.start / 1800 + jumps.reduce((v, j) => v + j.by, 0);
+    const by = (((minutesOf(w.time) - now) % 720) + 720) % 720;
+    if (by > 0.5) jumps.push({a: st.start, frames, by});
+  }
+
   const place = winSet ? (typeof winSet.at === 'object' ? {angle: 0, size: 1, skew: -14, mirror: false, ...winSet.at} : WINDOWS[winSet.at ?? 'top left']) : null;
   return {
     steam, win, rain, burn, winColor,
     mug: mugO ? {x: mugO.x, y: mugO.y} : null, tip, candle: candleO ? {x: candleO.x, y: candleO.y} : null,
     curls, strikes, flights,
     window: place && winSet ? {place, shape: winSet.shape ?? 'four panes', seed: winSet.seed ?? 23} : null,
+    watches, time: {start, jumps},
   };
 };
 
 const PLANS = new WeakMap<Schedule, Map<string, AmbientPlan | null>>();
 /** ambientPlan, worked out once per schedule and settings */
 export const ambientFor = (film: FilmLike): AmbientPlan | null => {
-  if (!film.ambient && !film.S.ambients?.length) return null;
+  if (!film.ambient && !film.S.ambients?.length && !watchAsked(film)) return null;
   if (!PLANS.has(film.S)) PLANS.set(film.S, new Map());
   const m = PLANS.get(film.S)!;
   const key = JSON.stringify([film.total, film.ambient, film.desk, film.props, film.propSeed, film.propsOn, film.propsOff, film.propOptions]);
@@ -293,6 +331,7 @@ export const AMBIENT_DEFS = `
   <filter id="amb-steam" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="amb-win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
   <filter id="amb-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="amb-hand" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
   <filter id="amb-drop" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>
   <filter id="amb-cast" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer></filter>
   <filter id="amb-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="4" result="n"/>
@@ -321,9 +360,17 @@ const curlAt = (c: Curl, tip: {x: number; y: number}, k: number, turn: number) =
     `<g transform="translate(${f4(x - c.x)} ${f4(y - c.y)}) ${pose}">${body}</g></g>`;
 };
 
-/** on the desk, under the pages: the shavings and the tea light's flame */
+/** the story's time at a frame: minutes past midnight (real time running, each swing eased in) */
+export const watchTime = (p: AmbientPlan, frame: number) =>
+  p.time.start + frame / 1800 + p.time.jumps.reduce((v, j) => v + j.by * ease((frame - j.a) / j.frames), 0);
+
+/** on the desk, under the pages: the shavings, the tea light's flame and the watch's hands */
 export const ambientDesk = (p: AmbientPlan, frame: number, turn: number): string => {
   let s = '';
+  if (p.watches.length) {
+    const mins = watchTime(p, frame), secs = (p.time.start % 1) * 60 + frame / 30;
+    for (const w of p.watches) s += watchHands(w, mins, secs, turn);
+  }
   if (p.tip) for (const c of p.curls) {
     const k = (frame - c.t0) / FALL;
     if (k > 0) s += curlAt(c, p.tip, Math.min(1, k), turn);

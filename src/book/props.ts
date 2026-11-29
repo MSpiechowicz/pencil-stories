@@ -14,6 +14,7 @@ import {getBoundingBox} from '@remotion/paths';
 import type {DrawItem} from '../pencil/draw';
 import {WALNUT_THINGS, coffeeStain, crumpled, eraser, lit, looseSheet, mug, paperclip, pencil, shadowTurn, shavings, sv, type DeskName} from './desk';
 import type {Reach} from './surface';
+import {WATCH_DEFS, pocketWatch, wristwatch, type WatchLook} from './watch';
 
 const f4 = (v: number) => v.toFixed(4);
 const seeded = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -45,7 +46,7 @@ export const PROP_DEFS = `<defs>
   <linearGradient id="pr-noteY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe98a"/><stop offset="1" stop-color="#e9cf54"/></linearGradient>
   <linearGradient id="pr-noteP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbc6d0"/><stop offset="1" stop-color="#ee9fb0"/></linearGradient>
   <linearGradient id="pr-pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6aa3"/><stop offset=".45" stop-color="#234a7d"/><stop offset="1" stop-color="#14305a"/></linearGradient>
-  <linearGradient id="pr-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ecdf"/><stop offset="1" stop-color="#86cdb9"/></linearGradient></defs>`;
+  <linearGradient id="pr-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ecdf"/><stop offset="1" stop-color="#86cdb9"/></linearGradient>${WATCH_DEFS}</defs>`;
 
 /* ---------------- the new objects, each in its own coordinates ---------------- */
 
@@ -346,8 +347,8 @@ export const DESK_NAMES: DeskName[] = ['walnut', 'kitchen', 'office', 'teen'];
 export type PropKind = 'sheet' | 'big' | 'round' | 'medium' | 'long' | 'small';
 /** per-object options: which character's photo is on the staff badge; whether the mug has left
  *  coffee on the desk beside it (a dried ring and a few drops); whether the tea light has spilt wax
- *  round it (true, or a number: the seed of how it lies) */
-export type PropOptions = {badge?: BadgePhoto; coffee?: boolean; wax?: boolean | number};
+ *  round it (true, or a number: the seed of how it lies); the watch's dial and strap (watch.ts) */
+export type PropOptions = {badge?: BadgePhoto; coffee?: boolean; wax?: boolean | number; watch?: WatchLook};
 type Item = {
   id: string; label: string;
   /** the desks it is dealt on by the shuffle (any object can be asked for on any desk) */
@@ -409,6 +410,12 @@ export const PROP_LIBRARY: Item[] = [
   // only on the desk when asked for (propsOn, props): never dealt by a desk's own shuffle, so every
   // shuffled desk stays as it was
   item('candle', 'tea light', [], 'medium', [0, 0], [0, 0], [-74, -74, 74, 74], teaLight, own),
+  // a watch whose hands keep the story's time (watch.ts; ambient.ts moves the hands), also only when
+  // asked for: an open wristwatch lies along the side of the book; a pocket watch's chain trails
+  // away from the book
+  item('watch', 'wristwatch', [], 'long', [0, 50], [-14, 14], [-55, -273, 102, 372], (o) => wristwatch(o.watch), own),
+  item('pocket-watch', 'pocket watch', [], 'medium', [0, -60], [-12, 12], [-104, -292, 190, 104], (o) => pocketWatch(o.watch, 1),
+    {...own, left: {box: [-190, -292, 104, 104], svg: (o) => pocketWatch(o.watch, -1)}}),
   // flat sheets: under everything, placed by hand only (the teen desk's stickers, the kitchen's drawing)
   item('stickers', 'sticker sheet', [], 'sheet', [190, 250], [-10, 10], [0, 0, 380, 500], fixed(stickerSheet)),
   item('drawing', "child's drawing", [], 'sheet', [320, 420], [-10, 10], [0, 0, 640, 840],
@@ -419,7 +426,7 @@ export const PROP_LIBRARY: Item[] = [
 ];
 export type PropId = 'mug' | 'ball' | 'pencil' | 'eraser' | 'clip' | 'shavings' | 'crayon-red' | 'crayon-blue' | 'crayon-yellow' | 'crayon-green' |
   'note-yellow' | 'note-pink' | 'badge' | 'keyboard' | 'phone' | 'pen' | 'mouse' | 'phone-teen' | 'pencil-pink' | 'pencil-blue' | 'pencil-green' |
-  'ruler' | 'photo' | 'scrunchie' | 'earbuds' | 'heart-note' | 'bracelet' | 'stickers' | 'drawing' | 'candle' | SheetId;
+  'ruler' | 'photo' | 'scrunchie' | 'earbuds' | 'heart-note' | 'bracelet' | 'stickers' | 'drawing' | 'candle' | 'watch' | 'pocket-watch' | SheetId;
 const BY_ID = new Map(PROP_LIBRARY.map((i) => [i.id, i]));
 const itemOf = (id: string) => {
   const it = BY_ID.get(id);
