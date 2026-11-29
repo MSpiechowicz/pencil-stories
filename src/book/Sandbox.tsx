@@ -287,6 +287,9 @@ const ambientChangeOf = (a: P['ambient'], c: AmbientChange, win: number): Ambien
   if (c.shavings) out.shavings = {count: c.shavings, seed: c.seed ?? 1, ...(a.shavings.on ? {radius: a.shavings.radius} : {})};
   if (c.lightning) out.storm = {count: c.lightning, seed: c.seed ?? 1, ...(a.storm.on ? {strength: a.storm.strength} : {})};
   if (c.moths) out.moth = {count: c.moths, seed: c.seed ?? 1, ...(a.moth.on ? {frames: a.moth.frames} : {})};
+  const beamOf = (on: boolean) => ({...(a.beam ? {from: a.beam.from, angle: a.beam.angle, width: a.beam.width, color: a.beam.colour} : {}), strength: on ? (a.beam?.on ? a.beam.strength : 0.5) : 0});
+  if (c.beam && c.beam !== 'keep') out.beam = beamOf(c.beam === 'on');
+  if (c.dust && c.dust !== 'keep') out.dust = {...(a.dust ? {count: a.dust.count, size: a.dust.size, drift: a.dust.drift, near: a.dust.nearMotes, seed: a.dust.seed} : {}), strength: c.dust === 'on' ? 1 : 0};
   if (c.phoneBeats) { const ph = a.phone ?? {message: 'message', buzz: true, glow: 0.35, litFrames: 96, clock: true};
     out.phone = {count: c.phoneBeats, seed: c.seed ?? 1, message: ph.message, buzz: ph.buzz, glow: ph.glow, lit: ph.litFrames, clock: ph.clock}; }
   if (c.watchTime && c.watchTime !== 'keep') out.watch = {time: c.watchTime, ...(c.watchSwingFrames ? {jump: c.watchSwingFrames} : {})};
@@ -340,6 +343,8 @@ const ambientOf = (a: P['ambient'], timed = true): Ambient | undefined => {
   if (a.storm.on) out.storm = {...momentsOf(a.storm.when), strength: a.storm.strength};
   if (a.teaLight.on) out.candle = a.teaLight.strength;
   if (timed && a.moth.on) out.moth = {...momentsOf(a.moth.when), frames: a.moth.frames};
+  if (a.beam?.on) out.beam = {from: a.beam.from, angle: a.beam.angle, width: a.beam.width, strength: a.beam.strength, color: a.beam.colour};
+  if (a.dust?.on) out.dust = {count: a.dust.count, size: a.dust.size, drift: a.dust.drift, near: a.dust.nearMotes, seed: a.dust.seed};
   if (timed && a.phone?.on) out.phone = {...momentsOf(a.phone.when), message: a.phone.message, buzz: a.phone.buzz, glow: a.phone.glow, lit: a.phone.litFrames, clock: a.phone.clock};
   // the watch's time is part of the look (its hands are drawn whenever it is on the desk)
   const w = a.watch ?? {time: '21:40', seconds: 'tick'};

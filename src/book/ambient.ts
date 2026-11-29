@@ -3,7 +3,8 @@
 // never frozen. Steam from the mug, pencil shavings that drop from the desk pencil's tip and pile up,
 // light through a window with rain on the glass and lightning, a burning tea light that becomes the
 // mood light's source, a moth that crosses once round its flame, and the hands of a watch lying on
-// the desk, keeping the story's time (watch.ts), and a phone that lights up on a story beat (phone.ts).
+// the desk, keeping the story's time (watch.ts), a phone that lights up on a story beat (phone.ts),
+// and a beam of light from a window with dust motes in the light (dust.ts).
 // - Every effect follows its object: the steam rises from wherever the mug lies on this desk, the
 //   shavings fall from wherever the desk pencil's tip is, the flame burns in the tea light, all
 //   read from the same layout the desk is drawn from (theme.ts deskLayout). An effect whose object
@@ -23,6 +24,7 @@ import type {Schedule} from './timeline';
 import {minutesOf, watchHands, type WatchOnDesk} from './watch';
 import {PHONE_C, PHONE_IDS, PHONE_TINT, beatAt, beatFrames, lightIn, litScreen, type PhoneBeat, type PhoneMessage} from './phone';
 import {drawSpotLit, type PropId} from './props';
+import {BEAM, DUST_DEFS, beamGeom, beamSVG, dustSVG, makeMotes, type Beam, type BeamGeom, type Dust, type Mote} from './dust';
 
 /* ---------------- settings ---------------- */
 
@@ -82,6 +84,18 @@ export type Ambient = {
    *  its lock screen shows the story's time (the watch's, see `watch`) unless `clock` is false.
    *  Beats never overlap. Without it the phone's screen is asleep (black glass). */
   phone?: Moments & {message?: PhoneMessage; buzz?: boolean; glow?: number; lit?: number; clock?: boolean};
+  /** a beam of light through the air from a window, across the desk and the book: `from` ('top
+   *  left', the default; 'left'; 'top'; 'top right', where the slant mirrors), `angle` (degrees,
+   *  default 34), `width` (default 560), `strength` (default 0.5; 0 = off), `color` (default dawn's
+   *  '#ffe7bf'). Place, angle, width and colour are film-wide (the first given); a step may change
+   *  `strength` (on or off), easing over `fade`. */
+  beam?: Beam;
+  /** dust motes in the light: seen only where light falls, in the beam while it is on (it has
+   *  priority), otherwise in the mood light's pool, moving with it. `count` (default 60), `size`
+   *  (default 1), `drift` ('still', 'slow' the default, 'draught'), `near` (a few out-of-focus ones
+   *  near the camera, default true), `seed` (default 3), `strength` (default 1; 0 = off). A step may
+   *  change `strength`, easing over `fade`. */
+  dust?: Dust;
 };
 
 const LEVEL = {fade: 60, window: 0.16, rain: {light: 0.34, medium: 0.6, heavy: 1} as Record<RainName, number>};
@@ -142,6 +156,9 @@ export type AmbientPlan = {
   /** the phones on the desk (each where it lies, by its middle as props.ts lays it, and its drawing's
    *  origin) and their beats; a phone with beats is drawn every frame (it buzzes) */
   phones: {id: string; mid: {x: number; y: number}; x: number; y: number; rot: number; scale: number}[]; beats: PhoneBeat[];
+  /** per frame: the beam's strength and how far it is on (0..1), the dust's strength; the beam's
+   *  place, the dust's settings and its specks */
+  beamK: number[]; beamOn: number[]; dustK: number[]; beam: BeamGeom | null; dust: {set: Dust; motes: Mote[]} | null;
 };
 type FilmLike = SceneSettings & {S: Schedule; total: number; ambient?: Ambient};
 /** is a watch asked for on this desk? (it is never dealt by a shuffle: only by name) */
@@ -311,6 +328,15 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
   });
   beats.sort((p, q) => p.f - q.f);
 
+  // the beam and the dust: levels film-wide and as steps change them; the beam's place and the
+  // dust's settings film-wide (the first given)
+  const beamSet = F.beam ?? steps.find((s) => s.ambient.beam)?.ambient.beam;
+  const beamStrength = (x: Beam) => x.strength ?? BEAM.strength;
+  const beamK = track(F.beam ? beamStrength(F.beam) : 0, (x) => (x.beam ? beamStrength(x.beam) : undefined));
+  const beamOn = track(F.beam && beamStrength(F.beam) > 0 ? 1 : 0, (x) => (x.beam ? (beamStrength(x.beam) > 0 ? 1 : 0) : undefined));
+  const dustSet = F.dust ?? steps.find((s) => s.ambient.dust)?.ambient.dust;
+  const dustK = track(F.dust ? (F.dust.strength ?? 1) : 0, (x) => (x.dust ? (x.dust.strength ?? 1) : undefined));
+
   const place = winSet ? (typeof winSet.at === 'object' ? {angle: 0, size: 1, skew: -14, mirror: false, ...winSet.at} : WINDOWS[winSet.at ?? 'top left']) : null;
   return {
     steam, win, rain, burn, winColor,
@@ -318,6 +344,7 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
     curls, strikes, flights,
     window: place && winSet ? {place, shape: winSet.shape ?? 'four panes', seed: winSet.seed ?? 23} : null,
     watches, time: {start, jumps}, phones, beats,
+    beamK, beamOn, dustK, beam: beamSet ? beamGeom(beamSet) : null, dust: dustSet ? {set: dustSet, motes: makeMotes(dustSet)} : null,
   };
 };
 
@@ -357,7 +384,7 @@ export const ambientLight = (p: AmbientPlan, frame: number, light: LightAt | nul
 };
 
 /** filters of the ambient layers (defined once: the book is drawn once per frame) */
-export const AMBIENT_DEFS = `
+export const AMBIENT_DEFS = DUST_DEFS + `
   <filter id="amb-steam" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="amb-win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
   <filter id="amb-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
@@ -615,6 +642,14 @@ export const ambientTop = (p: AmbientPlan, frame: number, light: LightAt | null,
     }
     s += '</g>';
     if (fl > 0) s += `<rect x="-2400" y="-1000" width="4800" height="3400" fill="#dfe8ff" opacity="${f4(0.13 * fl)}" style="mix-blend-mode:screen"/>`;
+  }
+  // the beam through the air, and the dust in the light (the beam's while it is on, else the pool's)
+  const bK = p.beam ? at(p.beamK, frame) : 0;
+  if (bK > 0) s += beamSVG(p.beam!, bK);
+  const dK = p.dust ? at(p.dustK, frame) : 0;
+  if (dK > 0) {
+    const L = light ?? lightAt({});
+    s += dustSVG(p.dust!.motes, p.dust!.set, frame, {x: L.x, y: L.y, r: L.r}, p.beam, p.beam ? clamp(at(p.beamOn, frame), 0, 1) : 0, dK);
   }
   // a phone's lit screen: a light, so over the mood; its pool of light on the desk round it
   const beat = beatNow(p, frame);

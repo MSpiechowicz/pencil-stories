@@ -437,6 +437,8 @@ const ambientChange = {
   seed: num(1, 99, 1, 1, 'where in the step they happen'),
   watchTime: z.string().regex(TIME_OR_KEEP).describe("(new) the story's new time, HH:MM: the watch's hands swing forward to it as this move begins ('keep': no change) (default keep)").optional(),
   watchSwingFrames: numOpt(12, 300, 1, 48, '(new) frames the hands take to swing forward'),
+  beam: choiceOpt(['keep', 'off', 'on'], 'keep', '(new) the light beam from then on'),
+  dust: choiceOpt(['keep', 'off', 'on'], 'keep', '(new) the dust motes from then on'),
   phoneBeats: numOpt(0, 10, 1, 0, "(new) times the phone lights up during this step (needs the office or teen desk's phone); 0 = none"),
 };
 export const ambientSchema = z.object({
@@ -465,6 +467,22 @@ export const ambientSchema = z.object({
   watch: group(z.object({
     time: z.string().regex(TIME).describe("the time the watch shows as the film begins, HH:MM or HH:MM:SS (needs the 'watch' or 'pocket-watch' object on the desk)").default('21:40'),
     seconds: choice(['tick', 'sweep', 'off'], 'tick', 'the second hand: ticks once a second, sweeps smoothly, or is left off'),
+  })),
+  beam: group(z.object({
+    on: on('a beam of light through the air from a window, across the desk and the book'),
+    from: choice(['top left', 'left', 'top', 'top right'], 'top left', 'where it comes from (from the right, its slant mirrors)'),
+    angle: num(5, 85, 1, 34, 'its slant, degrees'),
+    width: num(150, 1400, 10, 560, 'how wide, book units'),
+    strength: num(0.05, 1, 0.05, 0.5, 'how bright'),
+    colour: zColor().describe("its colour (dawn's warm light; daylight #fff6e8; moonlight #cfe0ff)").default('#ffe7bf'),
+  })),
+  dust: group(z.object({
+    on: on("dust motes in the light: in the beam while it is on, otherwise in the mood light's pool"),
+    count: num(5, 200, 1, 60, 'how many specks'),
+    size: num(0.4, 2, 0.05, 1, 'how big'),
+    drift: choice(['still', 'slow', 'draught'], 'slow', 'still air, slow, or a draught that pushes them one way and back'),
+    nearMotes: flag(true, 'a few out-of-focus ones near the camera'),
+    seed: num(1, 99, 1, 3, 'how the specks are dealt'),
   })),
   phone: group(z.object({
     on: on("the phone lights up on a story beat: it buzzes, its screen wakes with a message, then dims and goes dark (needs the 'phone' or 'phone-teen' object on the desk)"),

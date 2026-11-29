@@ -166,6 +166,29 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
         Object.assign(d.ambient.window, {on: true, strength: 0.16}); d.ambient.steam.on = true;
         d.ambient.shavings = {...d.ambient.shavings, on: true, when: {timing: 'spread over the film', count: 4, seed: 2}};
       }},
+    // (new, after the lab's section 5: 5b the watch, 5c the phone, 5d the beam and the dust)
+    {id: 'ambient-watch', label: 'A watch keeps the story\'s time', note: 'A wristwatch beside the book ticks; as the first page turns, its hands swing forward an hour and a half.',
+      apply: (d) => {
+        ambientOff(d); story(d); ensure(d, 'watch', -1176, 700, 6); mood(d, 'lamp');
+        d.ambient.watch = {time: '21:40', seconds: 'tick'};
+        d.ambient.change = {...copy(d.ambient.change), change: 'at a move', atMove: 1, steam: 'keep', windowLight: 'keep', rain: 'keep', teaLight: 'keep', fadeFrames: 60,
+          windowColour: {colour: 'keep'}, shavings: 0, lightning: 0, moths: 0, seed: 1, watchTime: '23:10', watchSwingFrames: 48} as never;
+      }},
+    {id: 'ambient-phone', label: 'A phone lights up', note: 'The teen desk\'s phone buzzes, its screen wakes with a missed call, then dims and goes dark; at night its light pools on the desk.',
+      apply: (d) => {
+        ambientOff(d); d.desk = parse({desk: {desk: 'teen'}}).desk; mood(d, 'night');
+        d.ambient.phone = {...d.ambient.phone, on: true, message: 'missed call', when: {timing: 'spread over the film', count: 1, seed: 1}};
+      }},
+    {id: 'ambient-dust-lamp', label: 'Dust in the lamp\'s light', note: 'Specks of dust float in the lamp\'s pool of light, glinting as they turn; outside the light they fade away.',
+      apply: (d) => { ambientOff(d); story(d); mood(d, 'lamp'); d.ambient.dust = {...d.ambient.dust, on: true}; }},
+    {id: 'ambient-beam-dust', label: 'A window beam, dust in it', note: 'A slanting beam of dawn light from the window; the dust takes it as its light and is seen only inside it.',
+      apply: (d) => { ambientOff(d); story(d); mood(d, 'dawn'); d.ambient.beam = {...d.ambient.beam, on: true}; d.ambient.dust = {...d.ambient.dust, on: true}; }},
+    {id: 'ambient-beam-comes-on', label: 'The beam comes on at a page turn', note: 'Dust in the lamp\'s pool; as the first page turns a beam comes in from the window and the dust moves into it.',
+      apply: (d) => {
+        ambientOff(d); story(d); mood(d, 'lamp'); d.ambient.dust = {...d.ambient.dust, on: true};
+        d.ambient.change = {...copy(d.ambient.change), change: 'at a move', atMove: 1, steam: 'keep', windowLight: 'keep', rain: 'keep', teaLight: 'keep', fadeFrames: 90,
+          windowColour: {colour: 'keep'}, shavings: 0, lightning: 0, moths: 0, seed: 1, beam: 'on'} as never;
+      }},
   ],
 
   /* 6. Other things to draw on */

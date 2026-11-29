@@ -80,7 +80,7 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <h1>Book template: <em>animation lab</em></h1>
   <p>Everything the book template can do, and everything proposed for it, on the real desk scene with real Day One and Missing Piece drawings. Click a numbered step to play just that part, or "Play all steps" to run a section through. Rows marked with a property name are settings you can change. Rebuild this page any time with <code>npm run mockups</code>.</p>
   <nav>
-    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s6">6 Other surfaces</a>
+    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s5d">5d Beam and dust</a><a href="#s6">6 Other surfaces</a>
   </nav>
 </header>
 
@@ -162,6 +162,14 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <div class="stage"></div>
   <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
   <p class="how">The phone is the desk's own (<code>phone</code>, <code>phone-teen</code>, drawn from <code>src/book/props.ts</code>), so it is left out where there is none. In the code its screen would sleep by default (black glass) and wake on story marks or a count from a seed: <code>ambient.phone</code> with <code>marks</code> / <code>count</code> / <code>seed</code>, <code>message</code> (message, missed call, reminder), <code>buzz</code>, <code>glow</code> and <code>litFor</code> (frames). The clock on its lock screen shows the story's time, the same time as the watch, so the two agree when both lie on the desk. The lit screen is drawn over the mood light (it is a light, not lit by one); the phone's body and the sleeping glass stay under it, with their shadows following the light. Every change eases: the buzz rises and falls in two short pulses, the screen fades up and down.</p>
+</section>
+
+<section id="s5d">
+  <h2><span class="n">5d</span> A light beam, and dust motes in the light <span class="tag live">in the code</span></h2>
+  <p class="lead">Specks of dust floating in the air, seen only where the light falls through them, in the lamp's warm pool or a beam from a window at dawn. A quiet sign of a still room on held frames.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">In the code, two effects. <code>ambient.beam</code>, a shaft of light through the air from a window, its own object: <code>from</code> (top left, left, top, top right), <code>angle</code>, <code>width</code>, <code>strength</code>, <code>color</code>; a step may turn it on or off, and it eases. <code>ambient.dust</code>: <code>count</code>, <code>size</code>, <code>drift</code> (still, slow, a draught), <code>near</code> (a few out-of-focus motes close to the camera) and a <code>seed</code>; it takes the beam as its light while the beam is on (the beam has priority), otherwise the mood light's pool, and as the beam comes on the dust fades out of the pool and into the beam. Each mote is a pure function of the frame (a film lets them wander on; this page loops them on closed paths so the loop has no seam). They are drawn over everything and only add light, so they never darken the page; how bright each one is follows the light where it is, so they come and go with the mood, and move with the pool when the light moves.</p>
 </section>
 
 <section id="s6">
@@ -628,7 +636,7 @@ function arrange(theme, seed, want = new Set(), drop = new Set(), alt = {}) {
   const spec = {propSeed: seed, propsOn: [...want], propsOff: [...drop], propOptions: alt};
   return {used: REAL.arrangeProps(theme, seed, spec.propsOn, spec.propsOff).spots.map((s) => s.id), svg: REAL.propsSVG(theme, spec)};
 }
-let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null, PHONE_SHOT = null;
+let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null, PHONE_SHOT = null, DUST_SHOT = null;
 function buildProps() {
   const root = document.getElementById('s3b');
   const state = {desk: 'walnut', cover: 'brown', material: 'leather', band: true, ribbon: true, paper: 'plain', seed: 1, want: new Set(), drop: new Set(), alt: {badge: 'man'}};
@@ -1409,6 +1417,130 @@ function buildPhone() {
   propRow(root, 'clock on screen', [[true, "the story's time"], [false, 'none']], true, (v) => { P.clock = v; again()(); });
 }
 
+/* ---------------- 5d. a light beam, and dust motes in the light ---------------- */
+// Two effects, each with its own settings:
+// - a beam of light through the air from a window: a slanting shaft across the desk and the book,
+//   set by where it comes from, its angle, width, strength and colour;
+// - specks of dust in the air, seen only where light falls through them. Priority: while a beam is
+//   on, the dust floats in the beam; without one, in the mood light's pool. They float on slow
+//   closed paths here (so the page's loop is seamless; a film lets them wander on), turn and glint as
+//   they cross the brightest part, and fade out where the light ends. They are in the air over
+//   everything and only ever add light (screen), so they never read as specks of dirt on the page.
+//   A few out-of-focus ones float nearer the camera as soft glows.
+function buildDust() {
+  const root = document.getElementById('s5d');
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.themes.walnut.bg, paper: 'plain'}]);
+  const L = st.layers[0];
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.calendar).render(1e9);
+  const DUR = 12;
+  const D = {on: true, count: 60, size: 1, drift: 'slow', near: true, seed: 3};
+  const B = {on: false, from: 'top left', angle: 34, width: 560, strength: 0.5, color: '#ffe7bf'};
+  // where a beam enters the picture, and which way it slants (from the right, the angle mirrors)
+  const FROM = {'top left': [-1750, -560, 1], left: [-1950, 250, 1], top: [-500, -760, 1], 'top right': [1750, -560, -1]};
+  el('defs', {}, st.fxTop).innerHTML = "<filter id='s5d-halo' x='-300%' y='-300%' width='700%' height='700%'><feGaussianBlur stdDeviation='4'/></filter>" +
+    "<radialGradient id='s5d-blur'><stop offset='0' stop-color='#fff8ea' stop-opacity='1'/><stop offset='.35' stop-color='#fff8ea' stop-opacity='.55'/><stop offset='.7' stop-color='#fff8ea' stop-opacity='.15'/><stop offset='1' stop-color='#fff8ea' stop-opacity='0'/></radialGradient>" +
+    '<filter id="s5d-soft" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation=".7"/></filter>' +
+    '<filter id="s5d-beam" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter>';
+  const beamG = el('g', {style: 'mix-blend-mode:screen', opacity: 0}, st.fxTop);
+  const beamR = el('rect', {x: 0, height: 0, width: 4400, filter: 'url(#s5d-beam)'}, beamG);
+  /** the beam's start, its direction (radians) and width, from its settings */
+  const beam = () => { const [x, y, s] = FROM[B.from]; const a = (s > 0 ? B.angle : 180 - B.angle) * Math.PI / 180; return {x, y, a, w: B.width}; };
+  const setBeam = () => { const b = beam();
+    beamR.setAttribute('y', -b.w / 2); beamR.setAttribute('height', b.w); beamR.setAttribute('fill', B.color);
+    beamR.setAttribute('transform', `translate(${b.x} ${b.y}) rotate(${(b.a * 180 / Math.PI).toFixed(3)})`); };
+  setBeam();
+  // the light a speck scatters: a soft glow fading to nothing (no edge, never a ring or a disc)
+  const haloG = el('g', {style: 'mix-blend-mode:screen'}, st.fxTop);
+  const farG = el('g', {style: 'mix-blend-mode:screen', filter: 'url(#s5d-soft)'}, st.fxTop), nearG = el('g', {style: 'mix-blend-mode:screen'}, st.fxTop);
+  const BOX = {x0: -1500, x1: 1500, y0: -100, y1: 1400};
+  let motes = [];
+  // every mote has a place in the pool and a place in the beam; it floats in whichever light has
+  // priority (the beam while it is on), so turning the beam on or off never re-deals them
+  const make = () => {
+    const r = rng(D.seed * 7919 + 13), b = beam();
+    farG.innerHTML = ''; nearG.innerHTML = ''; haloG.innerHTML = '';
+    const inBox = (x, y) => x >= BOX.x0 && x <= BOX.x1 && y >= BOX.y0 && y <= BOX.y1;
+    const spot = (pick) => { let p, n = 0; do p = pick(); while (!inBox(p[0], p[1]) && ++n < 60); return p; };
+    motes = Array.from({length: D.count + (D.near ? Math.round(D.count / 10) : 0)}, (_, i) => {
+      const near = i >= D.count;
+      const pool = spot(() => { const m = MOODS.lamp, a = r() * 6.283, d = m.r * 0.62 * Math.sqrt(r()); return [m.x + Math.cos(a) * d, m.y + Math.sin(a) * d]; });
+      const inBeam = spot(() => { const al = 250 + r() * 3600, ac = (r() - 0.5) * b.w * 0.8; return [b.x + al * Math.cos(b.a) - ac * Math.sin(b.a), b.y + al * Math.sin(b.a) + ac * Math.cos(b.a)]; });
+      return {near, pool, beam: inBeam,
+        ax: 40 + r() * 110, ay: 30 + r() * 90, fx: 1 + Math.floor(r() * 2), fy: 1 + Math.floor(r() * 2), px: r() * 6.283, py: r() * 6.283,
+        bx: 10 + r() * 30, by: 10 + r() * 30, gx: 3 + Math.floor(r() * 3), gy: 2 + Math.floor(r() * 3),
+        rad: near ? 14 + r() * 10 : (2.4 + r() * r() * 3.6), glint: 2 + Math.floor(r() * 4), gp: r() * 6.283, base: 0.5 + r() * 0.5,
+        // a far speck is a flake: an uneven sliver that turns (wider and narrower) as it floats
+        spin: (r() < 0.5 ? -1 : 1) * (1 + Math.floor(r() * 2)), sp: r() * 360, flat: 0.25 + r() * 0.3,
+        e: near ? el('circle', {fill: 'url(#s5d-blur)'}, nearG) : el('ellipse', {fill: '#ffffff'}, farG), h: near ? null : el('circle', {fill: 'url(#s5d-blur)'}, haloG)};
+    });
+  };
+  make();
+  const smooth = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+  const inBeamLight = (x, y) => { const b = beam(), dx = x - b.x, dy = y - b.y;
+    const along = dx * Math.cos(b.a) + dy * Math.sin(b.a), across = Math.abs(-dx * Math.sin(b.a) + dy * Math.cos(b.a));
+    return along < 0 ? 0 : 1 - smooth(b.w * 0.25, b.w * 0.55, across); };
+  const inPool = (m, x, y) => 1 - smooth(m.r * 0.2, m.r * 0.75, Math.hypot(x - m.x, y - m.y));
+  const DRIFT = {still: 0.35, slow: 1, draught: 1.6};
+  // bk: how much the beam is on (eased); the dust crosses from the pool to the beam with it
+  const show = (u, m, k, bk) => {
+    const t = (u % DUR) / DUR * 6.283, d = DRIFT[D.drift];
+    beamG.setAttribute('opacity', (B.strength * bk).toFixed(4));
+    for (const q of motes) {
+      const sx = lerp(q.pool[0], q.beam[0], bk), sy = lerp(q.pool[1], q.beam[1], bk);
+      let x = sx + d * (q.ax * Math.sin(q.fx * t + q.px) + q.bx * Math.sin(q.gx * t + q.py));
+      let y = sy + d * (q.ay * Math.sin(q.fy * t + q.py) + q.by * Math.cos(q.gy * t + q.px));
+      if (D.drift === 'draught') { x += 70 * Math.sin(t) ** 2 * Math.sin(t); y -= 20 * Math.sin(t) ** 2; }
+      const turn = Math.sin(q.glint * t + q.gp), glint = 0.6 + 0.4 * turn ** 8;
+      const lightHere = lerp(inPool(m, x, y), inBeamLight(x, y) * (0.6 + 0.8 * B.strength), bk);
+      // a mote is seen only where the light is: it fades out as it crosses from one light to the other
+      const a = (D.on ? k : 0) * q.base * lightHere * glint * (q.near ? 0.45 : 1) * (1 - 0.8 * Math.sin(Math.PI * bk));
+      if (q.near) { q.e.setAttribute('cx', x.toFixed(2)); q.e.setAttribute('cy', y.toFixed(2)); q.e.setAttribute('r', (q.rad * D.size).toFixed(3)); }
+      else {
+        // the flake turning: its width follows the turn, so it is a sliver most of the time and
+        // rounder (and brighter) only as it faces the light
+        const rr = q.rad * D.size, w = rr * (q.flat + (1 - q.flat) * Math.abs(turn));
+        q.e.setAttribute('cx', x.toFixed(2)); q.e.setAttribute('cy', y.toFixed(2)); q.e.setAttribute('rx', rr.toFixed(3)); q.e.setAttribute('ry', w.toFixed(3));
+        q.e.setAttribute('transform', `rotate(${(q.sp + q.spin * t * 57.3).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`);
+      }
+      q.e.setAttribute('opacity', Math.min(1, a).toFixed(4));
+      if (q.h) { q.h.setAttribute('cx', x.toFixed(2)); q.h.setAttribute('cy', y.toFixed(2)); q.h.setAttribute('r', (q.rad * D.size * 2.4).toFixed(3)); q.h.setAttribute('opacity', (0.3 * Math.min(1, a) * glint).toFixed(4)); }
+    }
+  };
+  let c0 = {...st.cam}, m0 = MOODS.lamp, mCur = MOODS.lamp, b0 = 0, bCur = 0;
+  const enter = () => { c0 = {...st.cam}; m0 = mCur; b0 = bCur; };
+  // beamOn: the step's own (null: the beam setting)
+  const frame = (u, cam, mood, beamOn = null) => {
+    const e = ease(u / 1.4);
+    st.view(lerp(c0.cx, cam.cx, e), lerp(c0.cy, cam.cy, e), lerp(c0.w, cam.w, e));
+    mCur = moodMix(m0, mood, e); st.mood(mCur);
+    bCur = lerp(b0, (beamOn ?? B.on) ? 1 : 0, e);
+    show(u, mCur, 1, bCur);
+  };
+  const FULL = {cx: 0, cy: CY, w: VW0};
+  const SD = section('s5d', [
+    {label: 'Dust in the lamp\'s light', dur: DUR, loop: true, enter, caption: 'No beam: the dust floats in the mood light\'s pool. Close up where the lamp\'s light is brightest, each speck wanders on its own slow path; as a tiny flake turns, it catches the light for a moment and glints. Outside the bright part they fade away, as dust you only see in a sunbeam.', draw: (u) => frame(u, {cx: -900, cy: 250, w: 1100}, MOODS.lamp, false)},
+    {label: 'A beam from the window, at dawn', dur: DUR, loop: true, enter, caption: 'The beam is its own effect: a slanting shaft of light through the air from a window, set by where it comes from, its angle, width, strength and colour. With the beam on, the dust takes it as its light: it is seen only inside the beam, and the rest of the air looks clear.', draw: (u) => frame(u, {cx: -200, cy: CY, w: 2000}, MOODS.dawn, true)},
+    {label: 'At the real framing', dur: DUR, loop: true, enter, caption: 'The whole desk, as a film frames it, with the beam as you set it below (off: the dust in the lamp\'s pool). The dust should be something you notice only after a while, a sign of a quiet room.', draw: (u) => frame(u, FULL, MOODS.lamp)},
+  ]);
+  const re = (fn) => (v) => { fn(v); setBeam(); make(); SD.go(SD.i, false); };
+  const sub = (title) => { const h = document.createElement('div'); h.className = 'prow'; h.innerHTML = `<b>${title}</b>`; root.querySelector('.props').appendChild(h); };
+  sub('Light beam (its own effect)');
+  propRow(root, 'beam', [[false, 'off'], [true, 'on']], false, re((v) => { B.on = v; }));
+  propRow(root, 'beam from', Object.keys(FROM).map((k) => [k, k]), 'top left', re((v) => { B.from = v; }));
+  propRow(root, 'beam angle', [[20, '20°'], [34, '34°'], [50, '50°'], [65, '65°']], 34, re((v) => { B.angle = v; }));
+  propRow(root, 'beam width', [[360, 'narrow'], [560, 'medium'], [820, 'wide']], 560, re((v) => { B.width = v; }));
+  propRow(root, 'beam strength', [[0.3, 'faint'], [0.5, 'soft'], [0.8, 'strong']], 0.5, re((v) => { B.strength = v; }));
+  propRow(root, 'beam colour', [['#ffe7bf', 'dawn', '#ffe7bf'], ['#fff6e8', 'daylight', '#fff6e8'], ['#cfe0ff', 'moonlight', '#cfe0ff']], '#ffe7bf', re((v) => { B.color = v; }));
+  sub('Dust motes (in the beam while it is on, otherwise in the mood light\'s pool)');
+  propRow(root, 'dust', [[true, 'on'], [false, 'off']], true, re((v) => { D.on = v; }));
+  propRow(root, 'how many', [[30, 'few (30)'], [60, 'some (60)'], [120, 'many (120)']], 60, re((v) => { D.count = v; }));
+  propRow(root, 'size', [[0.7, 'fine'], [1, 'medium'], [1.4, 'coarse']], 1, re((v) => { D.size = v; }));
+  propRow(root, 'drift', [['still', 'still air'], ['slow', 'slow'], ['draught', 'a draught']], 'slow', re((v) => { D.drift = v; }));
+  propRow(root, 'out-of-focus motes', [[true, 'a few, near the camera'], [false, 'none']], true, re((v) => { D.near = v; }));
+  propRow(root, 'seed', [[3, '3'], [7, '7'], [11, '11']], 3, re((v) => { D.seed = v; }));
+  DUST_SHOT = (src) => { B.on = src === 'beam'; setBeam(); make(); };
+}
+
 /* ---------------- 6. other surfaces ---------------- */
 function buildSurfaces() {
   const root = document.getElementById('s6');
@@ -1838,7 +1970,7 @@ function buildSurfaces() {
 /* ---------------- start ---------------- */
 (async () => {
   await Promise.all([document.fonts.load('700 60px Caveat'), document.fonts.load('500 60px Caveat')]);
-  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildSurfaces();
+  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildDust(); buildSurfaces();
   for (const S of SECTIONS) { if (S.steps[0].enter) S.steps[0].enter(S); S.show(); }
   // #shot=s4,2,1.5 freezes one section at one step and time (for checking single frames)
   const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+)(;storm)?$/); // ...;win=shape[;storm] on a #shot of section 5
@@ -1847,6 +1979,8 @@ function buildSurfaces() {
   if (cm) CANDLE_SHOT(cm[1]);
   const wa = decodeURIComponent(location.hash).match(/;watch=([a-z ]+),([a-z]+),([a-z ]+)$/); // ...;watch=kind,dial,place on a #shot of section 5b
   if (wa) WATCH_SHOT(wa[1], wa[2], wa[3]);
+  const dd = location.hash.match(/;dust=(pool|beam)$/); // ...;dust=beam on a #shot of section 5d
+  if (dd) DUST_SHOT(dd[1]);
   const pd = decodeURIComponent(location.hash).match(/;phone=(office|teen)(?:,([a-z ]+))?$/); // ...;phone=teen[,missed call] on a #shot of section 5c
   if (pd) PHONE_SHOT(pd[1], pd[2]);
   const sm = location.hash.match(/;move=([\w-]+)$/); // ...;move=riffle on a #shot of section 6
