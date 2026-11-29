@@ -53,6 +53,7 @@ export const mainObjectSchema = z.discriminatedUnion('kind', [
     coverMaterial: choice(keysOf(COVER_TYPES), 'leather', 'leather (grain, stitching, brass corners), cloth, card or printed card'),
     elasticBand: flag(true, 'the elastic band across the right board'),
     ribbonMarker: flag(true, 'the ribbon marker coming out between the pages'),
+    ribbonOffset: num(-120, 120, 1, 36, 'how far off the spine the ribbon comes out, px: + right, - left (a real one is never dead in the middle)'),
     sheetsInBook: num(0, 80, 1, 0, "sheets in the whole book (the page stacks' full thickness); 0 = a little more than the film ever turns"),
     paper: paper(),
   }),

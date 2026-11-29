@@ -592,8 +592,9 @@ export const BAND_SVG = `<rect x="${BAND_X}" y="${BY - 6}" width="36" height="${
 /** a satin ribbon marker coming out from between the pages at the foot of the spine; drawn under
  *  the pages, so only the tail hanging over the board and the desk shows */
 // (dyed to go with the cover: the brown cover's red satin is in the shared definitions, any other
-// colour brings its own gradient)
-export const ribbonSVG = (color: CoverColor = 'brown') => {
+// colour brings its own gradient); `dx` moves it off the spine, right (+) or left (-), as a real
+// ribbon never lies dead in the middle
+export const ribbonSVG = (color: CoverColor = 'brown', dx = 0) => {
   const w = 32;
   const y0 = PH - 30;
   const d = `M${-w / 2} ${y0} C${-w / 2} ${y0 + 80} ${-w / 2 + 18} ${y0 + 150} ${-w / 2 + 26} ${y0 + 226} L25 ${y0 + 208} L${w / 2 + 24} ${y0 + 230} C${w / 2 + 18} ${y0 + 150} ${w / 2} ${y0 + 80} ${w / 2} ${y0}Z`;
@@ -602,10 +603,11 @@ export const ribbonSVG = (color: CoverColor = 'brown') => {
   const own = color === 'brown' ? '' : `<defs><linearGradient id="${satin}" gradientUnits="userSpaceOnUse" x1="-16" y1="0" x2="40" y2="0">
     <stop offset="0" stop-color="${r0}"/><stop offset=".35" stop-color="${r1}"/><stop offset=".55" stop-color="${r2}"/>
     <stop offset=".75" stop-color="${r1}"/><stop offset="1" stop-color="${r3}"/></linearGradient></defs>`;
-  return `${own}<clipPath id="dk-ribbon"><path d="${d}"/></clipPath>
+  const body = `<clipPath id="dk-ribbon"><path d="${d}"/></clipPath>
     <path d="${d}" fill="#000" opacity=".3" transform="translate(${sv(3, 5).join(' ')})"/>
     <path d="${d}" fill="url(#${satin})"/>
     <rect x="${-w / 2 - 2}" y="${y0}" width="${w + 4}" height="70" fill="url(#dk-ribbonIn)" clip-path="url(#dk-ribbon)"/>`;
+  return own + (dx ? `<g transform="translate(${dx} 0)">${body}</g>` : body);
 };
 export const RIBBON_SVG = ribbonSVG();
 

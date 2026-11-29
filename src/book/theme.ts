@@ -10,8 +10,9 @@ import {reachOf, surfaceOf, type Reach, type Surface} from './surface';
 import {isPlaced, placePoint, type Place} from './camera';
 
 /** the notebook's cover: its colour, what it is made of, and whether it has the elastic band and
- *  the ribbon marker. Defaults: brown leather, band and ribbon on. */
-export type Cover = {color?: CoverColor; type?: CoverType; band?: boolean; ribbon?: boolean};
+ *  the ribbon marker (`ribbonX`: how far off the spine it comes out, px, + right, - left).
+ *  Defaults: brown leather, band and ribbon on, the ribbon on the spine. */
+export type Cover = {color?: CoverColor; type?: CoverType; band?: boolean; ribbon?: boolean; ribbonX?: number};
 /** the film-wide settings of the scene (fields of BookFilm, see Book.tsx) */
 /** `surface`: what the film draws on (surface.ts); nothing set, the notebook */
 /** `place`: the main object moved and resized on the desk (camera.ts Place); nothing set, where it always lies */
@@ -26,7 +27,7 @@ const lookOf = (s: SceneSettings): Look => {
   const any = s.props !== undefined || s.propSeed !== undefined || s.propsOn !== undefined || s.propsOff !== undefined;
   return {
     desk: s.desk ?? 'walnut',
-    cover: {color: s.cover?.color ?? 'brown', type: s.cover?.type ?? 'leather', band: s.cover?.band ?? true, ribbon: s.cover?.ribbon ?? true},
+    cover: {color: s.cover?.color ?? 'brown', type: s.cover?.type ?? 'leather', band: s.cover?.band ?? true, ribbon: s.cover?.ribbon ?? true, ribbonX: s.cover?.ribbonX ?? 0},
     // the badge photo alone changes nothing unless a badge lies on the desk: keep it with the props
     props: any || s.propOptions ? props : null,
     // only a surface other than the notebook changes the scene
@@ -83,7 +84,7 @@ export const sceneSVG = (s: SceneSettings, turn: number): SceneSVG => {
       defs,
       desk: deskOf(l),
       book: bookShadowSVG(-BW, 2 * BW) + boardsSVG(l.cover.color, l.cover.type) + (l.cover.band ? BAND_SVG : ''),
-      ribbon: l.cover.ribbon ? ribbonSVG(l.cover.color) : '',
+      ribbon: l.cover.ribbon ? ribbonSVG(l.cover.color, l.cover.ribbonX) : '',
     }));
     if (CACHE.size > 32) CACHE.delete(CACHE.keys().next().value!);
     CACHE.set(key, v);
