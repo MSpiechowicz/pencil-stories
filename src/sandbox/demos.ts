@@ -179,6 +179,15 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
         ambientOff(d); d.desk = parse({desk: {desk: 'teen'}}).desk; mood(d, 'night');
         d.ambient.phone = {...d.ambient.phone, on: true, message: 'missed call', when: {timing: 'spread over the film', count: 1, seed: 1}};
       }},
+    // (new, after the lab's section 3c: Christmas on the desk)
+    {id: 'ambient-christmas', label: 'Christmas on the desk', note: 'A sprig of pine, a string of fairy lights, a candy cane, a wrapped present and a glass bauble lie beside the book; at night the lights are the one warm thing, each bulb swelling and dimming on its own slow rhythm.',
+      apply: (d) => {
+        ambientOff(d); story(d); mood(d, 'night');
+        // the strip left of the book, clear of the walnut desk's own paperclip, mug and coffee ring (the lab's spots)
+        ensure(d, 'pine-sprig', -1190, 84, 9); ensure(d, 'fairy-lights', -1176, 492, -5); ensure(d, 'candy-cane', -1190, 752, 24);
+        ensure(d, 'present', -1180, 992, -9); ensure(d, 'bauble', -1196, 1146, 150);
+        Object.assign(d.desk, {caneStripes: 'red', presentPaper: 'red', presentRibbon: 'gold', sprigCone: true, baubleColour: 'red', lightBulbs: 'multicolour', lightsOn: true, lightsTwinkle: true});
+      }},
     {id: 'ambient-dust-lamp', label: 'Dust in the lamp\'s light', note: 'Specks of dust float in the lamp\'s pool of light, glinting as they turn; outside the light they fade away.',
       apply: (d) => { ambientOff(d); story(d); mood(d, 'lamp'); d.ambient.dust = {...d.ambient.dust, on: true}; }},
     {id: 'ambient-beam-dust', label: 'A window beam, dust in it', note: 'A slanting beam of dawn light from the window; the dust takes it as its light and is seen only inside it.',

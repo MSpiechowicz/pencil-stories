@@ -293,6 +293,8 @@ const ambientChangeOf = (a: P['ambient'], c: AmbientChange, win: number): Ambien
   if (c.phoneBeats) { const ph = a.phone ?? {message: 'message', buzz: true, glow: 0.35, litFrames: 96, clock: true};
     out.phone = {count: c.phoneBeats, seed: c.seed ?? 1, message: ph.message, buzz: ph.buzz, glow: ph.glow, lit: ph.litFrames, clock: ph.clock}; }
   if (c.watchTime && c.watchTime !== 'keep') out.watch = {time: c.watchTime, ...(c.watchSwingFrames ? {jump: c.watchSwingFrames} : {})};
+  if ((c.fairyLights && c.fairyLights !== 'keep') || (c.fairyTwinkle && c.fairyTwinkle !== 'keep')) out.lights = {
+    ...(c.fairyLights && c.fairyLights !== 'keep' ? {on: c.fairyLights === 'on'} : {}), ...(c.fairyTwinkle && c.fairyTwinkle !== 'keep' ? {twinkle: c.fairyTwinkle === 'on'} : {})};
   return out;
 };
 
@@ -307,9 +309,16 @@ const lookOf = (l: Look): Light => ({
 
 const deskOf = (d: P['desk']): SceneSettings => {
   const watch = {dial: d.watchDial ?? 'cream', strap: d.watchStrap ?? 'tan'} as const;
-  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch};
-  // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee, wax and the watch's look do
-  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan';
+  // the Christmas objects' looks (xmas.ts); the lights' `on` and `twinkle` are how they begin
+  const xmas = {
+    'candy-cane': {stripes: d.caneStripes ?? 'red'}, present: {paper: d.presentPaper ?? 'red', ribbon: d.presentRibbon ?? 'gold'}, 'pine-sprig': {cone: d.sprigCone ?? true},
+    bauble: {colour: d.baubleColour ?? 'red'}, 'fairy-lights': {bulbs: d.lightBulbs ?? 'multicolour', on: d.lightsOn ?? true, twinkle: d.lightsTwinkle ?? true},
+  } as const;
+  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch, ...xmas};
+  const xmasLook = xmas['candy-cane'].stripes !== 'red' || xmas.present.paper !== 'red' || xmas.present.ribbon !== 'gold' || !xmas['pine-sprig'].cone || xmas.bauble.colour !== 'red' ||
+    xmas['fairy-lights'].bulbs !== 'multicolour' || !xmas['fairy-lights'].on || !xmas['fairy-lights'].twinkle;
+  // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee, wax, the watch's look and the Christmas objects' do
+  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan' || xmasLook;
   const o = d.objects;
   const props: PropsSpec = o.layout === 'shuffled'
     ? {propSeed: o.seed, ...(o.alwaysOn.length ? {propsOn: o.alwaysOn as PropId[]} : {}), ...(o.neverOn.length ? {propsOff: o.neverOn as PropId[]} : {})}

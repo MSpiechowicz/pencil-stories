@@ -3,12 +3,16 @@
 // wavers; every shaving starting at the pencil's tip and landing at rest, clear of the book and
 // inside the picture; the effects following their objects on each lab desk; the moth starting and
 // ending outside every frame it could be seen in (16:9 locked or with the camera, 9:16), so its
-// first and last visible frames are at the frame's edge; and the lightning's profile.
+// first and last visible frames are at the frame's edge; the lightning's profile; and the fairy lights
+// (xmas.ts): the lit level and twinkle easing with no jump, every bulb's rhythm smooth and never dark,
+// the string clear of the book.
 // Run: npx tsx scripts/check-book-ambient.ts
 import {ambientFor, ambientLight, flashAt, mothPos, type AmbientPlan} from '../src/book/ambient';
 import {VH0, VW0, CY, wideCameraFor} from '../src/book/camera';
 import {tallCameraFor, type BookFilm, type BookLayout} from '../src/book/Book';
 import {moodTrackFor} from '../src/book/mood';
+import {schedule} from '../src/book/timeline';
+import {XMAS_BOX, bulbLevel} from '../src/book/xmas';
 import {deskLayout} from '../src/book/theme';
 import {ambientLab} from '../src/book/AmbientLab';
 import {BOOK_LAB, BOOK_LAB_CAMERA, BOOK_LAB_MOOD} from '../src/book/BookLab';
@@ -87,4 +91,27 @@ for (const layout of ['wide', 'tall'] as const) for (const {name, film} of ambie
     const step = Math.max(...pos.slice(1).map((q, i) => Math.hypot(q.x - pos[i].x, q.y - pos[i].y)));
     console.log(`  ${layout} ${name}: moth flight ${fl.start}-${fl.start + fl.frames}: seen at start ${vis[0].toFixed(2)}, at end ${vis[vis.length - 1].toFixed(2)}; first seen frame ${fl.start + first} (${(100 * vis[first]).toFixed(0)}% inside), last seen ${fl.start + last} (${(100 * vis[last]).toFixed(0)}% inside); fastest ${step.toFixed(1)} units a frame`);
   }
+}
+
+// the fairy lights: lit and twinkling, a step puts them out (easing), a later one lights them again steady
+{
+  const T = (text: string) => ({text, x: 140, y: 300, size: 60, color: '#2f3338'});
+  const S = schedule([{id: 'a', spread: 0, hold: 150, speed: 3, left: [T('lit')]}, {id: 'b', spread: 0, hold: 150, speed: 3, left: [T('out')], ambient: {lights: {on: false}}},
+    {id: 'c', spread: 0, hold: 150, speed: 3, left: [T('steady')], ambient: {lights: {on: true, twinkle: false}}}]);
+  const film = {S, spreads: 1, outro: 30, total: S.end + 30, paper: 'plain', props: [{id: 'fairy-lights' as const, x: -1176, y: 492, rot: -5}], light: {mood: 'night' as const}} as BookFilm;
+  const p = ambientFor(film) as AmbientPlan;
+  console.log(`\nfairy lights (${film.total} frames): ${p.lights.length} string at ${p.lights.map((l) => `${l.x},${l.y}`).join(' ')}`);
+  console.log(`  on      ${stepJerk(p.lightsOn)}; ${p.lightsOn[0]} at the start, ${p.lightsOn[S.ambients[0].start + 100].toFixed(3)} 100 frames into the step that puts them out`);
+  console.log(`  twinkle ${stepJerk(p.twinkle)}`);
+  // each bulb's brightness, frame by frame, while lit and twinkling: never below its floor, no jump
+  let low = 1, fast = 0;
+  for (let i = 0; i < 30; i++) for (let f = 1; f < S.ambients[0].start; f++) {
+    const b = bulbLevel(i, f / 30, 1, 1);
+    low = Math.min(low, b); fast = Math.max(fast, Math.abs(b - bulbLevel(i, (f - 1) / 30, 1, 1)));
+  }
+  console.log(`  bulbs   dimmest ${low.toFixed(3)} (never fully dark), fastest change ${fast.toFixed(4)} a frame`);
+  // clear of the book: the string's turned extent never reaches the cover's edge
+  const [x0, y0, x1, y1] = XMAS_BOX.lights, a = (-5 * Math.PI) / 180;
+  const reach = Math.max(...[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([px, py]) => -1176 + px * Math.cos(a) - py * Math.sin(a)));
+  console.log(`  string's nearest point to the spine: ${Math.abs(reach).toFixed(0)} (cover 1056)`);
 }

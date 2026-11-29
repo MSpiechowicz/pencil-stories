@@ -25,6 +25,13 @@ export const LINKS: Record<string, Link[]> = {
     {label: 'Black dial (off: cream)', get: (p) => p.desk.watchDial === 'black', set: (d, v) => { d.desk.watchDial = v ? 'black' : 'cream'; }},
     {label: 'Seconds hand ticking (off: none)', get: (p) => p.ambient.watch.seconds !== 'off', set: (d, v) => { d.ambient.watch.seconds = v ? 'tick' : 'off'; }},
   ],
+  'fairy-lights': [
+    {label: 'Lit (off: dark bulbs)', get: (p) => p.desk.lightsOn, set: (d, v) => { d.desk.lightsOn = v; }},
+    {label: 'Twinkling (off: steady)', get: (p) => p.desk.lightsTwinkle, set: (d, v) => { d.desk.lightsTwinkle = v; }},
+  ],
+  'pine-sprig': [
+    {label: 'A pine cone on it', get: (p) => p.desk.sprigCone, set: (d, v) => { d.desk.sprigCone = v; }},
+  ],
   phone: [
     {label: 'Lights up on a story beat', get: (p) => p.ambient.phone.on, set: (d, v) => { d.ambient.phone.on = v; }},
     {label: 'Buzzes', get: (p) => p.ambient.phone.buzz, set: (d, v) => { d.ambient.phone.buzz = v; }, hint: 'when it lights up'},

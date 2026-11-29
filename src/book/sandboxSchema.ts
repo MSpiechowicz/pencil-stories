@@ -405,6 +405,14 @@ export const deskSchema = z.object({
   waxSeed: num(1, 99, 1, 1, 'how the wax lies'),
   watchDial: choice(['cream', 'white', 'black'], 'cream', "the watch's dial (the 'watch' or 'pocket-watch' object)"),
   watchStrap: choice(['tan', 'brown', 'black'], 'tan', "the wristwatch's leather strap"),
+  caneStripes: choice(['red', 'green'], 'red', "the candy cane's stripes (the 'candy-cane' object)"),
+  presentPaper: choice(['red', 'green', 'kraft', 'navy'], 'red', "the wrapped present's paper (the 'present' object)"),
+  presentRibbon: choice(['gold', 'white', 'red', 'green'], 'gold', "the wrapped present's ribbon"),
+  sprigCone: flag(true, "the pine sprig has its cone on it (the 'pine-sprig' object)"),
+  baubleColour: choice(['red', 'gold', 'green', 'blue'], 'red', "the glass bauble's colour (the 'bauble' object)"),
+  lightBulbs: choice(['multicolour', 'warm white', 'cool white'], 'multicolour', "the fairy lights' bulbs (the 'fairy-lights' object)"),
+  lightsOn: flag(true, "the fairy lights are lit, the pack's switch on (a move can switch them: ambient, a later change)"),
+  lightsTwinkle: flag(true, 'each bulb swells and dims on its own slow rhythm (off: all steady)'),
 }).describe("the desk's own objects change only with 'shuffled' or 'by hand' (or the coffee/wax options) on the walnut desk");
 
 /* ---------------- 8. ambient ---------------- */
@@ -440,6 +448,8 @@ const ambientChange = {
   beam: choiceOpt(['keep', 'off', 'on'], 'keep', '(new) the light beam from then on'),
   dust: choiceOpt(['keep', 'off', 'on'], 'keep', '(new) the dust motes from then on'),
   phoneBeats: numOpt(0, 10, 1, 0, "(new) times the phone lights up during this step (needs the office or teen desk's phone); 0 = none"),
+  fairyLights: choiceOpt(['keep', 'off', 'on'], 'keep', "(new) the fairy lights from then on (needs the 'fairy-lights' object on the desk): the bulbs ease on or out, the pack's switch slides"),
+  fairyTwinkle: choiceOpt(['keep', 'off', 'on'], 'keep', '(new) the fairy lights twinkling from then on (off: steady)'),
 };
 export const ambientSchema = z.object({
   steam: group(z.object({on: on('steam rising from the mug (if one is on the desk)'), strength: num(0.1, 2, 0.05, 1, '1 = the mockup\'s look')})),

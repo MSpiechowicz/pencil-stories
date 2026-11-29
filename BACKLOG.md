@@ -17,3 +17,7 @@ Rules that apply to all of them (already decided):
 
 - An effect is anchored to its object on that desk and left out when the object is not there (desks can be shuffled with `propSeed`).
 - Every knob is a property with a sensible default; nothing changes in one frame; shadows follow the mood light.
+
+## Desk objects (mockup sections 3b, 3c)
+
+- **Christmas on the desk**: a candy cane, a wrapped present, a sprig of pine with its cone, a glass bauble and a string of fairy lights. *Built 2026-11-29: `candy-cane`, `present`, `pine-sprig`, `bauble` and `fairy-lights` desk objects (src/book/xmas.ts), never dealt by a shuffle, only by name; their looks are `propOptions` (stripes; paper and ribbon; cone; colour; bulbs, `on`, `twinkle`); the lights are lit over the mood light every frame by ambient.ts, each bulb on its own slow rhythm, and `ambient.lights` (`on`, `twinkle`) on a step eases them on or out, the pack's switch sliding; in the sandbox: desk settings, right-click links, per-move changes and the "Christmas on the desk" demo.*

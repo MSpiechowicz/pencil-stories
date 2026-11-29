@@ -16,6 +16,7 @@ import type {DrawItem} from '../pencil/draw';
 import {WALNUT_THINGS, coffeeStain, crumpled, eraser, lit, looseSheet, mug, paperclip, pencil, shadowTurn, shavings, sv, type DeskName} from './desk';
 import type {Reach} from './surface';
 import {WATCH_DEFS, pocketWatch, wristwatch, type WatchLook} from './watch';
+import {XMAS_BOX, XMAS_DEFS, candyCane, fairyLights, glassBauble, pineSprig, wrappedPresent, type BaubleLook, type CaneLook, type LightsLook, type PresentLook, type SprigLook} from './xmas';
 import {sleepingScreen} from './phone';
 
 const f4 = (v: number) => v.toFixed(4);
@@ -48,7 +49,7 @@ export const PROP_DEFS = `<defs>
   <linearGradient id="pr-noteY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe98a"/><stop offset="1" stop-color="#e9cf54"/></linearGradient>
   <linearGradient id="pr-noteP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbc6d0"/><stop offset="1" stop-color="#ee9fb0"/></linearGradient>
   <linearGradient id="pr-pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6aa3"/><stop offset=".45" stop-color="#234a7d"/><stop offset="1" stop-color="#14305a"/></linearGradient>
-  <linearGradient id="pr-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ecdf"/><stop offset="1" stop-color="#86cdb9"/></linearGradient>${WATCH_DEFS}</defs>`;
+  <linearGradient id="pr-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ecdf"/><stop offset="1" stop-color="#86cdb9"/></linearGradient>${WATCH_DEFS}${XMAS_DEFS}</defs>`;
 
 /* ---------------- the new objects, each in its own coordinates ---------------- */
 
@@ -355,8 +356,12 @@ export const DESK_NAMES: DeskName[] = ['walnut', 'kitchen', 'office', 'teen'];
 export type PropKind = 'sheet' | 'big' | 'round' | 'medium' | 'long' | 'small';
 /** per-object options: which character's photo is on the staff badge; whether the mug has left
  *  coffee on the desk beside it (a dried ring and a few drops); whether the tea light has spilt wax
- *  round it (true, or a number: the seed of how it lies); the watch's dial and strap (watch.ts) */
-export type PropOptions = {badge?: BadgePhoto; coffee?: boolean; wax?: boolean | number; watch?: WatchLook};
+ *  round it (true, or a number: the seed of how it lies); the watch's dial and strap (watch.ts); the
+ *  Christmas objects' looks (xmas.ts): the cane's stripes, the present's paper and ribbon, whether the
+ *  pine sprig has its cone, the bauble's colour, the fairy lights' bulbs and whether they are on and
+ *  twinkle (ambient.ts `lights` changes the last two on a step) */
+export type PropOptions = {badge?: BadgePhoto; coffee?: boolean; wax?: boolean | number; watch?: WatchLook;
+  'candy-cane'?: CaneLook; present?: PresentLook; 'pine-sprig'?: SprigLook; bauble?: BaubleLook; 'fairy-lights'?: LightsLook};
 type Item = {
   id: string; label: string;
   /** the desks it is dealt on by the shuffle (any object can be asked for on any desk) */
@@ -424,6 +429,13 @@ export const PROP_LIBRARY: Item[] = [
   item('watch', 'wristwatch', [], 'long', [0, 50], [-14, 14], [-55, -273, 102, 372], (o) => wristwatch(o.watch), own),
   item('pocket-watch', 'pocket watch', [], 'medium', [0, -60], [-12, 12], [-104, -292, 190, 104], (o) => pocketWatch(o.watch, 1),
     {...own, left: {box: [-190, -292, 104, 104], svg: (o) => pocketWatch(o.watch, -1)}}),
+  // Christmas on the desk (xmas.ts), also only when asked for: each lies beside the book, turned any way;
+  // the fairy lights' bulbs are drawn lit every frame by ambient.ts
+  item('candy-cane', 'candy cane', [], 'long', [0, 0], [-50, 50], [...XMAS_BOX.cane], (o) => candyCane(o['candy-cane']), own),
+  item('present', 'wrapped present', [], 'medium', [0, 0], [-15, 15], [...XMAS_BOX.present], (o) => wrappedPresent(o.present), own),
+  item('pine-sprig', 'pine sprig', [], 'medium', [0, 0], [-20, 20], [...XMAS_BOX.sprig], (o) => pineSprig(o['pine-sprig']), own),
+  item('bauble', 'glass bauble', [], 'small', [0, 0], [-180, 180], [...XMAS_BOX.bauble], (o) => glassBauble(o.bauble), own),
+  item('fairy-lights', 'fairy lights', [], 'medium', [0, 0], [-10, 10], [...XMAS_BOX.lights], (o) => fairyLights(o['fairy-lights']), own),
   // flat sheets: under everything, placed by hand only (the teen desk's stickers, the kitchen's drawing)
   item('stickers', 'sticker sheet', [], 'sheet', [190, 250], [-10, 10], [0, 0, 380, 500], fixed(stickerSheet)),
   item('drawing', "child's drawing", [], 'sheet', [320, 420], [-10, 10], [0, 0, 640, 840],
@@ -434,7 +446,8 @@ export const PROP_LIBRARY: Item[] = [
 ];
 export type PropId = 'mug' | 'ball' | 'pencil' | 'eraser' | 'clip' | 'shavings' | 'crayon-red' | 'crayon-blue' | 'crayon-yellow' | 'crayon-green' |
   'note-yellow' | 'note-pink' | 'badge' | 'keyboard' | 'phone' | 'pen' | 'mouse' | 'phone-teen' | 'pencil-pink' | 'pencil-blue' | 'pencil-green' |
-  'ruler' | 'photo' | 'scrunchie' | 'earbuds' | 'heart-note' | 'bracelet' | 'stickers' | 'drawing' | 'candle' | 'watch' | 'pocket-watch' | SheetId;
+  'ruler' | 'photo' | 'scrunchie' | 'earbuds' | 'heart-note' | 'bracelet' | 'stickers' | 'drawing' | 'candle' | 'watch' | 'pocket-watch' |
+  'candy-cane' | 'present' | 'pine-sprig' | 'bauble' | 'fairy-lights' | SheetId;
 const BY_ID = new Map(PROP_LIBRARY.map((i) => [i.id, i]));
 const itemOf = (id: string) => {
   const it = BY_ID.get(id);

@@ -4,7 +4,9 @@
 // light through a window with rain on the glass and lightning, a burning tea light that becomes the
 // mood light's source, a moth that crosses once round its flame, and the hands of a watch lying on
 // the desk, keeping the story's time (watch.ts), a phone that lights up on a story beat (phone.ts),
-// and a beam of light from a window with dust motes in the light (dust.ts).
+// and a beam of light from a window with dust motes in the light (dust.ts), and the lit bulbs of a
+// string of fairy lights on the desk (xmas.ts): lights, so drawn over the mood light, each bulb on its
+// own slow rhythm.
 // - Every effect follows its object: the steam rises from wherever the mug lies on this desk, the
 //   shavings fall from wherever the desk pencil's tip is, the flame burns in the tea light, all
 //   read from the same layout the desk is drawn from (theme.ts deskLayout). An effect whose object
@@ -13,8 +15,8 @@
 //   ease, curls fade in at the tip, the moth flies in from outside the picture); every eased move
 //   starts and ends at rest. Lightning is the one fast thing, and it still rises over three frames.
 // - Shadows fall the scene's way (the light's `turn`, desk.ts shadowAt).
-// - Off unless a film or a step sets `ambient`, or a watch lies on the desk (its hands have to be
-//   drawn): without them nothing here runs and the film renders exactly as before.
+// - Off unless a film or a step sets `ambient`, or a watch or fairy lights lie on the desk (their hands
+//   and bulbs have to be drawn): without them nothing here runs and the film renders exactly as before.
 // Book units as Book.tsx: the spine at x = 0, the pages y = 0..1300, the cover's edge 1056 out.
 import {shadowAt, shaving} from './desk';
 import {lightAt, mixLight, type LightAt} from './mood';
@@ -24,6 +26,7 @@ import type {Schedule} from './timeline';
 import {minutesOf, watchHands, type WatchOnDesk} from './watch';
 import {PHONE_C, PHONE_IDS, PHONE_TINT, beatAt, beatFrames, lightIn, litScreen, type PhoneBeat, type PhoneMessage} from './phone';
 import {drawSpotLit, type PropId} from './props';
+import {LIGHTS, XMAS_LIVE_DEFS, fairyLit, fairySwitch, type FairyBulbs} from './xmas';
 import {BEAM, DUST_DEFS, beamGeom, beamSVG, dustSVG, makeMotes, type Beam, type BeamGeom, type Dust, type Mote} from './dust';
 
 /* ---------------- settings ---------------- */
@@ -96,6 +99,13 @@ export type Ambient = {
    *  near the camera, default true), `seed` (default 3), `strength` (default 1; 0 = off). A step may
    *  change `strength`, easing over `fade`. */
   dust?: Dust;
+  /** the fairy lights on the desk (the 'fairy-lights' object; their bulb colours are
+   *  propOptions['fairy-lights'], which also gives `on` and `twinkle` as the film begins, default
+   *  both true): `on`, the bulbs lit (the pack's switch slides with them) or dark, and `twinkle`,
+   *  each bulb swelling and dimming on its own slow rhythm or all steady. On a step, the new state
+   *  from its start, easing over `fade` (default 24 frames, at least 24); over the film's own, so a
+   *  film may start them dark and a step switch them on. */
+  lights?: {on?: boolean; twinkle?: boolean};
 };
 
 const LEVEL = {fade: 60, window: 0.16, rain: {light: 0.34, medium: 0.6, heavy: 1} as Record<RainName, number>};
@@ -103,6 +113,8 @@ const MIN_FADE = 24;
 const CANDLE_FADE = 150; // frames, at least, for the tea light catching or going out
 const WATCH = {time: '21:40', jump: 48};
 const WATCH_IDS = ['watch', 'pocket-watch'];
+const LIGHTS_ID = 'fairy-lights';
+const LIGHTS_FADE = 24; // frames the fairy lights take to come on, go out or start twinkling
 /** the window presets (the mockup's four) */
 export const WINDOWS: Record<WindowPreset, Required<WindowPlace>> = {
   'top left': {x: -1180, y: -560, angle: 20, skew: -14, size: 1, mirror: false},
@@ -137,6 +149,8 @@ const seeded = (s: number) => { let v = (Math.abs(Math.round(s)) % 2147483646) +
 const num = (v: boolean | number | undefined, on = 1) => (v === true ? on : v === false || v === undefined ? 0 : v);
 const rainOf = (v: boolean | number | RainName | undefined) => (typeof v === 'string' ? LEVEL.rain[v] : num(v, LEVEL.rain.light));
 const hex = (c: string) => (c.startsWith('rgb') ? c.slice(4, -1).split(',').map(Number) : [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+/** how dark a mood's edge colour is (0 white .. 1 black) */
+const darkness = (c: string) => { const [r, g, b] = hex(c); return 1 - (0.3 * r + 0.59 * g + 0.11 * b) / 255; };
 const rgb = (c: number[]) => `rgb(${c.map((v) => v.toFixed(2)).join(',')})`;
 
 /* ---------------- the plan: what happens when, worked out once per film ---------------- */
@@ -153,6 +167,9 @@ export type AmbientPlan = {
   /** the watches on the desk, and the story's time: minutes past midnight at frame 0, and each
    *  swing forward (from frame `a`, over `frames`, by `by` minutes) */
   watches: WatchOnDesk[]; time: {start: number; jumps: {a: number; frames: number; by: number}[]};
+  /** the fairy lights on the desk (where each lies, as the phones') and, per frame, how far they are
+   *  on (0..1) and how much they twinkle (0..1) */
+  lights: {x: number; y: number; rot: number; scale: number; bulbs: FairyBulbs}[]; lightsOn: number[]; twinkle: number[];
   /** the phones on the desk (each where it lies, by its middle as props.ts lays it, and its drawing's
    *  origin) and their beats; a phone with beats is drawn every frame (it buzzes) */
   phones: {id: string; mid: {x: number; y: number}; x: number; y: number; rot: number; scale: number}[]; beats: PhoneBeat[];
@@ -161,11 +178,12 @@ export type AmbientPlan = {
   beamK: number[]; beamOn: number[]; dustK: number[]; beam: BeamGeom | null; dust: {set: Dust; motes: Mote[]} | null;
 };
 type FilmLike = SceneSettings & {S: Schedule; total: number; ambient?: Ambient};
-/** is a watch asked for on this desk? (it is never dealt by a shuffle: only by name) */
-const watchAsked = (film: FilmLike) => {
+/** is an object that is drawn every frame asked for on this desk: a watch (its hands), fairy lights
+ *  (their bulbs)? (neither is ever dealt by a shuffle: only by name) */
+const liveAsked = (film: FilmLike) => {
   const off = film.propsOff ?? [];
   const ids = [...(film.props ?? []).map((p) => (typeof p === 'string' ? p : p.id)), ...(film.propsOn ?? [])];
-  return ids.some((id) => WATCH_IDS.includes(id) && !off.includes(id));
+  return ids.some((id) => (WATCH_IDS.includes(id) || id === LIGHTS_ID) && !off.includes(id));
 };
 
 /** the frames a story mark starts on (every item carrying it, on any page) */
@@ -206,7 +224,7 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
   const {S, total} = film;
   const A = film.ambient;
   const steps = S.ambients ?? [];
-  if (!A && !steps.length && !watchAsked(film)) return null;
+  if (!A && !steps.length && !liveAsked(film)) return null;
   const F = A ?? {};
   const {walnut, objects} = deskLayout(film);
   const find = (id: string) => objects.find((o) => o.id === id) ?? null;
@@ -311,6 +329,15 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
     if (by > 0.5) jumps.push({a: st.start, frames, by});
   }
 
+  // the fairy lights: on and twinkling as the film begins (propOptions, or `lights` on the film), each
+  // step's change easing from wherever they are
+  const lightOpt = film.propOptions?.['fairy-lights'];
+  const lightTrack = (base: boolean, pick: (x: Ambient) => boolean | undefined) =>
+    levelTrack(total, base ? 1 : 0, steps.flatMap((s) => { const to = pick(s.ambient); return to === undefined ? [] : [{a: s.start, to: to ? 1 : 0, fade: Math.max(MIN_FADE, s.ambient.fade ?? F.fade ?? LIGHTS_FADE)}]; }));
+  const lights = objects.filter((o) => o.id === LIGHTS_ID).map((o) => ({x: o.x, y: o.y, rot: o.rot, scale: o.scale ?? 1, bulbs: lightOpt?.bulbs ?? LIGHTS.bulbs}));
+  const lightsOn = lights.length ? lightTrack(F.lights?.on ?? lightOpt?.on ?? LIGHTS.on, (x) => x.lights?.on) : [];
+  const twinkle = lights.length ? lightTrack(F.lights?.twinkle ?? lightOpt?.twinkle ?? LIGHTS.twinkle, (x) => x.lights?.twinkle) : [];
+
   // the phone: its beats, film-wide and each step's own, never two at once
   const phones = objects.filter((o) => PHONE_IDS.includes(o.id)).map((o) => {
     const a = (o.rot * Math.PI) / 180, k = o.scale ?? 1, cx = PHONE_C[0] * k, cy = PHONE_C[1] * k;
@@ -343,7 +370,7 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
     mug: mugO ? {x: mugO.x, y: mugO.y} : null, tip, candle: candleO ? {x: candleO.x, y: candleO.y} : null,
     curls, strikes, flights,
     window: place && winSet ? {place, shape: winSet.shape ?? 'four panes', seed: winSet.seed ?? 23} : null,
-    watches, time: {start, jumps}, phones, beats,
+    watches, time: {start, jumps}, lights, lightsOn, twinkle, phones, beats,
     beamK, beamOn, dustK, beam: beamSet ? beamGeom(beamSet) : null, dust: dustSet ? {set: dustSet, motes: makeMotes(dustSet)} : null,
   };
 };
@@ -351,7 +378,7 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
 const PLANS = new WeakMap<Schedule, Map<string, AmbientPlan | null>>();
 /** ambientPlan, worked out once per schedule and settings */
 export const ambientFor = (film: FilmLike): AmbientPlan | null => {
-  if (!film.ambient && !film.S.ambients?.length && !watchAsked(film)) return null;
+  if (!film.ambient && !film.S.ambients?.length && !liveAsked(film)) return null;
   if (!PLANS.has(film.S)) PLANS.set(film.S, new Map());
   const m = PLANS.get(film.S)!;
   const key = JSON.stringify([film.total, film.ambient, film.desk, film.props, film.propSeed, film.propsOn, film.propsOff, film.propOptions]);
@@ -384,7 +411,7 @@ export const ambientLight = (p: AmbientPlan, frame: number, light: LightAt | nul
 };
 
 /** filters of the ambient layers (defined once: the book is drawn once per frame) */
-export const AMBIENT_DEFS = DUST_DEFS + `
+export const AMBIENT_DEFS = DUST_DEFS + XMAS_LIVE_DEFS + `
   <filter id="amb-steam" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="amb-win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
   <filter id="amb-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
@@ -427,8 +454,12 @@ const beatNow = (p: AmbientPlan, frame: number) => p.beats.find((b) => frame >= 
 /** the story's time as a lock screen shows it */
 const clockAt = (p: AmbientPlan, frame: number) => { const m = Math.floor(watchTime(p, frame)) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 
-/** on the desk, under the pages: the shavings, the tea light's flame, the watch's hands and a
- *  phone that has beats (drawn here every frame, left out of the desk drawing: it buzzes) */
+/** where an object lies on the desk: its drawing's origin, turned and sized */
+const placeOf = (o: {x: number; y: number; rot: number; scale: number}) => `translate(${f4(o.x)} ${f4(o.y)}) rotate(${f4(o.rot)})${o.scale !== 1 ? ` scale(${f4(o.scale)})` : ''}`;
+
+/** on the desk, under the pages: the shavings, the tea light's flame, the watch's hands, the fairy
+ *  lights' switch and a phone that has beats (drawn here every frame, left out of the desk drawing:
+ *  it buzzes) */
 export const ambientDesk = (p: AmbientPlan, frame: number, turn: number, options: Parameters<typeof drawSpotLit>[1] = {}): string => {
   let s = '';
   if (p.beats.length) {
@@ -442,6 +473,8 @@ export const ambientDesk = (p: AmbientPlan, frame: number, turn: number, options
     const mins = watchTime(p, frame), secs = (p.time.start % 1) * 60 + frame / 30;
     for (const w of p.watches) s += watchHands(w, mins, secs, turn);
   }
+  // the pack's switch slides between OFF and ON with the lights
+  for (const l of p.lights) s += `<g transform="${placeOf(l)}">${fairySwitch(l.bulbs, clamp(at(p.lightsOn, frame), 0, 1))}</g>`;
   if (p.tip) for (const c of p.curls) {
     const k = (frame - c.t0) / FALL;
     if (k > 0) s += curlAt(c, p.tip, Math.min(1, k), turn);
@@ -660,6 +693,16 @@ export const ambientTop = (p: AmbientPlan, frame: number, light: LightAt | null,
       const tf = `translate(${f4(ph.x - Math.sin(r) * shake)} ${f4(ph.y + Math.cos(r) * shake)}) rotate(${f4(ph.rot)})${ph.scale !== 1 ? ` scale(${f4(ph.scale)})` : ''}`;
       if (beat.glow > 0) s += `<ellipse cx="${f4(ph.mid.x)}" cy="${f4(ph.mid.y)}" rx="${f4(360 * ph.scale)}" ry="${f4(420 * ph.scale)}" fill="${PHONE_TINT[ph.id].glow}" filter="url(#amb-phone)" opacity="${f4(beat.glow * level)}" style="mix-blend-mode:screen"/>`;
       s += `<g transform="${tf}" opacity="${f4(level)}">${litScreen(ph.id, beat.message, beat.clock ? clockAt(p, frame) : null, slide, ux, uy)}</g>`;
+    }
+  }
+  // fairy lights: the bulbs are lights, not lit by one, so over the mood: each bulb's glass lit, and
+  // a pool of its colour on the desk (screened), stronger the darker the room is
+  const on = p.lights.length ? clamp(at(p.lightsOn, frame), 0, 1) : 0;
+  if (on > 0) {
+    const dark = light ? darkness(light.c1) : 0, amp = clamp(at(p.twinkle, frame), 0, 1);
+    for (const l of p.lights) {
+      const {glow, cores} = fairyLit(l.bulbs, u, on, amp, dark);
+      s += `<g transform="${placeOf(l)}"><g style="mix-blend-mode:screen">${glow}</g>${cores}</g>`;
     }
   }
   const b = p.candle ? clamp(at(p.burn, frame), 0, 1) : 0;
