@@ -218,20 +218,21 @@ const stickerSheet = `<g><rect width="380" height="500" rx="14" fill="#fbfbfd"/>
   ${star(90, 90, 52, '#f6c443')}${heart(250, 96, 1.5, '#ef6f9c')}${star(280, 250, 40, '#7fc7ee')}${heart(100, 250, 1.2, '#b58be0')}
   <g fill="none" stroke-linecap="round"><path d="M60 420 a70 70 0 0 1 140 0" stroke="#fff" stroke-width="52"/><path d="M60 420 a70 70 0 0 1 140 0" stroke="#ef6f6f" stroke-width="14"/><path d="M76 420 a54 54 0 0 1 108 0" stroke="#f6c443" stroke-width="14"/><path d="M92 420 a38 38 0 0 1 76 0" stroke="#7fc7ee" stroke-width="14"/></g>
   ${star(290, 400, 46, '#8fdcb4')}<path d="M0 0 L380 0 L130 500 L0 500Z" fill="#fff" opacity=".18"/></g>`;
-/** an instant photo of the woman and her daughter, drawn as the films draw them (both in skirts,
- *  the girl a child with pigtails); the picture shows through a hole in the white frame (even-odd), not a clip */
+/** an instant photo of the family, drawn as the films draw them: him (his tufts), the woman and
+ *  their daughter (both in skirts, the girl a child with pigtails); the picture shows through a hole
+ *  in the white frame (even-odd), not a clip */
 /** one of the films' stick figures standing in a photo, its head's middle at cx, cy; drawn at one
  *  scale for both (a grown-up's head 44 across), so a child is smaller with the same lines */
-const posed = (cx: number, cy: number, o: {hair: 'long' | 'pigtails' | 'tufts'; skirt?: boolean; child?: boolean}, mood: 'smile' | 'neutral' = 'smile') => {
+const posed = (cx: number, cy: number, o: {hair: 'long' | 'pigtails' | 'tufts'; skirt?: boolean; child?: boolean}, mood: 'smile' | 'neutral' = 'smile', headW = 44) => {
   const items = stick({x: 0, y: 0, s: 1, ...o, mood, pose: 'stand'});
   const head = getBoundingBox(stick({x: 0, y: 0, s: 1, child: o.child, hair: 'none', mood, pose: 'stand'}).find((it) => it.d)!.d!);
   const adult = getBoundingBox(stick({x: 0, y: 0, s: 1, hair: 'none', mood, pose: 'stand'}).find((it) => it.d)!.d!);
-  const k = 44 / (adult.x2 - adult.x1);
+  const k = headW / (adult.x2 - adult.x1);
   return `<g transform="translate(${cx} ${cy}) scale(${k.toFixed(4)}) translate(${(-(head.x1 + head.x2) / 2).toFixed(2)} ${(-(head.y1 + head.y2) / 2).toFixed(2)})">${drawn(items)}</g>`;
 };
 const photo = `<g><rect width="204" height="244" rx="5" fill="#fbfaf7"/><rect width="204" height="244" rx="5" fill="none" stroke="#d9d5cc" stroke-width="1.5"/>
   <rect x="15" y="15" width="174" height="170" fill="#cfe3ee"/><path d="M15 150 q50 -26 90 -8 q44 16 84 -10 v53 h-174Z" fill="#bcd9b4"/>
-  ${posed(70, 82, {hair: 'long', skirt: true})}${posed(134, 112, {hair: 'pigtails', skirt: true, child: true})}
+  ${posed(52, 74, {hair: 'tufts'}, 'smile', 32)}${posed(102, 76, {hair: 'long', skirt: true}, 'smile', 32)}${posed(150, 98, {hair: 'pigtails', skirt: true, child: true}, 'smile', 32)}
   <path d="M0 5 Q0 0 5 0 H199 Q204 0 204 5 V239 Q204 244 199 244 H5 Q0 244 0 239Z M15 15 V185 H189 V15Z" fill="#fbfaf7" fill-rule="evenodd"/>
   <rect x="15" y="15" width="174" height="170" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
   <path d="M102 222 c-22 -14 -12 -30 0 -18 c12 -12 22 4 0 18Z" fill="#d2463c"/>
