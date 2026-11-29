@@ -1,0 +1,19 @@
+# Backlog
+
+Ideas agreed as worth keeping but not scheduled. Each is a mockup first (`npm run mockups`), then a build.
+
+## Ambient life on the desk (mockup section 5)
+
+Parked on 2026-11-27. The candle and the moth were picked for mocking up now; these were not:
+
+- **Desk clock or watch** whose hands move with the story's time. *Built 2026-11-29: `watch` / `pocket-watch` desk objects (src/book/watch.ts), `ambient.watch` (time, seconds; a step's `time` swings the hands forward), in the sandbox.*
+- **Phone notification**: the screen lights up on a story beat, then dims. Needs the phone on the desk (`props`).
+- **Dust motes** drifting through the light pool in the lamp and dawn moods.
+- **Cloud shadow or lamp flicker**: a slow shadow crossing the desk, or the desk lamp dipping for a moment.
+- **Draught**: a page corner or a loose sheet lifting slightly.
+- **Coffee going down**: the level in the mug drops across the film and a new ring is left on the notes. Needs the mug on the desk.
+
+Rules that apply to all of them (already decided):
+
+- An effect is anchored to its object on that desk and left out when the object is not there (desks can be shuffled with `propSeed`).
+- Every knob is a property with a sensible default; nothing changes in one frame; shadows follow the mood light.
