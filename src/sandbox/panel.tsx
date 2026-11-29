@@ -11,6 +11,7 @@ import {DESK_TOPS} from '../book/deskTops';
 import {PROP_LIBRARY, type PropId} from '../book/props';
 import {clone, labelOf, type Entry, type P} from './model';
 import {LINKS} from './links';
+import {Picker} from './picker';
 
 /* ---------------- the schema, as JSON Schema ---------------- */
 
@@ -251,8 +252,8 @@ export const Panel: React.FC<PanelProps> = (props) => {
         if (!hit(key, n)) return null;
         return <Row label={labelFor(path, key)} n={n} wide key={path.join('.')}><div className="tags">
           {(list as string[]).map((v, i) => <span className="tag" key={v + i}>{v}<button onClick={() => set((d) => { (get(d, path) as unknown[]).splice(i, 1); })} aria-label={`remove ${v}`}>✕</button></span>)}
-          <select className="addtag" value="" onChange={(e) => { const v = e.target.value; if (v) set((d) => { (get(d, path) as unknown[]).push(v); }); }}>
-            <option value="">+ add</option>{it.enum.filter((v) => !(list as string[]).includes(v)).map((v) => <option key={v}>{v}</option>)}</select></div></Row>;
+          <Picker small placeholder="+ add (type to find)" onPick={(v) => set((d) => { (get(d, path) as unknown[]).push(v); })}
+            groups={[{items: (it.enum as string[]).filter((v) => !(list as string[]).includes(v)).map((v) => ({value: v, label: v}))}]} /></div></Row>;
       }
       const items = list.map((v, i) => {
         const lab = isUnion(it) ? (v as Record<string, unknown>)[discOf(it)!] : (v as Record<string, unknown>).text ?? (v as Record<string, unknown>).character ?? `#${i + 1}`;
@@ -380,12 +381,10 @@ export const Panel: React.FC<PanelProps> = (props) => {
         <div className="field"><span>Order</span><div className="sl"><button className="btn sm" disabled={props.sceneLocked} onClick={() => props.restack(sel.i, -1)}>▼ Send back</button>
           <button className="btn sm" disabled={props.sceneLocked} onClick={() => props.restack(sel.i, 1)}>▲ Bring forward</button></div></div></div>}
       {groups}
-      <select className="add" value="" onChange={(e) => { if (e.target.value) props.addEntry(e.target.value as PropId); }}>
-        <option value="">+ Add object…</option>
-        {(['own', 'sheets', 'other'] as const).map((g) => <optgroup key={g} label={g === 'own' ? `From the ${p.desk.desk} desk` : g === 'sheets' ? 'Sheets' : 'From other desks'}>
-          {PROP_LIBRARY.filter((it) => (g === 'sheets' ? it.kind === 'sheet' : it.kind !== 'sheet' && (g === 'own') === it.desks.includes(p.desk.desk)))
-            .map((it) => <option key={it.id} value={it.id}>{labelOf(it.id)}</option>)}</optgroup>)}
-      </select>
+      <Picker placeholder="+ Add object… (type to find)" onPick={(v) => props.addEntry(v as PropId)}
+        groups={(['own', 'sheets', 'other'] as const).map((g) => ({label: g === 'own' ? `From the ${p.desk.desk} desk` : g === 'sheets' ? 'Sheets' : 'From other desks',
+          items: PROP_LIBRARY.filter((it) => (g === 'sheets' ? it.kind === 'sheet' : it.kind !== 'sheet' && (g === 'own') === it.desks.includes(p.desk.desk)))
+            .map((it) => ({value: it.id, label: labelOf(it.id)}))}))} />
     </>;
   };
   const deskBody = () => {

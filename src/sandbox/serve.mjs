@@ -5,6 +5,7 @@
 //
 //   npm run sandbox                 http://localhost:3210
 //   PORT=4000 npm run sandbox       another port
+//   NO_OPEN=1 npm run sandbox       do not open the page in the browser (it opens once the first build is ready)
 //   SANDBOX_ONCE=1 OUT_DIR=/tmp/x   build once, no watching or reloading (for long headless checks)
 //
 // Saved scenes: the page's "Save scene" writes scenes/<name>.json in the repo root ({name, savedAt,
@@ -15,6 +16,7 @@
 // (src/sandbox/scene-cli.ts), then open http://localhost:3210/#scene=<name>; #code=ps1:... opens a code. /api/scenes lists them, GET/PUT/DELETE /api/scenes/<name> reads, writes
 // (answers {exists: true} and writes nothing if it exists, unless ?overwrite=1) and deletes one. Names are a-z, 0-9 and dashes only.
 import * as esbuild from 'esbuild';
+import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync} from 'node:fs';
 import {dirname, extname, join, normalize} from 'node:path';
@@ -29,6 +31,21 @@ const SCENES = process.env.SCENES_DIR || join(ROOT, 'scenes');
 const PORT = Number(process.env.PORT || 3210);
 mkdirSync(OUT, {recursive: true});
 
+/** open the page in the default browser once: when the server listens and the first build is ready
+ *  (so it never opens on a missing bundle); not with NO_OPEN=1 or a one-off build */
+let listening = false, built = false, opened = false;
+const openPage = () => {
+  if (opened || !listening || !built || ONCE || process.env.NO_OPEN) return;
+  opened = true;
+  const url = `http://localhost:${PORT}`;
+  const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  try {
+    const p = spawn(cmd, args, {stdio: 'ignore', detached: true});
+    p.on('error', () => console.log(`sandbox: could not open a browser; open ${url}`));
+    p.unref();
+  } catch { console.log(`sandbox: could not open a browser; open ${url}`); }
+};
+
 /** pages waiting to be told to reload */
 const clients = new Set();
 const reload = {
@@ -38,6 +55,7 @@ const reload = {
       const n = r.errors.length;
       console.log(n ? `sandbox: build failed (${n} error${n > 1 ? 's' : ''})` : `sandbox: built ${new Date().toLocaleTimeString()}`);
       if (!n) for (const c of clients) c.write('data: reload\n\n');
+      if (!n) { built = true; openPage(); }
     });
   },
 };
@@ -126,7 +144,7 @@ const server = createServer((req, res) => {
   res.writeHead(404, {'Content-Type': 'text/plain'});
   res.end('not found');
 });
-server.listen(PORT, () => console.log(`sandbox: open http://localhost:${PORT}  (Ctrl+C to stop)`));
+server.listen(PORT, () => { console.log(`sandbox: open http://localhost:${PORT}  (Ctrl+C to stop)`); listening = true; openPage(); });
 const stop = async () => { await ctx.dispose().catch(() => {}); server.close(); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
