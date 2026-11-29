@@ -1764,7 +1764,7 @@ function buildXmas() {
       dark += `<path d="${band(s, s + 5.4, W / 2 + 1, W * 0.16)}" fill="#000" opacity="${(0.04 + 0.34 * Math.max(0, -d)).toFixed(3)}"/>` +
         `<path d="${band(s, s + 5.4, -W * 0.16, -W / 2 - 1)}" fill="#000" opacity="${(0.04 + 0.34 * Math.max(0, d)).toFixed(3)}"/>`;
     }
-    // a line along the tube, nearer the side that faces the light
+    // a line along the tube (k: how far off its middle, towards the light's side; 0 = down the middle)
     const along = (w, k, c, op) => {
       const pl = [];
       for (let s = -W; s <= path.len + W; s += 3) { const p = path.at(s), q = k * W * dot(s); pl.push([p.x + p.ty * q, p.y - p.tx * q]); }
@@ -1772,7 +1772,7 @@ function buildXmas() {
     };
     const art = `<defs><clipPath id="${cid}"><path d="${outline}"/></clipPath>${g.defs.join('')}</defs>
       <path d="${outline}" fill="#fbf6ee"/>
-      <g clip-path="url(#${cid})">${stripes}<g filter="url(#x3-b2)">${dark}</g>${along(W * 0.34, 0.2, '#fff', 0.2)}${along(W * 0.13, 0.24, '#fff', 0.7)}</g>
+      <g clip-path="url(#${cid})">${stripes}<g filter="url(#x3-b2)">${dark}</g>${along(W * 0.34, 0, '#fff', 0.2)}${along(W * 0.13, 0, '#fff', 0.7)}</g>
       <path d="${outline}" fill="none" stroke="${edge}" stroke-opacity=".4" stroke-width="1.2"/><path d="${outline}" fill="none" stroke="${g.lite(70)}" stroke-width="1.8"/>`;
     return {art, sil: `<path d="${outline}"/>`, cast: [6, 9, 6, 0.36], contact: [1.6, 2.4, 2, 0.5]};
   };
@@ -1799,7 +1799,7 @@ function buildXmas() {
     const bowSil = `<path d="${lp.outer}"/><path d="${rp.outer}"/><path d="${lt}"/><path d="${rt}"/>${knot}/>`;
     const bow = `<path d="${lt}" fill="${rib}"/><path d="${rt}" fill="${rib}"/><path d="${lt}" fill="${shadeB}"/><path d="${rt}" fill="${shadeB}"/>
       <path d="${lp.outer}" fill="${rib}"/><path d="${rp.outer}" fill="${rib}"/>
-      <path d="${lp.inner}" fill="${rd}"/><path d="${rp.inner}" fill="${rd}"/><path d="${lp.inner}" fill="#000" opacity=".3"/><path d="${rp.inner}" fill="#000" opacity=".3"/>
+      <path d="${lp.inner}" fill="${mix(rm, rd, 0.55)}"/><path d="${rp.inner}" fill="${mix(rm, rd, 0.55)}"/><path d="${lp.inner}" fill="${g.rad(0, 0, 50, [[0, '#000', 0.28], [0.6, '#000', 0.08], [1, '#000', 0]])}"/><path d="${rp.inner}" fill="${g.rad(0, 0, 50, [[0, '#000', 0.28], [0.6, '#000', 0.08], [1, '#000', 0]])}"/>
       <path d="${lp.outer}" fill="${liteB}" opacity=".7"/><path d="${rp.outer}" fill="${liteB}" opacity=".7"/>
       <path d="${lp.outer}" fill="none" stroke="${rd}" stroke-opacity=".55" stroke-width="1"/><path d="${rp.outer}" fill="none" stroke="${rd}" stroke-opacity=".55" stroke-width="1"/>
       <path d="${lp.outer}" fill="none" stroke="${shadeB}" stroke-width="2.4"/><path d="${rp.outer}" fill="none" stroke="${shadeB}" stroke-width="2.4"/>
@@ -1807,8 +1807,9 @@ function buildXmas() {
       ${knot} fill="${rib}"/>${knot} fill="${shadeB}"/>${knot} fill="${liteB}" opacity=".6"/>${knot} fill="none" stroke="${rd}" stroke-opacity=".5" stroke-width="1"/>${knot} fill="none" stroke="${liteB}" stroke-width="2"/>`;
     // the wrapping paper folded at each corner: a crease and its lit side
     const crease = (sx, sy) => {
-      const x = sx * hw, y = sy * hh, d = `M${x} ${y} L${f1(x - sx * 17)} ${f1(y - sy * 15)}`;
-      return `<path d="${d}" stroke="#000" stroke-opacity=".2" stroke-width="1.3" fill="none"/>` + dsk(rot, -0.9, -0.9, `<path d="${d}" stroke="#fff" stroke-opacity=".3" stroke-width="1" fill="none"/>`);
+      const x = sx * (hw - 3), y = sy * (hh - 3), d = `M${x} ${y} L${f1(x - sx * 15)} ${f1(y - sy * 13)}`;
+      const [ox, oy] = toLoc(rot, -0.9, -0.9), dl = `M${f1(x + ox * 0.5 - sx * 2)} ${f1(y + oy * 0.5 - sy * 2)} L${f1(x - sx * 15 + ox)} ${f1(y - sy * 13 + oy)}`;
+      return `<path d="${d}" stroke="#000" stroke-opacity=".2" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="${dl}" stroke="#fff" stroke-opacity=".3" stroke-width="1" stroke-linecap="round" fill="none"/>`;
     };
     const art = `${g.out()}
       <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3" fill="${paper}"/>
@@ -1817,8 +1818,9 @@ function buildXmas() {
       <g fill="${rib}">${bands}</g>
       <path d="M${-hw} ${-rw} H${hw} M${-rw} ${-hh} V${hh} M${-hw} ${rw} H${hw} M${rw} ${-hh} V${hh}" stroke="${rd}" stroke-opacity=".35" stroke-width="1"/>
       <g fill="${shadeB}">${bands}</g><g fill="${liteB}" opacity=".55">${bands}</g>
-      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3" fill="none" stroke="${shadeB}" stroke-width="3"/>
-      <rect x="${-hw + 0.8}" y="${-hh + 0.8}" width="${2 * hw - 1.6}" height="${2 * hh - 1.6}" rx="3" fill="none" stroke="${liteB}" stroke-width="2"/>
+      ${dsk(rot, 1.6, 1.6, `<rect x="${-hw + 2}" y="${-hh + 2}" width="${2 * hw - 4}" height="${2 * hh - 4}" rx="2" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.2"/>`)}
+      ${dsk(rot, -1.6, -1.6, `<rect x="${-hw + 2}" y="${-hh + 2}" width="${2 * hw - 4}" height="${2 * hh - 4}" rx="2" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2.2"/>`)}
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3" fill="none" stroke="${mix(pd, '#000000', 0.35)}" stroke-opacity=".75" stroke-width="1.4"/>
       ${dsk(rot, 3.2, 4.6, `<g fill="#000" opacity=".34" filter="url(#x3-b4)">${bowSil}</g>`)}${bow}`;
     return {art, sil: `<rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3"/>`, cast: [11, 16, 9, 0.38], contact: [2, 3, 2, 0.5]};
   };
@@ -1868,31 +1870,48 @@ function buildXmas() {
       const hull = T(['M', 0, y0], ...left, ['L', 0, y1], ...right.reverse(), ['Z']);
       const shadeC = gc.lin([[0, '#000', 0], [0.4, '#000', 0], [1, '#000', 0.36]], 40), liteC = gc.lin([[0, '#fff', 0.4], [0.4, '#fff', 0], [1, '#fff', 0]], 40);
       const cd = ['#5a3519', '#a06b3a', '#d6a066'], scales = [];
-      // the scales grow round the cone in spirals (each the golden angle round from the last); only the
-      // ones on the side facing up are seen, drawn back to front, flatter and darker towards its sides
+      // the scales' tips as a pine cone shows them: diamonds in two crossing spirals (rows offset by half
+      // a scale, twisting along the cone), each a raised woody face with a dark knob in its middle and a
+      // deep dark gap round it; only the ones on the side facing up are seen, drawn back to front,
+      // squeezed and darker towards the cone's sides, smaller towards both ends
+      const ROWS = 11, AROUND = 8, L0 = y0 + 2, L1 = y1 - 2, dT = (L1 - L0) / ROWS, dTh = (2 * Math.PI) / AROUND;
+      const at2 = (yy, th) => { const w = prof(clamp(yy, y0, y1)); return [w * Math.sin(th), yy - 1.2 * w * (1 - Math.cos(th)) * 0.12]; };
       const sc = [];
-      for (let i = 0; i < 90; i++) {
-        const y = y0 + 5 + (y1 - y0 - 10) * (i / 89), th = i * 2.39996 + 0.4, c = Math.cos(th);
-        if (c < -0.15) continue;
-        const w0 = prof(y); if (w0 < 3) continue;
-        const cx = w0 * Math.sin(th) * 0.92, fore = clamp(0.35 + 0.65 * c, 0, 1), jit = hash(i * 7 + 3) - 0.5;
-        sc.push({y, cx, fore, c, ws: (7.5 + 0.4 * w0) * (0.55 + 0.45 * fore) * (1 + 0.14 * jit), hs: (10.5 + 0.2 * w0) * (1 + 0.12 * hash(i * 13 + 1)), tw: jit * 14});
+      for (let k = 0; k <= ROWS; k++) for (let m = 0; m < AROUND; m++) {
+        const yy = L0 + k * dT, th = (m + (k % 2) * 0.5) * dTh + yy * 0.022; // the spiral's twist
+        const c = Math.cos(th); if (c < -0.05) continue;
+        if (prof(yy) < 4) continue;
+        sc.push({yy, th, c, j: hash(k * 31 + m)});
       }
       sc.sort((a, b) => a.c - b.c);
       for (const q of sc) {
-        const vx = q.cx * Math.cos(rad(ca)) - (q.y - 0.42 * CL) * Math.sin(rad(ca)), vy = q.cx * Math.sin(rad(ca)) + (q.y - 0.42 * CL) * Math.cos(rad(ca));
-        const lit = clamp(0.5 + 0.45 * facing(rot, vx / (Math.hypot(vx, vy) || 1), vy / (Math.hypot(vx, vy) || 1)), 0, 1);
-        const t = clamp(0.05 + 0.75 * q.fore * lit + 0.2 * q.fore, 0, 1);
-        const base = t < 0.5 ? mix(cd[0], cd[1], t * 2) : mix(cd[1], cd[2], (t - 0.5) * 2);
-        // a scale: a rounded woody lip pointing down the cone (towards its base), a little twisted
-        const w = q.ws / 2, h = q.hs, X = q.cx, Y = q.y, k = Math.tan(rad(q.tw)) * 0.4;
-        const P = (dx, dy) => [X + dx + k * dy, Y + dy];
-        const [ax, ay] = P(-w, -h * 0.35), [bx, by] = P(w, -h * 0.35), [tx, ty] = P(0, h * 0.62), [lx2, ly2] = P(-w * 1.05, h * 0.3), [rx2, ry2] = P(w * 1.05, h * 0.3);
-        const d = T(['M', ax, ay], ['Q', lx2, ly2, tx, ty], ['Q', rx2, ry2, bx, by], ['Q', X, Y - h * 0.5, ax, ay], ['Z']);
-        const lip = T(['M', lx2 * 0.5 + ax * 0.5, ly2 * 0.5 + ay * 0.5 + h * 0.18], ['Q', lx2, ly2 + h * 0.08, tx, ty], ['Q', rx2, ry2 + h * 0.08, rx2 * 0.5 + bx * 0.5, ry2 * 0.5 + by * 0.5 + h * 0.18]);
-        scales.push(`<path d="${d}" fill="${base}"/>` +
-          `<path d="${lip}" fill="none" stroke="#1d0e06" stroke-opacity="${(0.6 + 0.3 * q.fore).toFixed(2)}" stroke-width="${(1.8 + 1.2 * q.fore).toFixed(2)}" transform="translate(${f1(-lx * 0.6)} ${f1(-ly * 0.6)})"/>` +
-          `<path d="${lip}" fill="none" stroke="#f0c78f" stroke-opacity="${(0.25 + 0.6 * lit * q.fore).toFixed(2)}" stroke-width="1.3"/>`);
+        const {yy, th, c} = q, fore = clamp(0.25 + 0.75 * c, 0, 1);
+        // the diamond's corners: along the cone (one row up and down) and round it (half a scale each side)
+        const corners = [at2(yy - dT, th), at2(yy, th + dTh * 0.5), at2(yy + dT, th), at2(yy, th - dTh * 0.5)];
+        const [mx, my] = at2(yy, th);
+        const shrink = (k) => corners.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k]);
+        // a diamond with only its corners softened (a fifth of each side), so it stays angular
+        const rounded = (pts) => { const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; let d = '';
+          pts.forEach((p, i) => { const a = at(p, pts[(i + 3) % 4], 0.2), b = at(p, pts[(i + 1) % 4], 0.2); d += `${i ? 'L' : 'M'}${f1(a[0])} ${f1(a[1])} Q${f1(p[0])} ${f1(p[1])} ${f1(b[0])} ${f1(b[1])} `; });
+          return d + 'Z'; };
+        const turnPts = (pts) => pts.map(([x, y]) => { const a = rad(ca); return [OX + x * Math.cos(a) - y * Math.sin(a), OY + x * Math.sin(a) + y * Math.cos(a)]; });
+        const vx = mx * Math.cos(rad(ca)) - (yy - 0.42 * CL) * Math.sin(rad(ca)), vy = mx * Math.sin(rad(ca)) + (yy - 0.42 * CL) * Math.cos(rad(ca));
+        const lit = clamp(0.5 + 0.5 * facing(rot, vx / (Math.hypot(vx, vy) || 1), vy / (Math.hypot(vx, vy) || 1)), 0, 1);
+        const t = clamp(0.1 + 0.55 * fore + 0.35 * fore * lit + (q.j - 0.5) * 0.12, 0, 1);
+        const face = t < 0.5 ? mix('#3e2410', '#8a5a2e', t * 2) : mix('#8a5a2e', '#c99260', (t - 0.5) * 2);
+        const top = mix(face, '#e2b27a', 0.45 * lit * fore), edge = mix(face, '#2a170b', 0.55);
+        // the plate (its dark rim the gap to its neighbours), its face, the lit lip on the light's side
+        // (the half of the plate between its middle and the corner nearest the light), and a short
+        // dark ridge across its middle
+        const outer = turnPts(shrink(0.94)), body = turnPts(shrink(0.8));
+        const cs = shrink(0.8), near = cs.reduce((b, c, i) => ((c[0] - mx) * -lx + (c[1] - my) * -ly) * 0 + (i === 0 ? 1 : 0) ? b : b, 0);
+        void near;
+        const lip = turnPts([cs[0], cs[1], [mx + (cs[1][0] - mx) * 0.15, my], [mx + (cs[3][0] - mx) * 0.15, my], cs[3]]);
+        const ridge = turnPts([[mx + (cs[3][0] - mx) * 0.55, my + 0.6], [mx + (cs[1][0] - mx) * 0.55, my + 0.6]]);
+        scales.push(`<path d="${rounded(outer)}" fill="${edge}"/>` +
+          `<path d="${rounded(body)}" fill="${face}"/>` +
+          `<path d="M${lip.map(([x, y]) => `${f1(x)} ${f1(y)}`).join(' L')}Z" fill="${top}" opacity="${(0.35 + 0.45 * fore * lit).toFixed(2)}"/>` +
+          `<path d="M${f1(ridge[0][0])} ${f1(ridge[0][1])} L${f1(ridge[1][0])} ${f1(ridge[1][1])}" stroke="#24130a" stroke-opacity="${(0.4 + 0.4 * fore).toFixed(2)}" stroke-width="${(0.9 + 0.8 * fore).toFixed(2)}" stroke-linecap="round"/>`);
       }
       cone = `<path d="M${f1(stemX(0.34))} ${f1(stemY(0.34))} L${OX} ${OY}" stroke="#5b3a22" stroke-width="4" stroke-linecap="round"/>${gc.out()}` +
         dsk(rot, 4.5, 6.5, `<path d="${hull}" fill="#1a1008" opacity=".42" filter="url(#x3-b4)"/>`) +
@@ -1992,7 +2011,9 @@ function buildXmas() {
     const t0 = path.at(0), pa = Math.atan2(t0.ty, t0.tx) * 180 / Math.PI, pk = `translate(${f1(t0.x - t0.tx * 31)} ${f1(t0.y - t0.ty * 31)}) rotate(${f1(pa)})`;
     const pack = `<g transform="${pk}"><rect x="-30" y="-17" width="60" height="34" rx="7" fill="${g.lin([[0, '#f5f0e6'], [0.5, '#d9d3c5'], [1, '#aaa392']], 40, pa)}"/>
       <rect x="-30" y="-17" width="60" height="34" rx="7" fill="${g.shade(40, pa)}"/><path d="M-12 -17 V17" stroke="#7d7767" stroke-opacity=".5" stroke-width="1.2"/>
-      <rect x="-5" y="-4" width="20" height="8" rx="4" fill="#6c6759" opacity=".6"/><rect x="2" y="-3" width="9" height="6" rx="3" fill="#f2eee4"/>
+      <rect x="-5" y="-4" width="20" height="8" rx="4" fill="#6c6759" opacity=".6"/><rect class="sw" x="6" y="-3" width="8" height="6" rx="3" fill="#f2eee4"/>
+      <text x="-9" y="1.9" font-family="Arial, Helvetica, sans-serif" font-size="5.2" font-weight="700" text-anchor="end" fill="#5e594c">OFF</text>
+      <text x="19" y="1.9" font-family="Arial, Helvetica, sans-serif" font-size="5.2" font-weight="700" text-anchor="start" fill="#5e594c">ON</text>
       <rect x="-29.2" y="-16.2" width="58.4" height="32.4" rx="6.6" fill="none" stroke="${g.lite(40, pa)}" stroke-width="1.8"/><rect x="26" y="-5" width="6" height="10" rx="2" fill="#27382c"/></g>`;
     const art = `<defs>${defs}${g.defs.join('')}</defs>${pack}<path d="${wire}" fill="none" stroke="#1d4a2c" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${poly(hl)}" fill="none" stroke="#86bd93" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>${bulbs}`;
@@ -2040,6 +2061,8 @@ function buildXmas() {
     lvl += ((P.lights ? 1 : 0) - lvl) * k; amp += ((P.twinkle ? 1 : 0) - amp) * k;
     for (const key of KEYS) { vis[key] += ((P.shown[key] ? 1 : 0) - vis[key]) * k; for (const e of st.fx.querySelectorAll(`.o-${key}`)) e.setAttribute('opacity', vis[key].toFixed(4)); }
     for (const e of st.fxTop.querySelectorAll('.o-lights')) e.setAttribute('opacity', vis.lights.toFixed(4));
+    // the pack's switch slides between OFF and ON with the lights
+    for (const e of st.fx.querySelectorAll('.o-lights .sw')) e.setAttribute('x', (-4 + 10 * lvl).toFixed(3));
     // each bulb swells and dims on its own slow rhythm (a smoothed sine, never fully dark): a function of the clock only
     core.forEach((c, i) => {
       const per = 2.6 + 2.4 * hash(i + 3), x = 0.5 + 0.5 * Math.sin(2 * Math.PI * clock / per + hash(i + 9) * 6.283), w = 0.22 + 0.78 * x * x * (3 - 2 * x), b = lvl * (1 - amp * (1 - w));
