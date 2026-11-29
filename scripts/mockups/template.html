@@ -80,7 +80,7 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <h1>Book template: <em>animation lab</em></h1>
   <p>Everything the book template can do, and everything proposed for it, on the real desk scene with real Day One and Missing Piece drawings. Click a numbered step to play just that part, or "Play all steps" to run a section through. Rows marked with a property name are settings you can change. Rebuild this page any time with <code>npm run mockups</code>.</p>
   <nav>
-    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s6">6 Other surfaces</a>
+    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s6">6 Other surfaces</a>
   </nav>
 </header>
 
@@ -154,6 +154,14 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <div class="stage"></div>
   <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
   <p class="how">New drawing: there is no watch in the prop library yet, so this one is drawn here for the first time (a wristwatch and a pocket watch; a standing desk clock does not read from straight above). In the code it would be a desk object like the candle (<code>watch</code>, placed by name or dealt a free place, left out when there is none), with <code>kind</code>, <code>dial</code>, <code>strap</code>, <code>seconds</code> (<code>tick</code>, <code>sweep</code> or <code>off</code>) and <code>start</code>, the time it shows when the film begins (e.g. <code>'21:40'</code>). A story step can carry <code>time: '23:05'</code>: on that step the hands swing forward to it over <code>jump</code> seconds, easing in and out, always forwards (a time earlier than the one shown means the next day, so the hour hand goes round). Between marks the hands keep real time. Everything is a pure function of the frame number. The hands and the case cast their shadows on the dial and the desk, down-right with the light.</p>
+</section>
+
+<section id="s5c">
+  <h2><span class="n">5c</span> A phone that lights up on a story beat <span class="tag live">in the code</span></h2>
+  <p class="lead">The phone already on the office and teen desks, asleep until the story needs it: a text that changes things, a call that is missed, a reminder. It buzzes, its screen wakes with a message, and after a while it dims and goes dark again.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">The phone is the desk's own (<code>phone</code>, <code>phone-teen</code>, drawn from <code>src/book/props.ts</code>), so it is left out where there is none. In the code its screen would sleep by default (black glass) and wake on story marks or a count from a seed: <code>ambient.phone</code> with <code>marks</code> / <code>count</code> / <code>seed</code>, <code>message</code> (message, missed call, reminder), <code>buzz</code>, <code>glow</code> and <code>litFor</code> (frames). The clock on its lock screen shows the story's time, the same time as the watch, so the two agree when both lie on the desk. The lit screen is drawn over the mood light (it is a light, not lit by one); the phone's body and the sleeping glass stay under it, with their shadows following the light. Every change eases: the buzz rises and falls in two short pulses, the screen fades up and down.</p>
 </section>
 
 <section id="s6">
@@ -620,7 +628,7 @@ function arrange(theme, seed, want = new Set(), drop = new Set(), alt = {}) {
   const spec = {propSeed: seed, propsOn: [...want], propsOff: [...drop], propOptions: alt};
   return {used: REAL.arrangeProps(theme, seed, spec.propsOn, spec.propsOff).spots.map((s) => s.id), svg: REAL.propsSVG(theme, spec)};
 }
-let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null;
+let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null, PHONE_SHOT = null;
 function buildProps() {
   const root = document.getElementById('s3b');
   const state = {desk: 'walnut', cover: 'brown', material: 'leather', band: true, ribbon: true, paper: 'plain', seed: 1, want: new Set(), drop: new Set(), alt: {badge: 'man'}};
@@ -1296,6 +1304,111 @@ function buildWatch() {
   propRow(root, 'jump', [[1.6, 'quick (1.6 s)'], [3.2, 'slow (3.2 s)']], 1.6, (v) => { P.jump = v; again(1)(); });
 }
 
+/* ---------------- 5c. a phone that lights up on a story beat ---------------- */
+// The real phone of the office and teen desks (props.ts, drawn by the build with its shadows) lies
+// live over its desk drawn without it. On a beat it buzzes (two short pulses that shake it on the
+// desk), its screen wakes, a notification slides in, then after a while it dims and goes dark, as
+// a phone does. The lit screen gives off light: it and its glow on the desk are drawn over the mood
+// light (a dark room does not darken a screen); the phone's body and the black glass are under it.
+function buildPhone() {
+  const root = document.getElementById('s5c');
+  let D = 'office';
+  const st = makeStage(root.querySelector('.stage'), [{bg: SCENE.phones.office.bg, paper: 'plain'}]);
+  const L = st.layers[0], bgI = L.querySelector('.bgI');
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.calendar).render(1e9);
+  // the screen in the phone's own drawing (props.ts phone): x 12, y 12, 226 x 476, corners 30
+  const SCREEN = 'M42 12 H208 Q238 12 238 42 V458 Q238 488 208 488 H42 Q12 488 12 458 V42 Q12 12 42 12Z';
+  const TINT = {office: {grad: 'pr-screen', glow: '#9fc0ff'}, teen: {grad: 'pr-screenT', glow: '#f6b9dc'}};
+  const ICONS = {
+    message: ['#34c759', '<path d="M-9 -6 h18 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-9 l-6 5 v-5 h-3 a4 4 0 0 1 -4 -4 v-8 a4 4 0 0 1 4 -4Z" fill="#fff"/>'],
+    // a phone handset (the usual call glyph)
+    'missed call': ['#d2463c', '<path transform="translate(-10.2 -10.2) scale(.85)" fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>'],
+    reminder: ['#ff9f0a', '<path d="M0 -10 a7 7 0 0 1 7 7 v5 l3 3 h-20 l3 -3 v-5 a7 7 0 0 1 7 -7Z M-3 7 a3 3 0 0 0 6 0Z" fill="#fff"/>'],
+  };
+  const P = {message: 'message', buzz: true, glow: 0.35, litFor: 3.2, clock: true};
+  // the live phone (under the mood) and its lit screen (over it), both shaken by the buzz
+  const body = el('g', {}, st.fx), lit = el('g', {style: 'mix-blend-mode:normal'}, st.fxTop);
+  const glowG = el('g', {style: 'mix-blend-mode:screen'}, st.fxTop);
+  // the glass's sheen: a soft fade across the screen from the side that faces the light, worked
+  // out every frame from where the mood light is (in the phone's own coordinates: the gradient is
+  // used inside its transform)
+  el('defs', {}, st.fxTop).innerHTML = '<filter id="s5c-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60"/></filter>' +
+    '<linearGradient id="s5c-sheen" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".22" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".015"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+  const sheen = st.fxTop.querySelector('#s5c-sheen');
+  const aimSheen = (m) => {
+    const sp = SCENE.phones[D].spot, r = (at.rot * Math.PI) / 180;
+    let lx = m.x - sp.x, ly = m.y - sp.y; const n = Math.hypot(lx, ly) || 1; lx /= n; ly /= n;
+    // into the phone's own frame (turned back by its turn)
+    const ux = lx * Math.cos(r) + ly * Math.sin(r), uy = -lx * Math.sin(r) + ly * Math.cos(r);
+    sheen.setAttribute('x1', (125 + ux * 300).toFixed(2)); sheen.setAttribute('y1', (250 + uy * 300).toFixed(2));
+    sheen.setAttribute('x2', (125 - ux * 300).toFixed(2)); sheen.setAttribute('y2', (250 - uy * 300).toFixed(2));
+  };
+  let at = SCENE.phones.office.at, glass, screen, banner, glowE;
+  const setDesk = (d) => {
+    D = d; const ph = SCENE.phones[d]; at = ph.at;
+    bgI.setAttribute('href', ph.bg);
+    const tf = `translate(${at.x.toFixed(3)} ${at.y.toFixed(3)}) rotate(${at.rot})`;
+    // the black glass of a sleeping screen, over the drawing's lock screen
+    body.innerHTML = ph.svg + `<g transform="${tf}"><path class="glass" d="${SCREEN}" fill="#06080b"/><path d="${SCREEN}" fill="url(#s5c-sheen)"/><rect x="96" y="24" width="58" height="16" rx="8" fill="#05070a"/></g>`;
+    const [ic, glyph] = ICONS[P.message];
+    lit.innerHTML = `<g transform="${tf}"><g class="scr" opacity="0">
+      <path d="${SCREEN}" fill="url(#${TINT[d].grad})" stroke="url(#${TINT[d].grad})" stroke-width="2.4"/>
+      ${P.clock ? `<text x="125" y="130" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="300" fill="#fff" text-anchor="middle">21:40</text><rect x="86" y="146" width="78" height="7" rx="3.5" fill="#fff" opacity=".55"/>` : ''}
+      <g class="ban"><rect x="28" y="170" width="194" height="70" rx="16" fill="#fff" opacity=".24"/><g transform="translate(59 205)"><rect x="-17" y="-17" width="34" height="34" rx="9" fill="${ic}"/>${glyph}</g>
+        <rect x="88" y="190" width="96" height="9" rx="4.5" fill="#fff" opacity=".9"/><rect x="88" y="208" width="120" height="8" rx="4" fill="#fff" opacity=".55"/></g>
+      <g class="old"><rect x="28" y="252" width="194" height="70" rx="16" fill="#fff" opacity=".14"/><rect x="42" y="268" width="34" height="34" rx="9" fill="#4a8fd8"/><g transform="translate(59 285)"><rect x="-10" y="-7" width="20" height="14" rx="2.4" fill="#fff"/><path d="M-9 -5.5 L0 1.5 L9 -5.5" fill="none" stroke="#4a8fd8" stroke-width="1.8" stroke-linejoin="round"/></g><rect x="88" y="272" width="80" height="9" rx="4.5" fill="#fff" opacity=".7"/><rect x="88" y="290" width="110" height="8" rx="4" fill="#fff" opacity=".4"/></g>
+      <rect x="86" y="468" width="78" height="6" rx="3" fill="#fff" opacity=".55"/>
+      <path d="${SCREEN}" fill="url(#s5c-sheen)"/><rect x="96" y="24" width="58" height="16" rx="8" fill="#05070a"/></g></g>`;
+    screen = lit.querySelector('.scr'); banner = lit.querySelector('.ban'); glass = body.querySelector('.glass');
+    glowG.innerHTML = `<ellipse cx="${(ph.spot.x).toFixed(1)}" cy="${(ph.spot.y).toFixed(1)}" rx="360" ry="420" fill="${TINT[d].glow}" filter="url(#s5c-glow)" opacity="0"/>`;
+    glowE = glowG.firstChild;
+  };
+  setDesk('office');
+  // the beat: two buzzes, the screen waking with them, the message sliding in, a while lit, then
+  // dimming (as a phone does before it sleeps) and dark. Every change eases; the loop starts and
+  // ends dark and still.
+  const B0 = 1.0;
+  const pulse = (u, a) => { const k = (u - a) / 0.3; return k > 0 && k < 1 ? Math.sin(Math.PI * k) ** 2 : 0; };
+  const show = (u) => {
+    const env = P.buzz ? pulse(u, B0) + pulse(u, B0 + 0.45) : 0;
+    // a buzz moves the phone back and forth along its length, a little, without turning it; 15 times
+    // a second, so at 30 frames a second it sits at one end, then the other (a blur of motion, no
+    // in-between pose that would read as the phone bending)
+    const a = 1.4 * env * Math.sin(u * 2 * Math.PI * 15), r = (at.rot * Math.PI) / 180;
+    const shake = `translate(${(-Math.sin(r) * a).toFixed(4)} ${(Math.cos(r) * a).toFixed(4)})`;
+    body.setAttribute('transform', shake); lit.setAttribute('transform', shake);
+    const w0 = B0 + 0.05, dim = w0 + P.litFor;
+    const level = ease((u - w0) / 0.45) * (1 - 0.55 * ease((u - dim) / 0.4)) * (1 - ease((u - dim - 1.6) / 0.5));
+    screen.setAttribute('opacity', level.toFixed(4));
+    const k = ease((u - w0 - 0.2) / 0.45);
+    banner.setAttribute('transform', `translate(0 ${(-46 * (1 - k)).toFixed(3)})`); banner.setAttribute('opacity', k.toFixed(4));
+    glowE.setAttribute('opacity', (P.glow * level).toFixed(4));
+  };
+  let c0 = {...st.cam}, m0 = MOODS.lamp, mCur = MOODS.lamp;
+  const enter = () => { c0 = {...st.cam}; m0 = mCur; };
+  const frame = (u, cam, mood) => {
+    const e = ease(u / 1.4);
+    st.view(lerp(c0.cx, cam.cx, e), lerp(c0.cy, cam.cy, e), lerp(c0.w, cam.w, e));
+    mCur = moodMix(m0, mood, e); st.mood(mCur);
+    aimSheen(mCur); show(u);
+  };
+  const near = (w) => () => { const s = SCENE.phones[D].spot; return {cx: s.x + 200, cy: s.y, w}; };
+  const FULL = {cx: 0, cy: CY, w: VW0};
+  const SP = section('s5c', [
+    {label: 'A message arrives', dur: 9, loop: true, enter, caption: 'Close up, at the lamp: the phone buzzes twice, shaking a little on the desk, and its screen wakes with them. The message slides in at the top, above an older one. After a while the screen dims, as a phone does before it sleeps, then goes dark. Its look is the desk\'s own phone: the office one, or the teen\'s in its pastel case.', draw: (u) => frame(u, near(820)(), MOODS.lamp)},
+    {label: 'At night the screen lights the desk', dur: 9, loop: true, enter, caption: 'In a dark room the screen is the brightest thing on the desk: it stays bright while the room is dark, and throws a soft pool of its own colour round the phone, which fades with it.', draw: (u) => frame(u, near(1500)(), MOODS.night)},
+    {label: 'At the real framing', dur: 9, loop: true, enter, caption: 'The whole desk as a film frames it. A beat like this belongs to the story (a text that changes things, a call that is missed), so it may be noticed, but it should not pull the eye off the page for long.', draw: (u) => frame(u, FULL, MOODS.lamp)},
+  ]);
+  PHONE_SHOT = (d, msg) => { if (msg) P.message = msg; setDesk(d); };
+  const again = (i) => () => { setDesk(D); SP.go(i ?? SP.i, false); };
+  propRow(root, 'phone', [['office', "office desk's phone"], ['teen', "teen desk's phone, pastel case"]], 'office', (v) => { D = v; again()(); });
+  propRow(root, 'message', Object.keys(ICONS).map((k) => [k, k, ICONS[k][0]]), 'message', (v) => { P.message = v; again()(); });
+  propRow(root, 'buzz', [[true, 'on'], [false, 'off (silent)']], true, (v) => { P.buzz = v; again()(); });
+  propRow(root, 'glow', [[0, 'off'], [0.35, 'soft'], [0.7, 'strong']], 0.35, (v) => { P.glow = v; again()(); });
+  propRow(root, 'lit for', [[3.2, 'short (3 s)'], [4.5, 'long (4.5 s)']], 3.2, (v) => { P.litFor = v; again()(); });
+  propRow(root, 'clock on screen', [[true, "the story's time"], [false, 'none']], true, (v) => { P.clock = v; again()(); });
+}
+
 /* ---------------- 6. other surfaces ---------------- */
 function buildSurfaces() {
   const root = document.getElementById('s6');
@@ -1725,7 +1838,7 @@ function buildSurfaces() {
 /* ---------------- start ---------------- */
 (async () => {
   await Promise.all([document.fonts.load('700 60px Caveat'), document.fonts.load('500 60px Caveat')]);
-  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildWatch(); buildSurfaces();
+  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildSurfaces();
   for (const S of SECTIONS) { if (S.steps[0].enter) S.steps[0].enter(S); S.show(); }
   // #shot=s4,2,1.5 freezes one section at one step and time (for checking single frames)
   const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+)(;storm)?$/); // ...;win=shape[;storm] on a #shot of section 5
@@ -1734,6 +1847,8 @@ function buildSurfaces() {
   if (cm) CANDLE_SHOT(cm[1]);
   const wa = decodeURIComponent(location.hash).match(/;watch=([a-z ]+),([a-z]+),([a-z ]+)$/); // ...;watch=kind,dial,place on a #shot of section 5b
   if (wa) WATCH_SHOT(wa[1], wa[2], wa[3]);
+  const pd = decodeURIComponent(location.hash).match(/;phone=(office|teen)(?:,([a-z ]+))?$/); // ...;phone=teen[,missed call] on a #shot of section 5c
+  if (pd) PHONE_SHOT(pd[1], pd[2]);
   const sm = location.hash.match(/;move=([\w-]+)$/); // ...;move=riffle on a #shot of section 6
   if (sm) SURFACE_SHOT(sm[1]);
   const m = location.hash.match(/^#shot=(s\d\w?),(\d+),([\d.]+)(?:,(\d+))?/);

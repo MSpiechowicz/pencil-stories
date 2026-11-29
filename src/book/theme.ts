@@ -21,7 +21,8 @@ export type SceneSettings = PropsSpec & {desk?: DeskName; cover?: Cover; surface
 
 type Look = {desk: DeskName; cover: Required<Cover>; props: PropsSpec | null; surface?: Surface; place?: Place; top?: DeskTopChoice};
 const lookOf = (s: SceneSettings): Look => {
-  const props: PropsSpec = {props: s.props, propSeed: s.propSeed, propsOn: s.propsOn, propsOff: s.propsOff, propOptions: s.propOptions, ...(s.sheetsListed ? {sheetsListed: true} : {})};
+  const props: PropsSpec = {props: s.props, propSeed: s.propSeed, propsOn: s.propsOn, propsOff: s.propsOff, propOptions: s.propOptions, ...(s.sheetsListed ? {sheetsListed: true} : {}),
+    ...(s.liveProps?.length ? {liveProps: s.liveProps} : {})};
   const any = s.props !== undefined || s.propSeed !== undefined || s.propsOn !== undefined || s.propsOff !== undefined;
   return {
     desk: s.desk ?? 'walnut',

@@ -437,6 +437,7 @@ const ambientChange = {
   seed: num(1, 99, 1, 1, 'where in the step they happen'),
   watchTime: z.string().regex(TIME_OR_KEEP).describe("(new) the story's new time, HH:MM: the watch's hands swing forward to it as this move begins ('keep': no change) (default keep)").optional(),
   watchSwingFrames: numOpt(12, 300, 1, 48, '(new) frames the hands take to swing forward'),
+  phoneBeats: numOpt(0, 10, 1, 0, "(new) times the phone lights up during this step (needs the office or teen desk's phone); 0 = none"),
 };
 export const ambientSchema = z.object({
   steam: group(z.object({on: on('steam rising from the mug (if one is on the desk)'), strength: num(0.1, 2, 0.05, 1, '1 = the mockup\'s look')})),
@@ -464,6 +465,15 @@ export const ambientSchema = z.object({
   watch: group(z.object({
     time: z.string().regex(TIME).describe("the time the watch shows as the film begins, HH:MM or HH:MM:SS (needs the 'watch' or 'pocket-watch' object on the desk)").default('21:40'),
     seconds: choice(['tick', 'sweep', 'off'], 'tick', 'the second hand: ticks once a second, sweeps smoothly, or is left off'),
+  })),
+  phone: group(z.object({
+    on: on("the phone lights up on a story beat: it buzzes, its screen wakes with a message, then dims and goes dark (needs the 'phone' or 'phone-teen' object on the desk)"),
+    when: when(1, 10),
+    message: choice(['message', 'missed call', 'reminder'], 'message', 'what arrives'),
+    buzz: flag(true, 'it buzzes twice, moving a little on the desk'),
+    glow: num(0, 1, 0.05, 0.35, 'the pool of its light on the desk round it; 0 = none'),
+    litFrames: num(30, 600, 1, 96, 'frames the screen stays lit before it dims'),
+    clock: flag(true, "its lock screen shows the story's time (the watch's)"),
   })),
   change: z.discriminatedUnion('change', [
     z.object({change: z.literal('none')}),

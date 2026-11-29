@@ -3,7 +3,7 @@
 // never frozen. Steam from the mug, pencil shavings that drop from the desk pencil's tip and pile up,
 // light through a window with rain on the glass and lightning, a burning tea light that becomes the
 // mood light's source, a moth that crosses once round its flame, and the hands of a watch lying on
-// the desk, keeping the story's time (watch.ts).
+// the desk, keeping the story's time (watch.ts), and a phone that lights up on a story beat (phone.ts).
 // - Every effect follows its object: the steam rises from wherever the mug lies on this desk, the
 //   shavings fall from wherever the desk pencil's tip is, the flame burns in the tea light, all
 //   read from the same layout the desk is drawn from (theme.ts deskLayout). An effect whose object
@@ -21,6 +21,8 @@ import {PICTURE, pencilTip, type Placed} from './props';
 import {deskLayout, type SceneSettings} from './theme';
 import type {Schedule} from './timeline';
 import {minutesOf, watchHands, type WatchOnDesk} from './watch';
+import {PHONE_C, PHONE_IDS, PHONE_TINT, beatAt, beatFrames, lightIn, litScreen, type PhoneBeat, type PhoneMessage} from './phone';
+import {drawSpotLit, type PropId} from './props';
 
 /* ---------------- settings ---------------- */
 
@@ -72,6 +74,14 @@ export type Ambient = {
    *  (default 48), always forwards (an earlier time is the next day round the dial). Between marks
    *  the hands keep real time. */
   watch?: {time?: string; seconds?: 'tick' | 'sweep' | 'off'; jump?: number};
+  /** the phone on the desk (the office's 'phone' or the teen's 'phone-teen') lights up: on `marks`
+   *  or `count` times (default 1) from `seed`, over the film or the step it is set on. It buzzes
+   *  twice (`buzz`, default true), its screen wakes with a `message` sliding in ('message', the
+   *  default; 'missed call'; 'reminder'), stays lit `lit` frames (default 96), dims and goes dark.
+   *  The lit screen throws a pool of its light round the phone (`glow`, default 0.35; 0 = none);
+   *  its lock screen shows the story's time (the watch's, see `watch`) unless `clock` is false.
+   *  Beats never overlap. Without it the phone's screen is asleep (black glass). */
+  phone?: Moments & {message?: PhoneMessage; buzz?: boolean; glow?: number; lit?: number; clock?: boolean};
 };
 
 const LEVEL = {fade: 60, window: 0.16, rain: {light: 0.34, medium: 0.6, heavy: 1} as Record<RainName, number>};
@@ -129,6 +139,9 @@ export type AmbientPlan = {
   /** the watches on the desk, and the story's time: minutes past midnight at frame 0, and each
    *  swing forward (from frame `a`, over `frames`, by `by` minutes) */
   watches: WatchOnDesk[]; time: {start: number; jumps: {a: number; frames: number; by: number}[]};
+  /** the phones on the desk (each where it lies, by its middle as props.ts lays it, and its drawing's
+   *  origin) and their beats; a phone with beats is drawn every frame (it buzzes) */
+  phones: {id: string; mid: {x: number; y: number}; x: number; y: number; rot: number; scale: number}[]; beats: PhoneBeat[];
 };
 type FilmLike = SceneSettings & {S: Schedule; total: number; ambient?: Ambient};
 /** is a watch asked for on this desk? (it is never dealt by a shuffle: only by name) */
@@ -281,13 +294,30 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
     if (by > 0.5) jumps.push({a: st.start, frames, by});
   }
 
+  // the phone: its beats, film-wide and each step's own, never two at once
+  const phones = objects.filter((o) => PHONE_IDS.includes(o.id)).map((o) => {
+    const a = (o.rot * Math.PI) / 180, k = o.scale ?? 1, cx = PHONE_C[0] * k, cy = PHONE_C[1] * k;
+    return {id: o.id, mid: {x: o.x + cx * Math.cos(a) - cy * Math.sin(a), y: o.y + cx * Math.sin(a) + cy * Math.cos(a)}, x: o.x, y: o.y, rot: o.rot, scale: k};
+  });
+  const beats: PhoneBeat[] = [];
+  const phoneSets = [...(F.phone ? [{m: F.phone, a: 30, b: total - 30}] : []), ...steps.filter((s) => s.ambient.phone).map((s) => ({m: s.ambient.phone!, a: s.start, b: s.end}))];
+  if (phones.length) phoneSets.forEach(({m, a, b}, si) => {
+    const beat = {message: m.message ?? 'message', buzz: m.buzz ?? true, glow: m.glow ?? 0.35, lit: Math.max(30, m.lit ?? 96), clock: m.clock ?? true} as const;
+    for (const f of momentsOf(S, m, a, Math.max(a, b - 60), 1, 307 + si, b)) {
+      const nb = {f, ...beat};
+      if (beats.some((q) => f < q.f + beatFrames(q) && q.f < f + beatFrames(nb))) continue;
+      beats.push(nb);
+    }
+  });
+  beats.sort((p, q) => p.f - q.f);
+
   const place = winSet ? (typeof winSet.at === 'object' ? {angle: 0, size: 1, skew: -14, mirror: false, ...winSet.at} : WINDOWS[winSet.at ?? 'top left']) : null;
   return {
     steam, win, rain, burn, winColor,
     mug: mugO ? {x: mugO.x, y: mugO.y} : null, tip, candle: candleO ? {x: candleO.x, y: candleO.y} : null,
     curls, strikes, flights,
     window: place && winSet ? {place, shape: winSet.shape ?? 'four panes', seed: winSet.seed ?? 23} : null,
-    watches, time: {start, jumps},
+    watches, time: {start, jumps}, phones, beats,
   };
 };
 
@@ -331,6 +361,7 @@ export const AMBIENT_DEFS = `
   <filter id="amb-steam" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="amb-win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
   <filter id="amb-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="amb-phone" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60"/></filter>
   <filter id="amb-hand" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
   <filter id="amb-drop" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>
   <filter id="amb-cast" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer></filter>
@@ -364,9 +395,22 @@ const curlAt = (c: Curl, tip: {x: number; y: number}, k: number, turn: number) =
 export const watchTime = (p: AmbientPlan, frame: number) =>
   p.time.start + frame / 1800 + p.time.jumps.reduce((v, j) => v + j.by * ease((frame - j.a) / j.frames), 0);
 
-/** on the desk, under the pages: the shavings, the tea light's flame and the watch's hands */
-export const ambientDesk = (p: AmbientPlan, frame: number, turn: number): string => {
+/** the beat under way at a frame (or null) */
+const beatNow = (p: AmbientPlan, frame: number) => p.beats.find((b) => frame >= b.f && frame < b.f + beatFrames(b)) ?? null;
+/** the story's time as a lock screen shows it */
+const clockAt = (p: AmbientPlan, frame: number) => { const m = Math.floor(watchTime(p, frame)) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+
+/** on the desk, under the pages: the shavings, the tea light's flame, the watch's hands and a
+ *  phone that has beats (drawn here every frame, left out of the desk drawing: it buzzes) */
+export const ambientDesk = (p: AmbientPlan, frame: number, turn: number, options: Parameters<typeof drawSpotLit>[1] = {}): string => {
   let s = '';
+  if (p.beats.length) {
+    const b = beatNow(p, frame), shake = b ? beatAt(b, frame).shake : 0;
+    for (const ph of p.phones) {
+      const r = (ph.rot * Math.PI) / 180;
+      s += drawSpotLit({id: ph.id as PropId, x: ph.mid.x - Math.sin(r) * shake, y: ph.mid.y + Math.cos(r) * shake, rot: ph.rot, ...(ph.scale !== 1 ? {scale: ph.scale} : {})}, options, turn);
+    }
+  }
   if (p.watches.length) {
     const mins = watchTime(p, frame), secs = (p.time.start % 1) * 60 + frame / 30;
     for (const w of p.watches) s += watchHands(w, mins, secs, turn);
@@ -571,6 +615,17 @@ export const ambientTop = (p: AmbientPlan, frame: number, light: LightAt | null,
     }
     s += '</g>';
     if (fl > 0) s += `<rect x="-2400" y="-1000" width="4800" height="3400" fill="#dfe8ff" opacity="${f4(0.13 * fl)}" style="mix-blend-mode:screen"/>`;
+  }
+  // a phone's lit screen: a light, so over the mood; its pool of light on the desk round it
+  const beat = beatNow(p, frame);
+  if (beat) {
+    const {shake, level, slide} = beatAt(beat, frame);
+    if (level > 0) for (const ph of p.phones) {
+      const r = (ph.rot * Math.PI) / 180, [ux, uy] = lightIn(ph.rot, light ? light.turn : 0);
+      const tf = `translate(${f4(ph.x - Math.sin(r) * shake)} ${f4(ph.y + Math.cos(r) * shake)}) rotate(${f4(ph.rot)})${ph.scale !== 1 ? ` scale(${f4(ph.scale)})` : ''}`;
+      if (beat.glow > 0) s += `<ellipse cx="${f4(ph.mid.x)}" cy="${f4(ph.mid.y)}" rx="${f4(360 * ph.scale)}" ry="${f4(420 * ph.scale)}" fill="${PHONE_TINT[ph.id].glow}" filter="url(#amb-phone)" opacity="${f4(beat.glow * level)}" style="mix-blend-mode:screen"/>`;
+      s += `<g transform="${tf}" opacity="${f4(level)}">${litScreen(ph.id, beat.message, beat.clock ? clockAt(p, frame) : null, slide, ux, uy)}</g>`;
+    }
   }
   const b = p.candle ? clamp(at(p.burn, frame), 0, 1) : 0;
   if (b > 0) {

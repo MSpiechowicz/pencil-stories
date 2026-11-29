@@ -7,7 +7,7 @@ Ideas agreed as worth keeping but not scheduled. Each is a mockup first (`npm ru
 Parked on 2026-11-27. The candle and the moth were picked for mocking up now; these were not:
 
 - **Desk clock or watch** whose hands move with the story's time. *Built 2026-11-29: `watch` / `pocket-watch` desk objects (src/book/watch.ts), `ambient.watch` (time, seconds; a step's `time` swings the hands forward), in the sandbox.*
-- **Phone notification**: the screen lights up on a story beat, then dims. Needs the phone on the desk (`props`).
+- **Phone notification**: the screen lights up on a story beat, then dims. Needs the phone on the desk (`props`). *Built 2026-11-29: `ambient.phone` (marks/count/seed, message, buzz, glow, lit, clock with the story's time; a step's own beats), the phone's screen asleep by default with a sheen that follows the light (src/book/phone.ts), in the sandbox.*
 - **Dust motes** drifting through the light pool in the lamp and dawn moods.
 - **Cloud shadow or lamp flicker**: a slow shadow crossing the desk, or the desk lamp dipping for a moment.
 - **Draught**: a page corner or a loose sheet lifting slightly.

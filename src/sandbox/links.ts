@@ -25,6 +25,14 @@ export const LINKS: Record<string, Link[]> = {
     {label: 'Black dial (off: cream)', get: (p) => p.desk.watchDial === 'black', set: (d, v) => { d.desk.watchDial = v ? 'black' : 'cream'; }},
     {label: 'Seconds hand ticking (off: none)', get: (p) => p.ambient.watch.seconds !== 'off', set: (d, v) => { d.ambient.watch.seconds = v ? 'tick' : 'off'; }},
   ],
+  phone: [
+    {label: 'Lights up on a story beat', get: (p) => p.ambient.phone.on, set: (d, v) => { d.ambient.phone.on = v; }},
+    {label: 'Buzzes', get: (p) => p.ambient.phone.buzz, set: (d, v) => { d.ambient.phone.buzz = v; }, hint: 'when it lights up'},
+  ],
+  'phone-teen': [
+    {label: 'Lights up on a story beat', get: (p) => p.ambient.phone.on, set: (d, v) => { d.ambient.phone.on = v; }},
+    {label: 'Buzzes', get: (p) => p.ambient.phone.buzz, set: (d, v) => { d.ambient.phone.buzz = v; }, hint: 'when it lights up'},
+  ],
   badge: [
     {label: "Photo: the woman (off: the man)", get: (p) => p.desk.badgePhoto === 'woman', set: (d, v) => { d.desk.badgePhoto = v ? 'woman' : 'man'; }},
   ],

@@ -15,6 +15,7 @@ import type {DrawItem} from '../pencil/draw';
 import {WALNUT_THINGS, coffeeStain, crumpled, eraser, lit, looseSheet, mug, paperclip, pencil, shadowTurn, shavings, sv, type DeskName} from './desk';
 import type {Reach} from './surface';
 import {WATCH_DEFS, pocketWatch, wristwatch, type WatchLook} from './watch';
+import {sleepingScreen} from './phone';
 
 const f4 = (v: number) => v.toFixed(4);
 const seeded = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -163,15 +164,16 @@ const keyboard = (() => {
 /** the keyboard's size (its drawing's box) */
 const KB = {w: 15 * 56 + 2 * 26 - 7, h: 5 * 56 + 2 * 26 - 7};
 /** a phone face up: the lock screen (9:41, two notifications), its body and rim in two finishes */
-const phone = (screen: string, body: string, edge: string) => `<g>
+/** a phone lying face up, its screen asleep: black glass with a soft sheen from the side that faces
+ *  the light (phone.ts; a story beat lights it, ambient.ts). Built with the light like the desk's own
+ *  pieces, so it carries its own two shadows (a tall object's: long and soft, and tight under it). */
+const phone = (body: string, edge: string) => {
+  const [cx, cy] = sv(26, 38), [tx, ty] = sv(3, 4.5), [sx, sy] = sv(26, 40);
+  const shape = '<rect x="-64" y="-64" width="378" height="628" fill="none"/><rect width="250" height="500" rx="40" fill="#000"/>';
+  return `<g transform="translate(${f4(cx)} ${f4(cy)})" filter="url(#pr-castT)">${shape}</g><g transform="translate(${f4(tx)} ${f4(ty)})" filter="url(#pr-contact)">${shape}</g><g>
   <rect width="250" height="500" rx="40" fill="${body}"/><rect x="2" y="2" width="246" height="496" rx="38" fill="none" stroke="${edge}" stroke-width="3.5"/>
-  <rect x="12" y="12" width="226" height="476" rx="30" fill="url(#${screen})"/>
-  <rect x="96" y="24" width="58" height="16" rx="8" fill="#05070a"/>
-  <text x="125" y="130" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="300" fill="#fff" text-anchor="middle">9:41</text>
-  <rect x="28" y="170" width="194" height="70" rx="16" fill="#fff" opacity=".2"/><rect x="42" y="186" width="34" height="34" rx="9" fill="#d2463c"/><rect x="88" y="190" width="96" height="9" rx="4.5" fill="#fff" opacity=".85"/><rect x="88" y="208" width="120" height="8" rx="4" fill="#fff" opacity=".5"/>
-  <rect x="28" y="252" width="194" height="70" rx="16" fill="#fff" opacity=".15"/><rect x="42" y="268" width="34" height="34" rx="9" fill="#4a8fd8"/><rect x="88" y="272" width="80" height="9" rx="4.5" fill="#fff" opacity=".75"/><rect x="88" y="290" width="110" height="8" rx="4" fill="#fff" opacity=".45"/>
-  <rect x="86" y="468" width="78" height="6" rx="3" fill="#fff" opacity=".55"/>
-  <path d="M12 300 L12 42 Q12 12 42 12 L150 12Z" fill="#fff" opacity=".08"/></g>`;
+  ${sleepingScreen(-sx, -sy)}</g>`;
+};
 /** a ballpoint pen: blue barrel, ridged grip, metal cone and clip */
 const pen = (len: number) => `<g>
   <rect x="0" y="-15" width="${len}" height="30" rx="8" fill="url(#pr-pen)"/><rect x="0" y="-15" width="26" height="30" rx="8" fill="#0f2444"/>
@@ -394,10 +396,10 @@ export const PROP_LIBRARY: Item[] = [
   item('badge', 'staff badge', ['office'], 'medium', [100, 150], [-8, 10], [-10, -185, 434, 300], (o) => badge(HEADS[o.badge ?? 'man']()),
     {right: true, left: {box: [-234, -185, 210, 300], svg: (o) => badge(HEADS[o.badge ?? 'man'](), true)}}),
   item('keyboard', 'keyboard', ['office'], 'big', [KB.w / 2, KB.h / 2], [-6, 6], [0, 0, KB.w, KB.h], fixed(keyboard), {tall: true}),
-  item('phone', 'phone', ['office'], 'medium', [125, 250], [-12, 12], [0, 0, 250, 500], fixed(phone('pr-screen', '#101215', '#5b616b')), {tall: true}),
+  item('phone', 'phone', ['office'], 'medium', [125, 250], [-12, 12], [0, 0, 250, 500], () => phone('#101215', '#5b616b'), {...own, tall: true}),
   item('pen', 'ballpoint pen', ['office'], 'long', [150, 0], [64, 108], [0, -23, 366, 15], fixed(pen(300))),
   item('mouse', 'computer mouse', ['office'], 'medium', [75, 118], [-18, 18], [0, 0, 150, 236], fixed(mouse), {tall: true}),
-  item('phone-teen', 'phone, pastel case', ['teen'], 'medium', [125, 250], [-14, 14], [0, 0, 250, 500], fixed(phone('pr-screenT', '#f4c6dc', '#fff')), {tall: true}),
+  item('phone-teen', 'phone, pastel case', ['teen'], 'medium', [125, 250], [-14, 14], [0, 0, 250, 500], () => phone('#f4c6dc', '#fff'), {...own, tall: true}),
   item('pencil-pink', 'pink pencil', ['teen'], 'long', [200, 0], [62, 112], [0, -13, 410, 13], fixed(colourPencil(340, '#ef6f9c', '#b9426f'))),
   item('pencil-blue', 'blue pencil', ['teen'], 'long', [200, 0], [62, 112], [0, -13, 410, 13], fixed(colourPencil(340, '#5aa9e6', '#2f76b3'))),
   item('pencil-green', 'green pencil', ['teen'], 'long', [190, 0], [62, 112], [0, -13, 390, 13], fixed(colourPencil(320, '#6fcf97', '#3c9a66'))),
@@ -589,6 +591,10 @@ const waxSpots = (cx: number, cy: number, seed0: number, k = 1): string => {
   </g>`;
 };
 
+/** one object drawn on its own, with its shadows from a light turned `turn` (for an object
+ *  ambient.ts draws every frame: liveProps) */
+export const drawSpotLit = (s: PropSpot, o: PropOptions, turn: number): string => lit(turn, () => drawSpot(s, o));
+
 const drawSpot = (s: PropSpot, o: PropOptions): string => {
   const it = laid(itemOf(s.id), s.x);
   const rot = s.rot ?? 0;
@@ -688,6 +694,9 @@ export type PropsSpec = {
   propsOn?: PropId[];
   propsOff?: PropId[];
   propOptions?: PropOptions;
+  /** objects that lie on the desk but are drawn every frame by ambient.ts (a buzzing phone): left
+   *  out of the desk drawing, placed as always */
+  liveProps?: string[];
   /** only sheets in `props` lie on the desk (the desk's own loose sheets are not dealt) */
   sheetsListed?: boolean;
 };
@@ -727,7 +736,8 @@ const layoutOf = (desk: DeskName, spec: PropsSpec): {under: PropSpot[]; sheets: 
 export const propsSVG = (desk: DeskName, spec: PropsSpec = {}): string => {
   const o = spec.propOptions ?? {};
   const off = spec.propsOff ?? [];
-  const shown = (list: PropSpot[]) => list.filter((s) => !off.includes(s.id));
+  const live = spec.liveProps ?? [];
+  const shown = (list: PropSpot[]) => list.filter((s) => !off.includes(s.id) && !live.includes(s.id));
   // spilt coffee and wax go under the objects they lie beside
   const spilt = (list: PropSpot[]) =>
     (o.coffee ? shown(list).filter((s) => s.id === 'mug').map((s) => coffeeSpots(s.x, s.y, s.scale ?? 1)).join('') : '') +

@@ -287,6 +287,8 @@ const ambientChangeOf = (a: P['ambient'], c: AmbientChange, win: number): Ambien
   if (c.shavings) out.shavings = {count: c.shavings, seed: c.seed ?? 1, ...(a.shavings.on ? {radius: a.shavings.radius} : {})};
   if (c.lightning) out.storm = {count: c.lightning, seed: c.seed ?? 1, ...(a.storm.on ? {strength: a.storm.strength} : {})};
   if (c.moths) out.moth = {count: c.moths, seed: c.seed ?? 1, ...(a.moth.on ? {frames: a.moth.frames} : {})};
+  if (c.phoneBeats) { const ph = a.phone ?? {message: 'message', buzz: true, glow: 0.35, litFrames: 96, clock: true};
+    out.phone = {count: c.phoneBeats, seed: c.seed ?? 1, message: ph.message, buzz: ph.buzz, glow: ph.glow, lit: ph.litFrames, clock: ph.clock}; }
   if (c.watchTime && c.watchTime !== 'keep') out.watch = {time: c.watchTime, ...(c.watchSwingFrames ? {jump: c.watchSwingFrames} : {})};
   return out;
 };
@@ -338,6 +340,7 @@ const ambientOf = (a: P['ambient'], timed = true): Ambient | undefined => {
   if (a.storm.on) out.storm = {...momentsOf(a.storm.when), strength: a.storm.strength};
   if (a.teaLight.on) out.candle = a.teaLight.strength;
   if (timed && a.moth.on) out.moth = {...momentsOf(a.moth.when), frames: a.moth.frames};
+  if (timed && a.phone?.on) out.phone = {...momentsOf(a.phone.when), message: a.phone.message, buzz: a.phone.buzz, glow: a.phone.glow, lit: a.phone.litFrames, clock: a.phone.clock};
   // the watch's time is part of the look (its hands are drawn whenever it is on the desk)
   const w = a.watch ?? {time: '21:40', seconds: 'tick'};
   if (w.time !== '21:40' || w.seconds !== 'tick') out.watch = {time: w.time, seconds: w.seconds};

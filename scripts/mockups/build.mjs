@@ -117,6 +117,19 @@ for (const [mat, M] of Object.entries(R.COVER_TYPES)) {
   }
 }
 
+// section 5c: the office and teen desks without their phone (the page draws the real phone live on
+// top, so it can buzz and its screen can light up), the phone's drawing with its shadows, and where it lies
+scene.phones = {};
+for (const desk of ['office', 'teen']) {
+  log(`phone: ${desk}`);
+  const T = THEMES[desk], spots = R.spotsOf(desk, null), ph = spots.find((s) => s.id.startsWith('phone'));
+  const rest = spots.filter((s) => s !== ph);
+  const placed = R.placedProps(desk, null).find((p) => p.id === ph.id);
+  scene.phones[desk] = {spot: ph, at: {x: placed.x, y: placed.y, rot: placed.rot},
+    bg: picture(`bg-${desk}-nophone`, bookOf(R.sceneSVG({desk, cover: {color: T.cover, type: T.material}, props: rest, sheetsListed: true}, 0))),
+    svg: R.propsSVG(desk, {props: [ph], sheetsListed: true})};
+}
+
 const font = join(CACHE, 'caveat.woff2');
 if (!existsSync(font)) {
   log('handwriting font');

@@ -636,7 +636,8 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   const light = amb ? ambientLight(amb, frame, light0) : light0;
   const turn = light ? light.turn : 0;
   // the desk, its props, the cover, band and ribbon for this film, with their shadows from the light
-  const scene = sceneSVG(film, turn);
+  // (a phone with story beats is drawn every frame by ambient.ts, so it is left out of the desk)
+  const scene = sceneSVG(amb?.beats.length ? {...film, liveProps: amb.phones.map((p) => p.id)} : film, turn);
   const placeTf = isPlaced(film.place) ? placeTransform(film.place) : undefined;
   // where the pages put the drawing tool this frame (collected as they render, drawn after them)
   const tools: {pts: {x: number; y: number}[]} = {pts: []};
@@ -777,8 +778,8 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         {/* the main object goes where it lies and as big as it is (as always, unless moved or resized):
             first the book's shadow on the desk, the two boards and the band's ends */}
         <g transform={placeTf}><Raw svg={scene.book} /></g>
-        {/* the shavings and the tea light's flame lie on the desk, under the pages */}
-        {amb && <Raw svg={ambientDesk(amb, frame, turn)} />}
+        {/* the shavings, the tea light's flame, the watch's hands and a buzzing phone lie on the desk, under the pages */}
+        {amb && <Raw svg={ambientDesk(amb, frame, turn, film.propOptions)} />}
         <ToolCtx.Provider value={tools}>
         <g transform={placeTf}>
         {/* another surface draws itself where the notebook lies */}
