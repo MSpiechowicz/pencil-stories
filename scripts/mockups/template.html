@@ -80,7 +80,7 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <h1>Book template: <em>animation lab</em></h1>
   <p>Everything the book template can do, and everything proposed for it, on the real desk scene with real Day One and Missing Piece drawings. Click a numbered step to play just that part, or "Play all steps" to run a section through. Rows marked with a property name are settings you can change. Rebuild this page any time with <code>npm run mockups</code>.</p>
   <nav>
-    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s5d">5d Beam and dust</a><a href="#s6">6 Other surfaces</a>
+    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s3c">3c Christmas on the desk</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s5d">5d Beam and dust</a><a href="#s6">6 Other surfaces</a>
   </nav>
 </header>
 
@@ -132,6 +132,14 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <p class="how">In the code: <code>desk</code>, <code>cover</code> (a colour and a type) and <code>paper</code> on the film, plus a <code>propSeed</code> and, if you want, <code>props</code> to name objects that must be there or must not, and per-object options such as the badge's photo and the mug's coffee spots. The same seed always gives the same desk, so renders stay repeatable. Objects are dealt into fixed places around the book by size: big ones peek in from outside the frame, round ones sit in corners, long ones lie along the book, and loose sheets go underneath.</p>
 </section>
 
+<section id="s3c">
+  <h2><span class="n">3c</span> Christmas on the desk <span class="tag idea">proposed</span></h2>
+  <p class="lead">Five new objects for a winter story, each lying beside the book on the walnut desk: a candy cane, a wrapped present, a sprig of pine with its cone, a glass bauble and a string of fairy lights. The first five steps zoom in on one object each; the last two show them all at the real framing, by day and at night. Every colour, the lights, the twinkle and which objects are shown are settings below.</p>
+  <div class="stage"></div>
+  <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
+  <p class="how">New drawings: there is nothing Christmassy in the prop library yet. In the code they would be new library objects (<code>'candy-cane'</code>, <code>'present'</code>, <code>'pine-sprig'</code>, <code>'bauble'</code>, <code>'fairy-lights'</code>) that are never dealt by the shuffle unless a film asks for them, by name in <code>propsOn</code> (or <code>props</code>), the way the watch is, and left out where there is no free place. Their options go in <code>propOptions</code>: <code>'candy-cane': {stripes: 'red' | 'green'}</code>, <code>present: {paper: 'red' | 'green' | 'kraft' | 'navy', ribbon: 'gold' | 'white' | 'red' | 'green'}</code>, <code>'pine-sprig': {cone: true | false}</code>, <code>bauble: {colour: 'red' | 'gold' | 'green' | 'blue'}</code> and <code>'fairy-lights': {bulbs: 'multicolour' | 'warm white' | 'cool white', on: true, twinkle: true}</code>. Like every desk object each carries its two shadows (a soft cast one, longer for the taller present and bauble, and a tight contact one), offset down-right in desk space so they follow a mood light when that is built. The fairy lights are the only live object: the bulbs are lights, not lit by one, so they are drawn over the mood light with a soft pool of their colour on the desk (stronger the darker the room is), and each one swells and dims on its own slow rhythm, a pure function of the frame number, never fully dark and never a blink. Switching the lights or the twinkle on a story mark eases over about half a second, as does an object being shown or left out.</p>
+</section>
+
 <section id="s4">
   <h2><span class="n">4</span> More things the pencil can do <span class="tag idea">proposed</span></h2>
   <p class="lead">Four new strokes for emotional beats. Each one is shown on its own page, close up.</p>
@@ -145,7 +153,7 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <p class="lead">Faint movement around the book so held frames are not frozen. The first three steps zoom in so you can see each effect; the last shows them together at the real framing, where they should stay barely noticeable.</p>
   <div class="stage"></div>
   <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
-  <p class="how">In the code: looping layers over the desk drawing, each a pure function of the frame number, so renders stay identical every time. The window takes <code>x</code>, <code>y</code>, <code>angle</code> and <code>size</code> (four presets here), a <code>shape</code> (four panes, six panes, arched, round, blinds), <code>rain</code> (light by default, so it never floods the drawing) and <code>storm</code> for lightning, whose strikes come from a <code>seed</code> or from marks in the story. Decided for the real build: steam rises from wherever the mug is on that desk, and shavings fall from wherever the desk pencil's tip is, so both follow a shuffled desk and are left out when their object is not there. The tea light is a desk object like any other (<code>candle</code>, placed by name or dealt a free place like the others, with <code>wax</code> for the spilt drops round it), and it becomes the mood light's source while it burns, so the pool of light and the shadows move with it; the <code>moth</code> is its own setting and takes a <code>seed</code> or a story mark.</p>
+  <p class="how">In the code: looping layers over the desk drawing, each a pure function of the frame number, so renders stay identical every time. The window takes <code>x</code>, <code>y</code>, <code>angle</code> and <code>size</code> (four presets here), a <code>shape</code> (four panes, six panes, arched, round, blinds), <code>rain</code> (light by default, so it never floods the drawing) and <code>storm</code> for lightning, whose strikes come from a <code>seed</code> or from marks in the story. The window's <code>weather</code> is <code>'rain'</code> (as above) or <code>'snow'</code>; <code>window.snow</code> takes <code>amount</code> (light, medium, heavy), <code>wind</code> (still, gentle, gusty: the fall slants and sways more), <code>size</code> (fine, mixed, large), <code>settle</code> (a thin ridge on each pane's lower edge, on or off) and a <code>seed</code>. Like the rain it is a pure function of the frame: every flake is its own phase of a cycle that starts above its pane and ends below it, so none appears or vanishes in a frame; the amount, the ridge and the light ease over a couple of seconds, as the rain does, and the light turns cooler and a little brighter. The ridge's long build is the one slow level in the film: it would follow the story's time and the mockup only shows its swells, so that the step can loop. Decided for the real build: steam rises from wherever the mug is on that desk, and shavings fall from wherever the desk pencil's tip is, so both follow a shuffled desk and are left out when their object is not there. The tea light is a desk object like any other (<code>candle</code>, placed by name or dealt a free place like the others, with <code>wax</code> for the spilt drops round it), and it becomes the mood light's source while it burns, so the pool of light and the shadows move with it; the <code>moth</code> is its own setting and takes a <code>seed</code> or a story mark.</p>
 </section>
 
 <section id="s5b">
@@ -636,7 +644,7 @@ function arrange(theme, seed, want = new Set(), drop = new Set(), alt = {}) {
   const spec = {propSeed: seed, propsOn: [...want], propsOff: [...drop], propOptions: alt};
   return {used: REAL.arrangeProps(theme, seed, spec.propsOn, spec.propsOff).spots.map((s) => s.id), svg: REAL.propsSVG(theme, spec)};
 }
-let PROPS_SHOT = null, AMBIENT_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null, PHONE_SHOT = null, DUST_SHOT = null;
+let PROPS_SHOT = null, AMBIENT_SHOT = null, SNOW_SHOT = null, CANDLE_SHOT = null, SURFACE_SHOT = null, WATCH_SHOT = null, WATCH_VIEW = null, PHONE_SHOT = null, DUST_SHOT = null;
 function buildProps() {
   const root = document.getElementById('s3b');
   const state = {desk: 'walnut', cover: 'brown', material: 'leather', band: true, ribbon: true, paper: 'plain', seed: 1, want: new Set(), drop: new Set(), alt: {badge: 'man'}};
@@ -970,9 +978,9 @@ function buildAmbient() {
   const clip = defs.querySelector('clipPath');
   const winG = el('g', {opacity: 0}, st.fxTop);
   const winLight = el('g', {filter: 'url(#blur12)', style: 'mix-blend-mode:screen'}, winG);
-  let tint = [];
+  let tint = [], snowDirty = true; // snowDirty: the snow is drawn again (its panes, its settings) the next time it shows
   const setShape = (name) => {
-    winLight.innerHTML = ''; clip.innerHTML = '';
+    winLight.innerHTML = ''; clip.innerHTML = ''; snowDirty = true;
     tint = SHAPES[name].map((d) => { el('path', {d}, clip); return el('path', {d, fill: '#cfe0ff'}, winLight); });
   };
   setShape('four panes');
@@ -982,7 +990,8 @@ function buildAmbient() {
   const STRIKES = [[1.9, 1], [2.12, 0.55], [5.3, 0.8], [5.46, 0.4]];
   const flash = (u) => STRIKES.reduce((a, [t, k]) => { const dt = (u % 7) - t; return dt <= 0 ? a : a + k * (1 - Math.exp(-dt / 0.03)) * Math.exp(-dt / 0.2); }, 0);
   let storm = false, rainK = 0.34;
-  AMBIENT_SHOT = (shape, on) => { setShape(shape); storm = on; };
+  AMBIENT_SHOT = (shape, on, at) => { setShape(shape); storm = on; if (at) setWindow(at); };
+  SNOW_SHOT = (amount, wind, size, settle) => { Object.assign(SNOW, {amount: {light: 0.3, medium: 0.55, heavy: 1}[amount], wind, size, settle: settle === 'on'}); snowDirty = true; };
   const rainG = el('g', {opacity: 0, style: 'mix-blend-mode:multiply'}, winG);
   const rainIn = el('g', {'clip-path': `url(#${cid})`, filter: `url(#${cid}-b)`}, rainG);
   const rr = rng(23);
@@ -995,7 +1004,106 @@ function buildAmbient() {
       head: el('ellipse', {fill: '#0b1020'}, rainIn), wide,
       x: (rr() < 0.5 ? rr() * rr() : 1 - rr() * rr()) * 1340, y: rr() * 760, len: 120 + rr() * rr() * 1000, T: 4 + rr() * 9, ph: rr(),
       lean: (rr() - 0.5) * 0.3, a1: 4 + rr() * 26, w1: 40 + rr() * 110, a2: rr() * 8, w2: 14 + rr() * 30, wig: rr() * 6.28}; });
-  const setWindow = (name) => { for (const g of [winLight, rainG]) g.setAttribute('transform', WIN[name]); };
+  // snow instead of rain: flakes falling past the glass, seen as soft shadow flecks inside the
+  // window's light (clipped to the panes, multiplied, like the rain). Far flakes are small and sharp,
+  // near ones big and soft. Nothing is stored between frames: every flake is its own phase of a cycle
+  // that wraps outside the panes, so a frame is a pure function of the time (the loop is three breaths
+  // of the window light, so even that wraps without a seam).
+  const SNOW_LOOP = 6 * Math.PI / 0.9, TAU = 2 * Math.PI, WH = 1140, WW = 1340, WM = 60; // WM: how far above and below the box a flake starts and ends
+  const WIND = {still: {lean: 0, sway: 10, gust: 0}, gentle: {lean: 0.12, sway: 22, gust: 22}, gusty: {lean: 0.22, sway: 30, gust: 70}}; // lean: sideways per downward px
+  const FLAKE = {fine: 0.65, mixed: 1, large: 1.5};
+  const SNOW = {amount: 0.55, wind: 'gentle', size: 'mixed', settle: true};
+  const SNOW_LAYERS = [ // far, middle, near: share of the flakes, trips down per loop, radius, strength, softness, how far a gust pushes it
+    {share: 0.5, trips: 1, r: [3, 4.8], o: 0.26, blur: 1.5, push: 0.6},
+    {share: 0.32, trips: 1, r: [5.5, 9], o: 0.2, blur: 2.6, push: 1},
+    {share: 0.18, trips: 2, r: [12, 20], o: 0.13, blur: 5, push: 1.25},
+  ];
+  const ridgeTarget = () => (SNOW.settle ? 0.35 + 0.65 * SNOW.amount : 0); // the level of the ridge on each pane's lower edge
+  const snowDefs = el('defs', {}, st.fxTop);
+  snowDefs.innerHTML = [...SNOW_LAYERS.map((L) => L.blur), 2.4].map((b, i) => `<filter id="${cid}-s${i}" filterUnits="userSpaceOnUse" x="-150" y="-150" width="1640" height="1440"><feGaussianBlur stdDeviation="${b}"/></filter>`).join('');
+  const snowG = el('g', {style: 'mix-blend-mode:multiply', display: 'none'}, winG);
+  const snowIn = el('g', {'clip-path': `url(#${cid})`}, snowG);
+  const ridgeG = el('g', {filter: `url(#${cid}-s3)`, opacity: 0.4}, snowIn);
+  const flakeG = SNOW_LAYERS.map((L, i) => el('g', {filter: `url(#${cid}-s${i})`}, snowIn));
+  let flakes = [], snowPanes = [];
+  // where each pane's glass ends at its lower edge, sampled across its width: the ridge sits on it
+  const lowerEdges = () => tint.map((p) => { const b = p.getBBox(); if (!b.width) return null;
+    const pts = [];
+    for (let x = b.x; x < b.x + b.width + 6; x += 12) {
+      const xi = clamp(x, b.x + 1, b.x + b.width - 1);
+      let y = b.y + b.height;
+      while (y > b.y && !p.isPointInFill(new DOMPoint(xi, y - 1))) y -= 3;
+      pts.push([clamp(x, b.x, b.x + b.width), y]);
+    }
+    return {x0: b.x, w: b.width, top: b.y, pts}; });
+  const edgeAt = (P, x) => { const i = clamp(Math.round((x - P.x0) / 12), 0, P.pts.length - 1); return P.pts[i][1]; };
+  // the flakes, the flakes that settle in each pane, and the ridge, all drawn once from a seed; they
+  // only move with the time. Rebuilt when the shape or a setting changes.
+  const rebuildSnow = () => {
+    const edges = lowerEdges();
+    if (edges.some((e) => !e)) return; // the page is not showing yet: try again when it does
+    snowDirty = false;
+    ridgeG.innerHTML = ''; flakeG.forEach((g) => { g.innerHTML = ''; });
+    const wnd = WIND[SNOW.wind], size = FLAKE[SNOW.size], rs = rng(31337);
+    rs(); rs();
+    // flakes start spread wide enough that the slanted fall (and a gust) still fills the box
+    const lean = wnd.lean * 1.45 * (WH + 2 * WM), pad = wnd.sway * 1.5 + wnd.gust * 1.4 + 20, x0 = -lean - pad, span = WW + lean + 2 * pad;
+    const N = Math.ceil(150 * span / WW);
+    flakes = Array.from({length: N}, (_, i) => {
+      const q = rs(), L = SNOW_LAYERS[q < SNOW_LAYERS[0].share ? 0 : q < SNOW_LAYERS[0].share + SNOW_LAYERS[1].share ? 1 : 2];
+      return {L, x: x0 + rs() * span, ph: rs(), k: L.trips === 1 ? 2 + Math.floor(rs() * 3) : 1 + Math.floor(rs() * 2), sway: wnd.sway * (0.5 + rs()) * L.push, sp: rs(),
+        thr: i / N * 0.85, // how much snow there must be before this one shows
+        e: el('circle', {r: (lerp(L.r[0], L.r[1], rs()) * size).toFixed(2), fill: '#0b1020', opacity: 0}, flakeG[SNOW_LAYERS.indexOf(L)])};
+    });
+    snowPanes = edges.map((P) => {
+      const hp = Math.max(...P.pts.map((p) => p[1])) - P.top, T = clamp(hp / 85, 1.4, 9), trips = Math.max(1, Math.round(SNOW_LOOP / T));
+      // three that fall the whole height of the pane and sink into the ridge where they land
+      const sets = SNOW.settle ? [0, 0.4, 0.75].map((thr) => { const xl = P.x0 + P.w * (0.12 + 0.76 * rs());
+        const r = (4 + 3 * rs()) * size;
+        return {thr, trips, xl, yl: edgeAt(P, xl) - clamp(hp * 0.05, 5, 18) * 0.5, ph: rs(), k: 1 + Math.floor(rs() * 2), sway: wnd.sway * 0.8, sp: rs(), w: 30 + rs() * 40, a: 0, r,
+          e: el('circle', {r, fill: '#0b1020', opacity: 0}, flakeG[1])}; }) : [];
+      return {...P, hmax: clamp(hp * 0.05, 5, 18), sets, b1: rs() * 6.28, b2: rs() * 6.28, ridge: el('path', {fill: '#0b1020'}, ridgeG)};
+    });
+  };
+  const snow = (u, lvl, ridgeLvl) => {
+    const on = lvl > 0 || ridgeLvl > 0;
+    snowG.setAttribute('display', on ? '' : 'none');
+    if (!on) return;
+    if (snowDirty) rebuildSnow();
+    if (snowDirty) return;
+    const wnd = WIND[SNOW.wind], t = u / SNOW_LOOP;
+    // a gust: the fall leans harder and everything is pushed along for a few seconds, twice or more per loop
+    const gust = 0.62 * Math.sin(TAU * 2 * t + 1.3) + 0.38 * Math.sin(TAU * 5 * t + 0.4);
+    const lean = wnd.lean * (1 + 0.45 * gust), push = wnd.gust * gust;
+    for (const f of flakes) {
+      const c = ((t * f.L.trips + f.ph) % 1 + 1) % 1, y = -WM + c * (WH + 2 * WM);
+      f.e.setAttribute('cx', (f.x + lean * (y + WM) + f.sway * Math.sin(TAU * (f.k * c + f.sp)) + push * f.L.push).toFixed(2));
+      f.e.setAttribute('cy', y.toFixed(2));
+      f.e.setAttribute('opacity', (f.L.o * seg(lvl, f.thr, f.thr + 0.12)).toFixed(3));
+    }
+    for (const P of snowPanes) {
+      for (const s of P.sets) {
+        const c = ((t * s.trips + s.ph) % 1 + 1) % 1, drop = 1 - (1 - seg(c, 0, 0.78)) ** 1.6; // slows as it lands
+        const y = lerp(P.top - 40, s.yl, drop), calm = 1 - seg(c, 0.4, 0.78), shown = seg(lvl, s.thr, s.thr + 0.12);
+        s.e.setAttribute('cx', (s.xl - lean * (s.yl - y) + (s.sway * Math.sin(TAU * (s.k * c + s.sp)) + push) * calm).toFixed(2));
+        s.e.setAttribute('cy', y.toFixed(2));
+        s.e.setAttribute('r', (s.r * (1 + 0.35 * seg(c, 0.7, 0.9))).toFixed(2));
+        s.e.setAttribute('opacity', (0.3 * seg(y, P.top - 34, P.top + 16) * (1 - seg(c, 0.72, 0.9)) * shown).toFixed(3)); // seen only once it is in front of its pane
+        // where it landed the ridge swells over a couple of seconds, then packs down again before the next comes
+        const since = (((c - 0.78) % 1) + 1) % 1;
+        s.a = shown * ease(since / 0.45) * (1 - ease(seg(since, 0.45, 1)));
+      }
+      const top = [], low = [];
+      for (const [x, yb] of P.pts) {
+        const taper = Math.sin(Math.PI * clamp((x - P.x0) / P.w, 0, 1)) ** 0.35;
+        let h = P.hmax * (0.5 + 0.18 * Math.sin(x / 90 + P.b1) + 0.12 * Math.sin(x / 37 + P.b2));
+        for (const s of P.sets) h += P.hmax * 0.7 * s.a * Math.exp(-(((x - s.xl) / s.w) ** 2));
+        top.push(`${x.toFixed(1)} ${(yb - h * taper * ridgeLvl).toFixed(2)}`); low.push(`${x.toFixed(1)} ${(yb + 8).toFixed(1)}`);
+      }
+      P.ridge.setAttribute('d', `M${top.join(' L')} L${low.reverse().join(' L')}Z`);
+    }
+  };
+  const setWindow = (name) => { for (const g of [winLight, rainG, snowG]) g.setAttribute('transform', WIN[name]); };
   setWindow('top left');
   const win = (u, k, rain, color) => {
     const fl = storm ? flash(u) * rain : 0; // lightning only with the rain
@@ -1079,33 +1187,47 @@ function buildAmbient() {
   // the flame's waver shows as the glow brightening and dimming; the pool itself keeps its size, so
   // the light's fall-off stays put on the page
   const candleMood = (u) => { const w = waver(u); return {x: CANDLE.x, y: CANDLE.y, r: 2300, c0: '#ffe4b4', c1: '#4a3a36', g: '#ffb45e', ga: 0.2 + 0.04 * w, d: 0.1}; };
-  let c0 = {...st.cam}, m0 = MOODS.day, mCur = MOODS.day, lv0 = [0, 0, 0, 0], lv = [0, 0, 0, 0], cd0 = 0, cd = 0;
+  let markWeather = () => {};
+  let c0 = {...st.cam}, m0 = MOODS.day, mCur = MOODS.day, lv0 = [0, 0, 0, 0, 0, 0], lv = [0, 0, 0, 0, 0, 0], cd0 = 0, cd = 0;
   const enter = () => { c0 = {...st.cam}; m0 = mCur; lv0 = lv.slice(); cd0 = cd; };
-  // lv: steam, window light, rain, shavings (0..3 heaps)
+  // lv: steam, window light, rain, shavings (0..3 heaps), snow (0..1), the snow ridge on the panes (0..1)
   const frame = (u, cam, mood, target, winColor, grow, candleOn = 0) => {
     const e = ease(u / 1.4);
     st.view(lerp(c0.cx, cam.cx, e), lerp(c0.cy, cam.cy, e), lerp(c0.w, cam.w, e));
     mCur = moodMix(m0, mood, e); st.mood(mCur);
-    lv = lv0.map((v, i) => lerp(v, target[i], e));
+    lv = lv0.map((v, i) => lerp(v, target[i] ?? 0, e));
     if (grow) lv[3] = Math.max(lv0[3], clamp((u - 1.2) / 0.8, 0, 8.5));
-    steam(u, lv[0]); win(u, lv[1], lv[2], winColor); shavings(lv[3]);
+    steam(u, lv[0]); win(u, lv[1], lv[2], winColor); snow(u, lv[4], lv[5]); shavings(lv[3]);
     cd = lerp(cd0, candleOn, e); candle(u, cd);
   };
   const FULL = {cx: 0, cy: CY, w: VW0};
   const S5 = section('s5', [
     {label: 'Steam from the mug', dur: 6, loop: true, enter, caption: 'Soft steam drifts up from the coffee, casting a faint moving shadow on the notes beside it. Only the corner of the mug is in shot today, so this would read better with the mug moved a little further into the frame.', draw: (u) => frame(u, {cx: -700, cy: 1100, w: 1250}, MOODS.lamp, [1, 0, 0, 0], '#cfe0ff')},
     {label: 'Shavings pile up', dur: 9.5, loop: true, enter, caption: 'Single curls, each a different size, drop from the tip of the desk pencil the way a leaf falls (carried sideways by a draught, swaying, turning over) and settle beside the ones already there, staying on the notes and clear of the book and the eraser. In the film they would arrive minutes apart, one for each stretch of drawing.', draw: (u) => frame(u, {cx: 760, cy: 960, w: 1150}, MOODS.day, [0, 0, 0, 0], '#cfe0ff', true)},
-    {label: 'Window light and rain', dur: 7, loop: true, enter, caption: 'Moonlight falls through a window onto the desk. Beads of rain gather on the glass, run down in fits and leave trails that fade, all as soft shadows inside the panes. The window can be placed anywhere along the top and left, where the light comes from, in five shapes, and the storm setting adds lightning: a bright flash with a weaker second flicker, twice in this loop.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.3, 1, 8.5], '#cfe0ff')},
+    {label: 'Window light and rain', dur: 7, loop: true, enter: () => { enter(); markWeather('rain'); }, caption: 'Moonlight falls through a window onto the desk. Beads of rain gather on the glass, run down in fits and leave trails that fade, all as soft shadows inside the panes. The window can be placed anywhere along the top and left, where the light comes from, in five shapes, and the storm setting adds lightning: a bright flash with a weaker second flicker, twice in this loop.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.3, 1, 8.5], '#cfe0ff')},
+    {label: 'Window light and snow', dur: SNOW_LOOP, loop: true, enter: () => { enter(); markWeather('snow'); }, caption: 'The same window on a snowy night: the light is cooler and a little brighter. Flakes fall slowly past the glass and show as soft flecks inside the panes, small and sharp when far, big and blurred when near, each swaying on its own and leaning with the wind. Some come all the way down a pane and sink into a thin ridge of snow along its lower edge, which swells where they land and builds very slowly. Nothing appears or vanishes in a frame: flakes enter beyond the top of a pane and leave past the bottom, and the whole step loops without a seam.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.42, 0, 8.5, SNOW.amount, ridgeTarget()], '#e2edff')},
     {label: 'Candle and a moth', dur: 8, loop: true, enter, caption: 'A tea light on the notes beside the book for night scenes: the flame wavers and so does the warm pool of light it throws, with the rest of the desk falling into dark. Drops of spilt wax lie round the cup. Once, a moth flies in from beyond the right edge of the frame, circles the flame and leaves past the left edge, its shadow sliding under it. In the film the moth would cross once per scene, on a story mark or from a seed.', draw: (u) => frame(u, FULL, candleMood(u), [0, 0, 0, 8.5], '#cfe0ff', false, 1)},
     {label: 'All together, at dawn', dur: 7, loop: true, enter, caption: 'The real framing with everything on at its intended, quiet strength: dawn light through the window, steam in the corner, shavings by the eraser. If you notice it straight away, it is too strong.', draw: (u) => frame(u, FULL, MOODS.dawn, [1, 0.16, 0, 8.5], '#ffe2b0')},
   ]);
-  propRow(root, 'window', Object.keys(WIN).map((k) => [k, k]), 'top left', (k) => { setWindow(k); lv = [lv[0], 0, 0, lv[3]]; S5.go(2, false); });
-  propRow(root, 'window shape', Object.keys(SHAPES).map((k) => [k, k]), 'four panes', (k) => { setShape(k); lv = [lv[0], 0, 0, lv[3]]; S5.go(2, false); });
-  propRow(root, 'candle at', Object.keys(SPOTS5).map((k) => [k, k]), 'left', (k) => { setCandle(k); S5.go(3, false); });
-  propRow(root, 'candle wax spots', [[true, 'on'], [false, 'off']], true, (v) => { waxOn = v; S5.go(3, false); });
-  propRow(root, 'moth', [[true, 'on'], [false, 'off']], true, (v) => { mothOn = v; S5.go(3, false); });
+  // the window's settings are shown on whichever weather step was last open (rain until one is picked)
+  let weather = 'rain';
+  const weatherStep = () => (weather === 'snow' ? 3 : 2);
+  propRow(root, 'window', Object.keys(WIN).map((k) => [k, k]), 'top left', (k) => { setWindow(k); lv = [lv[0], 0, 0, lv[3], 0, 0]; S5.go(weatherStep(), false); });
+  propRow(root, 'window shape', Object.keys(SHAPES).map((k) => [k, k]), 'four panes', (k) => { setShape(k); lv = [lv[0], 0, 0, lv[3], 0, 0]; S5.go(weatherStep(), false); });
+  propRow(root, 'candle at', Object.keys(SPOTS5).map((k) => [k, k]), 'left', (k) => { setCandle(k); S5.go(4, false); });
+  propRow(root, 'candle wax spots', [[true, 'on'], [false, 'off']], true, (v) => { waxOn = v; S5.go(4, false); });
+  propRow(root, 'moth', [[true, 'on'], [false, 'off']], true, (v) => { mothOn = v; S5.go(4, false); });
+  propRow(root, 'weather', [['rain', 'rain'], ['snow', 'snow']], 'rain', (v) => { S5.go(v === 'snow' ? 3 : 2, false); });
+  const weatherBtns = [...root.querySelector('.props').lastElementChild.querySelectorAll('button')];
+  markWeather = (v) => { weather = v; weatherBtns.forEach((b, i) => b.classList.toggle('on', ['rain', 'snow'][i] === v)); };
   propRow(root, 'rain', [[0.34, 'light'], [0.6, 'medium'], [1, 'heavy']], 0.34, (v) => { rainK = v; S5.go(2, false); });
   propRow(root, 'storm', [[false, 'rain only'], [true, 'rain and lightning']], false, (v) => { storm = v; S5.go(2, false); });
+  // snow: every knob redraws the snow from the start, so the new flakes fade in
+  const snowKnob = (set) => (v) => { set(v); snowDirty = true; lv = [lv[0], lv[1], 0, lv[3], 0, 0]; S5.go(3, false); };
+  propRow(root, 'snow amount', [[0.3, 'light'], [0.55, 'medium'], [1, 'heavy']], 0.55, snowKnob((v) => { SNOW.amount = v; }));
+  propRow(root, 'wind', [['still', 'still'], ['gentle', 'gentle'], ['gusty', 'gusty']], 'gentle', snowKnob((v) => { SNOW.wind = v; }));
+  propRow(root, 'flake size', [['fine', 'fine'], ['mixed', 'mixed'], ['large', 'large']], 'mixed', snowKnob((v) => { SNOW.size = v; }));
+  propRow(root, 'settle on the sill', [[true, 'on'], [false, 'off']], true, snowKnob((v) => { SNOW.settle = v; }));
 }
 
 /* ---------------- 5b. a watch that keeps the story's time ---------------- */
@@ -1541,6 +1663,440 @@ function buildDust() {
   DUST_SHOT = (src) => { B.on = src === 'beam'; setBeam(); make(); };
 }
 
+/* ---------------- 3c. Christmas on the desk ---------------- */
+// Five new desk objects, drawn here for the first time (nothing like them is in src/book yet). Each
+// is drawn in its own coordinates round its middle and laid on the desk turned by `rot`. House rules,
+// as for every prop: one light, from the top left, so (1) every gradient is fixed in desk space (its
+// direction is turned back by the object's own turn), (2) the highlight sits on the side of a curved
+// edge that faces the light, worked out from that edge's direction on the desk, and (3) both shadows,
+// a soft cast one and a tight contact one, are offset down-right in desk space, outside the object's
+// turn. No clipPath is shared: each drawing makes its own ids, so an object may lie on the desk twice.
+let XMAS_SHOT = null, XMAS_VIEW = null;
+function buildXmas() {
+  const root = document.getElementById('s3c');
+  const TH = SCENE.themes.walnut;
+  const st = makeStage(root.querySelector('.stage'), [{bg: TH.bg, book: SCENE.books[`${TH.cover}-${TH.material}`], paper: 'plain'}]);
+  const L = st.layers[0];
+  new Ink(L.querySelector('.inkL'), L.querySelector('.inkR'), STORY.calendar).render(1e9);
+  const f1 = (v) => v.toFixed(1);
+  const LIGHT = [-Math.SQRT1_2, -Math.SQRT1_2]; // towards the light: the top left
+  const rad = (a) => a * Math.PI / 180;
+  // blur only (the offset is put on in desk space); the region is fixed so a thin object's shadow is never cut off
+  el('defs', {}, st.fx).innerHTML = [2, 4, 6, 9, 13].map((b) => `<filter id="x3-b${b}" filterUnits="userSpaceOnUse" x="-420" y="-420" width="840" height="840"><feGaussianBlur stdDeviation="${b * 0.55}"/></filter>`).join('');
+
+  /* ---- drawing helpers ---- */
+  // gradients fixed in desk space for an object turned by `rot` (and, inside a part that turns again
+  // by `extra`, turned back by that too); every drawing collects its own defs under its own ids
+  const G = (rot) => {
+    const n = ++uid, defs = [];
+    const stops = (s) => s.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('');
+    const g = {defs, id: (s) => `x3${s}${n}`};
+    g.lin = (s, R = 100, extra = 0) => { const id = `x3g${n}_${defs.length}`; defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${-R}" y1="${-R}" x2="${R}" y2="${R}" gradientTransform="rotate(${f1(-rot - extra)})">${stops(s)}</linearGradient>`); return `url(#${id})`; };
+    g.rad = (cx, cy, r, s, extra = 0) => { const id = `x3g${n}_${defs.length}`; defs.push(`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(cx)}" cy="${f1(cy)}" r="${r}" gradientTransform="rotate(${f1(-rot - extra)})">${stops(s)}</radialGradient>`); return `url(#${id})`; };
+    g.lite = (R, extra = 0) => g.lin([[0, '#fff', 0.9], [0.45, '#fff', 0], [1, '#fff', 0]], R, extra);
+    g.shade = (R, extra = 0) => g.lin([[0, '#000', 0], [0.5, '#000', 0], [1, '#000', 0.34]], R, extra);
+    g.out = () => `<defs>${defs.join('')}</defs>`;
+    return g;
+  };
+  // a desk-space vector turned into an object's own coordinates
+  const toLoc = (rot, dx, dy) => { const a = rad(-rot); return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; };
+  // how much a direction in the object's own coordinates (turned by `rot` on the desk) faces the light
+  const facing = (rot, x, y) => { const a = rad(rot), c = Math.cos(a), s = Math.sin(a); return (x * c - y * s) * LIGHT[0] + (x * s + y * c) * LIGHT[1]; };
+  // content offset in desk space (not turned with the object), drawn in the object's coordinates
+  const dsk = (rot, dx, dy, inner) => { const [x, y] = toLoc(rot, dx, dy); return `<g transform="translate(${f1(x)} ${f1(y)})">${inner}</g>`; };
+  // a path builder that bakes a turn about an origin into the coordinates (so gradients inside stay fixed in desk space)
+  const turned = (a, ox = 0, oy = 0) => {
+    const c = Math.cos(rad(a)), s = Math.sin(rad(a)), pt = (x, y) => `${f1(ox + x * c - y * s)} ${f1(oy + x * s + y * c)}`;
+    return (...segs) => segs.map(([k, ...v]) => { let out = k; for (let i = 0; i < v.length; i += 2) out += (i ? ' ' : '') + pt(v[i], v[i + 1]); return out; }).join(' ');
+  };
+  const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const poly = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${f1(p[0])} ${f1(p[1])}`).join(' ');
+
+  /* ---- a tube along a centreline: its outline, and the offset curves for stripes, light and dark sides ---- */
+  const mkPath = (pts) => {
+    const cum = [0]; let len = 0;
+    for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); cum.push(len); }
+    const tan = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [(b.x - a.x) / l, (b.y - a.y) / l]; };
+    // the point at distance u along it; past either end it carries straight on
+    const at = (u) => {
+      if (u <= 0) { const [tx, ty] = tan(0); return {x: pts[0].x + tx * u, y: pts[0].y + ty * u, tx, ty}; }
+      if (u >= len) { const [tx, ty] = tan(pts.length - 1), e = pts[pts.length - 1]; return {x: e.x + tx * (u - len), y: e.y + ty * (u - len), tx, ty}; }
+      let i = 1; while (cum[i] < u) i++;
+      const k = (u - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), [tx, ty] = tan(k < 0.5 ? i - 1 : i);
+      return {x: lerp(pts[i - 1].x, pts[i].x, k), y: lerp(pts[i - 1].y, pts[i].y, k), tx, ty};
+    };
+    // the curve `off` to the left of the direction of travel, from distance a to distance b
+    const edge = (a, b, off) => { const n = Math.max(2, Math.ceil(Math.abs(b - a) / 3)), out = []; for (let i = 0; i <= n; i++) { const p = at(lerp(a, b, i / n)); out.push([p.x + p.ty * off, p.y - p.tx * off]); } return out; };
+    return {len, at, edge};
+  };
+  // the outline of a tube W wide between distances a and b, with round ends
+  const tubeOutline = (path, W, a, b) => {
+    const h = W / 2, end = path.at(b), start = path.at(a), top = [], bot = [];
+    for (let i = 1; i < 8; i++) {
+      const th = Math.PI * i / 8, c = Math.cos(th), s = Math.sin(th);
+      top.push([end.x + (c * end.ty + s * end.tx) * h, end.y + (-c * end.tx + s * end.ty) * h]);
+      bot.push([start.x + (-c * start.ty - s * start.tx) * h, start.y + (c * start.tx - s * start.ty) * h]);
+    }
+    return poly([...path.edge(a, b, h), ...top, ...path.edge(b, a, -h), ...bot]) + 'Z';
+  };
+
+  /* ---- the candy cane ---- */
+  const CANES = {red: ['#d8322f', '#8e1717'], green: ['#2f9150', '#175a2d']};
+  const cane = (rot, o) => {
+    const g = G(rot), S = 150, R = 38, Tt = 14, W = 25, shift = (S - R) / 2, [stripe, edge] = CANES[o.stripes];
+    // centreline: the straight stem, the half circle of the hook, a short tip
+    const pts = [];
+    for (let y = S; y > 0; y -= 3) pts.push({x: -R, y: y - shift});
+    for (let a = Math.PI; a <= 2 * Math.PI + 1e-6; a += 0.04) pts.push({x: R * Math.cos(a), y: R * Math.sin(a) - shift});
+    for (let y = 3; y <= Tt; y += 3) pts.push({x: R, y: y - shift});
+    const path = mkPath(pts), outline = tubeOutline(path, W, 0, path.len), cid = g.id('c');
+    // the left side's normal against the light, at distance s along the cane
+    const dot = (s) => { const p = path.at(s); return facing(rot, p.ty, -p.tx); };
+    const band = (a, b, o0, o1) => poly([...path.edge(a, b, o0), ...path.edge(b, a, o1)]) + 'Z';
+    let stripes = '', dark = '';
+    const skew = W * 0.55;
+    for (let i = -1; i * 44 < path.len + 20; i++) {
+      const a = i * 44 + 8, b = a + 22;
+      stripes += `<path d="${poly([...path.edge(a + skew, b + skew, W / 2 + 2), ...path.edge(b - skew, a - skew, -W / 2 - 2)])}Z" fill="${stripe}"/>`;
+    }
+    for (let s = -W; s < path.len + W; s += 5) {
+      const d = dot(s + 2.5);
+      dark += `<path d="${band(s, s + 5.4, W / 2 + 1, W * 0.16)}" fill="#000" opacity="${(0.04 + 0.34 * Math.max(0, -d)).toFixed(3)}"/>` +
+        `<path d="${band(s, s + 5.4, -W * 0.16, -W / 2 - 1)}" fill="#000" opacity="${(0.04 + 0.34 * Math.max(0, d)).toFixed(3)}"/>`;
+    }
+    // a line along the tube, nearer the side that faces the light
+    const along = (w, k, c, op) => {
+      const pl = [];
+      for (let s = -W; s <= path.len + W; s += 3) { const p = path.at(s), q = k * W * dot(s); pl.push([p.x + p.ty * q, p.y - p.tx * q]); }
+      return `<path d="${poly(pl)}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+    };
+    const art = `<defs><clipPath id="${cid}"><path d="${outline}"/></clipPath>${g.defs.join('')}</defs>
+      <path d="${outline}" fill="#fbf6ee"/>
+      <g clip-path="url(#${cid})">${stripes}<g filter="url(#x3-b2)">${dark}</g>${along(W * 0.34, 0.2, '#fff', 0.2)}${along(W * 0.13, 0.24, '#fff', 0.7)}</g>
+      <path d="${outline}" fill="none" stroke="${edge}" stroke-opacity=".4" stroke-width="1.2"/><path d="${outline}" fill="none" stroke="${g.lite(70)}" stroke-width="1.8"/>`;
+    return {art, sil: `<path d="${outline}"/>`, cast: [6, 9, 6, 0.36], contact: [1.6, 2.4, 2, 0.5]};
+  };
+
+  /* ---- the wrapped present ---- */
+  const PAPERS = {red: ['#e9645a', '#c53a33', '#862120'], green: ['#4aa571', '#2a8050', '#17502f'], kraft: ['#dcbb92', '#bc9264', '#876239'], navy: ['#5e7fc0', '#3a5694', '#213663']};
+  const RIBBONS = {gold: ['#fdecae', '#e2b94c', '#9b7122'], white: ['#ffffff', '#ece8de', '#b9b2a2'], red: ['#ee6d62', '#cc3a33', '#8d2220'], green: ['#59b07e', '#2f8a58', '#1b5434']};
+  const present = (rot, o) => {
+    const g = G(rot), hw = 74, hh = 60, rw = 11, [pl, pm, pd] = PAPERS[o.paper], [rl, rm, rd] = RIBBONS[o.ribbon];
+    const paper = g.lin([[0, pl], [0.5, pm], [1, pd]], 95), rib = g.lin([[0, rl], [0.5, rm], [1, rd]], 95);
+    const liteB = g.lite(95), shadeB = g.shade(95);
+    const bands = `<rect x="${-hw}" y="${-rw}" width="${2 * hw}" height="${2 * rw}"/><rect x="${-rw}" y="${-hh}" width="${2 * rw}" height="${2 * hh}"/>`;
+    // the bow: two loops, two tails, the knot; their paths are turned in their own coordinates
+    const loop = (sx, a, big) => {
+      const T = turned(a * sx, 0, -2), m = (x) => x * sx * big;
+      return {
+        outer: T(['M', 0, 0], ['C', m(-20), -34 * big, m(-68), -36 * big, m(-63), -6 * big], ['C', m(-59), 16 * big, m(-22), 15 * big, 0, 0], ['Z']),
+        inner: T(['M', m(-8), -1], ['C', m(-22), -19 * big, m(-48), -21 * big, m(-47), -7 * big], ['C', m(-45), 5 * big, m(-25), 6 * big, m(-8), -1], ['Z']),
+      };
+    };
+    const tail = (a, len) => { const T = turned(a, 0, 3); return T(['M', -7.5, 0], ['L', 7.5, 0], ['L', 8.5, len], ['L', 0, len - 9], ['L', -8.5, len], ['Z']); };
+    const lp = loop(1, 8, 1), rp = loop(-1, -8, 1), lt = tail(24, 50), rt = tail(-24, 50); // a bow tied straight: the two sides mirror each other
+    const knot = '<rect x="-13" y="-14" width="26" height="24" rx="7"';
+    const bowSil = `<path d="${lp.outer}"/><path d="${rp.outer}"/><path d="${lt}"/><path d="${rt}"/>${knot}/>`;
+    const bow = `<path d="${lt}" fill="${rib}"/><path d="${rt}" fill="${rib}"/><path d="${lt}" fill="${shadeB}"/><path d="${rt}" fill="${shadeB}"/>
+      <path d="${lp.outer}" fill="${rib}"/><path d="${rp.outer}" fill="${rib}"/>
+      <path d="${lp.inner}" fill="${rd}"/><path d="${rp.inner}" fill="${rd}"/><path d="${lp.inner}" fill="#000" opacity=".3"/><path d="${rp.inner}" fill="#000" opacity=".3"/>
+      <path d="${lp.outer}" fill="${liteB}" opacity=".7"/><path d="${rp.outer}" fill="${liteB}" opacity=".7"/>
+      <path d="${lp.outer}" fill="none" stroke="${rd}" stroke-opacity=".55" stroke-width="1"/><path d="${rp.outer}" fill="none" stroke="${rd}" stroke-opacity=".55" stroke-width="1"/>
+      <path d="${lp.outer}" fill="none" stroke="${shadeB}" stroke-width="2.4"/><path d="${rp.outer}" fill="none" stroke="${shadeB}" stroke-width="2.4"/>
+      <path d="${lp.outer}" fill="none" stroke="${liteB}" stroke-width="2"/><path d="${rp.outer}" fill="none" stroke="${liteB}" stroke-width="2"/>
+      ${knot} fill="${rib}"/>${knot} fill="${shadeB}"/>${knot} fill="${liteB}" opacity=".6"/>${knot} fill="none" stroke="${rd}" stroke-opacity=".5" stroke-width="1"/>${knot} fill="none" stroke="${liteB}" stroke-width="2"/>`;
+    // the wrapping paper folded at each corner: a crease and its lit side
+    const crease = (sx, sy) => {
+      const x = sx * hw, y = sy * hh, d = `M${x} ${y} L${f1(x - sx * 17)} ${f1(y - sy * 15)}`;
+      return `<path d="${d}" stroke="#000" stroke-opacity=".2" stroke-width="1.3" fill="none"/>` + dsk(rot, -0.9, -0.9, `<path d="${d}" stroke="#fff" stroke-opacity=".3" stroke-width="1" fill="none"/>`);
+    };
+    const art = `${g.out()}
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3" fill="${paper}"/>
+      ${crease(-1, -1)}${crease(1, -1)}${crease(-1, 1)}${crease(1, 1)}
+      ${dsk(rot, 2.4, 3.4, `<g fill="#000" opacity=".3" filter="url(#x3-b2)">${bands}</g>`)}
+      <g fill="${rib}">${bands}</g>
+      <path d="M${-hw} ${-rw} H${hw} M${-rw} ${-hh} V${hh} M${-hw} ${rw} H${hw} M${rw} ${-hh} V${hh}" stroke="${rd}" stroke-opacity=".35" stroke-width="1"/>
+      <g fill="${shadeB}">${bands}</g><g fill="${liteB}" opacity=".55">${bands}</g>
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3" fill="none" stroke="${shadeB}" stroke-width="3"/>
+      <rect x="${-hw + 0.8}" y="${-hh + 0.8}" width="${2 * hw - 1.6}" height="${2 * hh - 1.6}" rx="3" fill="none" stroke="${liteB}" stroke-width="2"/>
+      ${dsk(rot, 3.2, 4.6, `<g fill="#000" opacity=".34" filter="url(#x3-b4)">${bowSil}</g>`)}${bow}`;
+    return {art, sil: `<rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" rx="3"/>`, cast: [11, 16, 9, 0.38], contact: [2, 3, 2, 0.5]};
+  };
+
+  /* ---- the pine sprig with its cone ---- */
+  const sprig = (rot, o) => {
+    const g = G(rot), rn = rng(11), stemX = (s) => 9 * Math.sin(2.2 * s) - 3, stemY = (s) => 104 - 210 * s;
+    const GREENS = [['#1f4a2c', '#3f7f49'], ['#2b5d37', '#5a9a5b']]; // each: shaded, lit
+    const [lx, ly] = toLoc(rot, -0.8, -0.8);
+    let needles = '', sil = '', shine = '';
+    // one needle from (bx, by), `ang` degrees off straight up, slightly bowed; lit if it points at the light
+    const needle = (bx, by, ang, len, bend, i) => {
+      const a = rad(ang), dx = Math.sin(a), dy = -Math.cos(a), tx = bx + dx * len, ty = by + dy * len;
+      const cx = bx + dx * len * 0.5 - dy * bend, cy = by + dy * len * 0.5 + dx * bend;
+      const t = clamp(0.5 + 0.55 * facing(rot, dx, dy) + (rn() - 0.5) * 0.35, 0, 1), pair = GREENS[i % 2];
+      const d = `M${f1(bx)} ${f1(by)} Q${f1(cx)} ${f1(cy)} ${f1(tx)} ${f1(ty)}`;
+      needles += `<path d="${d}" fill="none" stroke="${mix(pair[0], pair[1], t)}" stroke-width="3.1" stroke-linecap="round"/>`;
+      if (t > 0.55) shine += `<path d="M${f1(bx + lx)} ${f1(by + ly)} Q${f1(cx + lx)} ${f1(cy + ly)} ${f1(tx + lx)} ${f1(ty + ly)}" fill="none" stroke="#bfe3a2" stroke-opacity="${(0.55 * (t - 0.5)).toFixed(2)}" stroke-width="1" stroke-linecap="round"/>`;
+      sil += `<path d="${d}" fill="none" stroke="#1a1008" stroke-width="3.4" stroke-linecap="round"/>`;
+    };
+    const items = [];
+    for (let k = 0; k < 24; k++) {
+      const s = 0.2 + k * 0.0325, sn = (s - 0.2) / 0.8;
+      for (const side of [-1, 1]) items.push({s, side, ang: side * (46 + sn * 6 + rn() * 14), len: (43 - 25 * sn) * (0.86 + rn() * 0.3), bend: side * (2 + rn() * 4), j: rn()});
+    }
+    items.sort((a, b) => a.j - b.j); // overlap in no fixed order
+    items.forEach((n, i) => needle(stemX(n.s) + n.side * 0.6, stemY(n.s), n.ang, n.len, n.bend, i));
+    for (const [ang, len] of [[-16, 20], [0, 24], [15, 19]]) needle(stemX(1), stemY(1), ang, len, 0, 1);
+    // a few needles that have dropped, lying loose beside it
+    let drops = '', dropSil = '';
+    for (const [x, y, ang, len] of [[-52, 80, -62, 30], [-38, 96, 24, 26], [58, 70, 74, 28], [50, 100, -28, 25]]) {
+      const a = rad(ang), d = `M${x} ${y} L${f1(x + Math.sin(a) * len)} ${f1(y - Math.cos(a) * len)}`, t = clamp(0.5 + 0.55 * facing(rot, Math.sin(a), -Math.cos(a)), 0, 1);
+      drops += `<path d="${d}" fill="none" stroke="${mix('#2b5d37', '#5a9a5b', t)}" stroke-width="2.8" stroke-linecap="round"/>`;
+      dropSil += `<path d="${d}" fill="none" stroke="#1a1008" stroke-width="3.2" stroke-linecap="round"/>`;
+    }
+    const stemPts = []; for (let s = 0.03; s <= 1.0; s += 0.02) stemPts.push([stemX(s), stemY(s)]);
+    const stem = `<path d="${poly(stemPts)}" fill="none" stroke="#5b3a22" stroke-width="4.6" stroke-linecap="round"/>` + dsk(rot, -0.9, -0.9, `<path d="${poly(stemPts)}" fill="none" stroke="#a87a50" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/>`);
+    sil += `<path d="${poly(stemPts)}" fill="none" stroke="#1a1008" stroke-width="5" stroke-linecap="round"/>`;
+    // the cone lies on the twig, its stalk fixed to the stem, pointing down and to the right; its scales
+    // overlap towards the tip, each lit by where it sits on the cone
+    let cone = '', coneSil = '';
+    if (o.cone) {
+      const ca = -28, OX = 4, OY = 36, T = turned(ca, OX, OY), CL = 82, wMax = 21, gc = G(rot), y0 = -6, y1 = CL + 4, kid = gc.id('k');
+      const prof = (y) => wMax * Math.sin(Math.PI * clamp((y - y0) / (y1 - y0), 0, 1) ** 0.75) ** 0.8; // blunt, rounded base; a pointed tip
+      const left = [], right = [];
+      for (let y = y0 + 1; y <= y1 - 1; y += 3) { left.push(['L', -prof(y), y]); right.push(['L', prof(y), y]); }
+      const hull = T(['M', 0, y0], ...left, ['L', 0, y1], ...right.reverse(), ['Z']);
+      const shadeC = gc.lin([[0, '#000', 0], [0.4, '#000', 0], [1, '#000', 0.36]], 40), liteC = gc.lin([[0, '#fff', 0.4], [0.4, '#fff', 0], [1, '#fff', 0]], 40);
+      const cd = ['#5a3519', '#a06b3a', '#d6a066'], scales = [];
+      // the scales grow round the cone in spirals (each the golden angle round from the last); only the
+      // ones on the side facing up are seen, drawn back to front, flatter and darker towards its sides
+      const sc = [];
+      for (let i = 0; i < 90; i++) {
+        const y = y0 + 5 + (y1 - y0 - 10) * (i / 89), th = i * 2.39996 + 0.4, c = Math.cos(th);
+        if (c < -0.15) continue;
+        const w0 = prof(y); if (w0 < 3) continue;
+        const cx = w0 * Math.sin(th) * 0.92, fore = clamp(0.35 + 0.65 * c, 0, 1), jit = hash(i * 7 + 3) - 0.5;
+        sc.push({y, cx, fore, c, ws: (7.5 + 0.4 * w0) * (0.55 + 0.45 * fore) * (1 + 0.14 * jit), hs: (10.5 + 0.2 * w0) * (1 + 0.12 * hash(i * 13 + 1)), tw: jit * 14});
+      }
+      sc.sort((a, b) => a.c - b.c);
+      for (const q of sc) {
+        const vx = q.cx * Math.cos(rad(ca)) - (q.y - 0.42 * CL) * Math.sin(rad(ca)), vy = q.cx * Math.sin(rad(ca)) + (q.y - 0.42 * CL) * Math.cos(rad(ca));
+        const lit = clamp(0.5 + 0.45 * facing(rot, vx / (Math.hypot(vx, vy) || 1), vy / (Math.hypot(vx, vy) || 1)), 0, 1);
+        const t = clamp(0.05 + 0.75 * q.fore * lit + 0.2 * q.fore, 0, 1);
+        const base = t < 0.5 ? mix(cd[0], cd[1], t * 2) : mix(cd[1], cd[2], (t - 0.5) * 2);
+        // a scale: a rounded woody lip pointing down the cone (towards its base), a little twisted
+        const w = q.ws / 2, h = q.hs, X = q.cx, Y = q.y, k = Math.tan(rad(q.tw)) * 0.4;
+        const P = (dx, dy) => [X + dx + k * dy, Y + dy];
+        const [ax, ay] = P(-w, -h * 0.35), [bx, by] = P(w, -h * 0.35), [tx, ty] = P(0, h * 0.62), [lx2, ly2] = P(-w * 1.05, h * 0.3), [rx2, ry2] = P(w * 1.05, h * 0.3);
+        const d = T(['M', ax, ay], ['Q', lx2, ly2, tx, ty], ['Q', rx2, ry2, bx, by], ['Q', X, Y - h * 0.5, ax, ay], ['Z']);
+        const lip = T(['M', lx2 * 0.5 + ax * 0.5, ly2 * 0.5 + ay * 0.5 + h * 0.18], ['Q', lx2, ly2 + h * 0.08, tx, ty], ['Q', rx2, ry2 + h * 0.08, rx2 * 0.5 + bx * 0.5, ry2 * 0.5 + by * 0.5 + h * 0.18]);
+        scales.push(`<path d="${d}" fill="${base}"/>` +
+          `<path d="${lip}" fill="none" stroke="#1d0e06" stroke-opacity="${(0.6 + 0.3 * q.fore).toFixed(2)}" stroke-width="${(1.8 + 1.2 * q.fore).toFixed(2)}" transform="translate(${f1(-lx * 0.6)} ${f1(-ly * 0.6)})"/>` +
+          `<path d="${lip}" fill="none" stroke="#f0c78f" stroke-opacity="${(0.25 + 0.6 * lit * q.fore).toFixed(2)}" stroke-width="1.3"/>`);
+      }
+      cone = `<path d="M${f1(stemX(0.34))} ${f1(stemY(0.34))} L${OX} ${OY}" stroke="#5b3a22" stroke-width="4" stroke-linecap="round"/>${gc.out()}` +
+        dsk(rot, 4.5, 6.5, `<path d="${hull}" fill="#1a1008" opacity=".42" filter="url(#x3-b4)"/>`) +
+        `<path d="${hull}" fill="#24130a"/><clipPath id="${kid}"><path d="${hull}"/></clipPath><g clip-path="url(#${kid})">${scales.join('')}</g><path d="${hull}" fill="${shadeC}"/><path d="${hull}" fill="${liteC}"/><path d="${hull}" fill="none" stroke="#2b160a" stroke-opacity=".45" stroke-width="1"/>`;
+      coneSil = `<path d="${hull}" fill="#1a1008"/>`;
+    }
+    const art = `${dsk(rot, 2.2, 3.2, `<g opacity=".4" filter="url(#x3-b2)">${sil}</g>`)}${stem}${needles}${shine}${drops}${cone}`;
+    return {art, sil: sil + dropSil + coneSil, cast: [7, 10, 6, 0.34], contact: [1.4, 2, 2, 0.42]};
+  };
+
+  /* ---- the glass bauble, lying on its side with its gold cap ---- */
+  const BAUBLES = {red: ['#ff8a7c', '#d4222c', '#6a0a14', '#ffb59a'], gold: ['#fff3bb', '#e2b13e', '#7c5416', '#ffe08a'], green: ['#9be6b0', '#1f8c4f', '#0a3c22', '#c8f08a'], blue: ['#a9d2ff', '#2d6fd2', '#102e68', '#9fe6ff']};
+  const bauble = (rot, o) => {
+    const g = G(rot), r = 52, [cl, cm, cd, bounce] = BAUBLES[o.bauble], cid = g.id('b');
+    const ball = g.rad(-0.32 * r, -0.36 * r, 1.45 * r, [[0, cl], [0.4, cm], [1, cd]]);
+    const under = g.rad(0.6 * r, 0.62 * r, 0.75 * r, [[0, bounce, 0.55], [0.55, bounce, 0.12], [1, bounce, 0]]); // light thrown back from the desk
+    const metal = g.lin([[0, '#fff3c4'], [0.5, '#d1a23c'], [1, '#6e4a12']], 28), metalRim = g.lite(28), rim = g.lin([[0, '#fff', 0.85], [0.35, '#fff', 0], [1, '#fff', 0]], r);
+    // the window in the glass: its four panes as a curved mirror shows them, bowed round the ball and
+    // squeezed towards its edge (each point of a flat window projected onto the sphere), soft-edged,
+    // with the glow of the room's light round them; it stays top left whatever way the bauble lies
+    const sph = (u, v) => { const cu = -0.6 + u, cv = -0.62 + v; return [r * 0.97 * Math.sin(cu) * Math.cos(cv * 0.6), r * 0.97 * Math.sin(cv) * Math.cos(cu * 0.6)]; };
+    const paneP = (u0, v0, u1, v1) => { const pts = [], N = 7;
+      for (let i = 0; i <= N; i++) pts.push(sph(u0 + (u1 - u0) * i / N, v0)); for (let i = 0; i <= N; i++) pts.push(sph(u1, v0 + (v1 - v0) * i / N));
+      for (let i = N; i >= 0; i--) pts.push(sph(u0 + (u1 - u0) * i / N, v1)); for (let i = N; i >= 0; i--) pts.push(sph(u0, v0 + (v1 - v0) * i / N));
+      return 'M' + pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join(' L') + 'Z'; };
+    const PW = 0.27, PH = 0.23, GAP = 0.045;
+    const panes = [[-PW - GAP / 2, -PH - GAP / 2], [GAP / 2, -PH - GAP / 2], [-PW - GAP / 2, GAP / 2], [GAP / 2, GAP / 2]].map(([u, v]) => paneP(u, v, u + PW, v + PH));
+    const [gx0, gy0] = sph(0, 0);
+    const win = `<g transform="rotate(${f1(-rot)})"><ellipse cx="${f1(gx0)}" cy="${f1(gy0)}" rx="${f1(0.42 * r)}" ry="${f1(0.34 * r)}" fill="#fff" opacity=".22" filter="url(#x3-b9)" transform="rotate(-40 ${f1(gx0)} ${f1(gy0)})"/>` +
+      `<g fill="#fff" opacity=".78" filter="url(#x3-b2)">${panes.map((d) => `<path d="${d}"/>`).join('')}</g>` +
+      `<g fill="#fff" opacity=".35">${panes.map((d) => `<path d="${d}"/>`).join('')}</g></g>`;
+    // the glass seen edge-on darkens towards the rim (it reflects the dark room there)
+    const fres = g.rad(0, 0, r, [[0, '#000', 0], [0.72, '#000', 0], [0.93, '#000', 0.28], [1, '#000', 0.45]]);
+    // the cap: a short metal crown on the glass's neck, a rounded cylinder (a bright band where it
+    // faces the light, dark under it), its rim cut into small prongs that grip the glass; a thin wire
+    // loop bent through it, with its own highlight and shadow
+    const capBox = `<path d="M${r - 7} -10.5 Q${r - 2} -12.5 ${r + 3} -11 L${r + 15} -9 Q${r + 17} 0 ${r + 15} 9 L${r + 3} 11 Q${r - 2} 12.5 ${r - 7} 10.5 Q${r - 9} 0 ${r - 7} -10.5Z"`;
+    // its metal: shaded across the cap (a cylinder lying along x), bright on the side nearer the light;
+    // its own gradient, laid across the cap itself (the shared helpers centre theirs on the ball)
+    const capId = g.id('cap'), lightSide = facing(rot, 0, -1) >= 0 ? 1 : -1;
+    const capStops = [[0, '#5a3c0e'], [0.2, '#c99b3e'], [0.34, '#fff1c0'], [0.46, '#e2bd62'], [0.75, '#94681f'], [1, '#4e330c']];
+    g.defs.push(`<linearGradient id="${capId}" gradientUnits="userSpaceOnUse" x1="0" y1="${-12 * lightSide}" x2="0" y2="${12 * lightSide}">${capStops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`);
+    const band = `url(#${capId})`;
+    const prongs = Array.from({length: 5}, (_, i) => { const y = -9 + i * 4.5; return `<path d="M${r - 6.5} ${f1(y - 1.9)} Q${r - 12} ${f1(y)} ${r - 6.5} ${f1(y + 1.9)}Z" fill="${band}" stroke="#5d3d0e" stroke-opacity=".45" stroke-width=".6"/>`; }).join('');
+    const loopD = `M${r + 13} -3.2 C${r + 22} -10 ${r + 31} -6 ${r + 31} 0 C${r + 31} 6 ${r + 22} 10 ${r + 13} 3.2`;
+    const [wx, wy] = toLoc(rot, -0.6, -0.6);
+    const cap = prongs + `${capBox} fill="${band}"/>${capBox} fill="none" stroke="#5d3d0e" stroke-opacity=".55" stroke-width=".8"/>
+      <path d="M${r + 1} -10 Q${r - 1} 0 ${r + 1} 10 M${r + 9} -9.6 Q${r + 7.5} 0 ${r + 9} 9.6" fill="none" stroke="#5d3d0e" stroke-opacity=".35" stroke-width=".9"/>
+      <path d="${loopD}" fill="none" stroke="#4e330c" stroke-width="2.6" stroke-linecap="round"/><path d="${loopD}" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="${loopD}" fill="none" stroke="#fff6d4" stroke-opacity=".8" stroke-width=".7" stroke-linecap="round" transform="translate(${f1(wx)} ${f1(wy)})"/>`;
+    const art = `<defs><clipPath id="${cid}"><circle r="${r - 1}"/></clipPath>${g.defs.join('')}</defs>
+      ${dsk(rot, 3.5, 5, `<g fill="#000" opacity=".36" filter="url(#x3-b2)">${capBox}/></g>`)}${cap}
+      <circle r="${r}" fill="${ball}"/><circle r="${r}" fill="${fres}"/><circle r="${r}" fill="${under}"/>
+      <g clip-path="url(#${cid})">${win}<g transform="rotate(${f1(-rot)})"><circle cx="${f1(-0.6 * r)}" cy="${f1(-0.18 * r)}" r="2.2" fill="#fff" opacity=".95"/><circle cx="${f1(-0.6 * r)}" cy="${f1(-0.18 * r)}" r="5" fill="#fff" opacity=".25" filter="url(#x3-b2)"/>
+        <path d="M${f1(0.05 * r)} ${f1(0.86 * r)} Q${f1(0.62 * r)} ${f1(0.66 * r)} ${f1(0.86 * r)} ${f1(0.05 * r)}" fill="none" stroke="${bounce}" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" filter="url(#x3-b4)"/></g></g>
+      <circle r="${r - 0.8}" fill="none" stroke="${rim}" stroke-width="1.8"/><circle r="${r}" fill="none" stroke="${cd}" stroke-opacity=".5" stroke-width="1"/>`;
+    return {art, sil: `<circle r="${r}"/>${capBox}/><path d="${loopD}" fill="none" stroke="#1a1008" stroke-width="2.6"/>`, cast: [17, 25, 13, 0.4], contact: [4, 6, 4, 0.5]};
+  };
+
+  /* ---- the string of fairy lights, lying in loops, a battery pack at one end ---- */
+  const BULBS = {multicolour: ['#ef4b4b', '#f6a623', '#f7d84a', '#4cc26a', '#4aa3e8', '#d46ad6'], 'warm white': ['#ffd27a', '#ffc35c', '#ffe3a0'], 'cool white': ['#cfe8ff', '#9fd0ff', '#e8f4ff']};
+  const lights = (rot, o) => {
+    const g = G(rot), pal = BULBS[o.bulbs];
+    const KP = [[-56, -92], [-26, -108], [16, -100], [52, -76], [66, -36], [44, -6], [2, -4], [-40, -22], [-68, 8], [-56, 46], [-18, 58], [28, 44], [58, 58], [70, 92], [46, 118], [4, 112], [-36, 96]];
+    const pts = [];
+    for (let i = 0; i < KP.length - 1; i++) { // a smooth curve through the points (Catmull-Rom)
+      const a = KP[Math.max(0, i - 1)], b = KP[i], c = KP[i + 1], d = KP[Math.min(KP.length - 1, i + 2)];
+      for (let k = 0; k < 14; k++) {
+        const t = k / 14, t2 = t * t, t3 = t2 * t, cr = (j) => 0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t3);
+        pts.push({x: cr(0), y: cr(1)});
+      }
+    }
+    pts.push({x: KP[KP.length - 1][0], y: KP[KP.length - 1][1]});
+    const path = mkPath(pts), wire = poly(pts.map((p) => [p.x, p.y]));
+    const dot = (s) => { const p = path.at(s); return facing(rot, p.ty, -p.tx); };
+    const hl = []; for (let s = 0; s <= path.len; s += 3) { const p = path.at(s), q = 0.75 * dot(s); hl.push([p.x + p.ty * q, p.y - p.tx * q]); }
+    // the bulbs: a rubber holder clipped on the cable and the glass bulb standing out from it to one side
+    let bulbs = '', bulbSil = '', lit = '', halos = '', defs = '';
+    const N = Math.floor((path.len - 60) / 34); // smaller bulbs, a little closer together
+    for (let k = 0; k < N; k++) {
+      const s = 46 + k * 34 + (hash(k) - 0.5) * 6, p = path.at(s), side = k % 2 ? 1 : -1, nx = p.ty * side, ny = -p.tx * side;
+      const an = Math.atan2(-nx, ny) * 180 / Math.PI + (hash(k + 5) - 0.5) * 26, col = pal[k % pal.length], gid = `${g.id('l')}_${k}`, th = rad(rot + an);
+      const v = [-Math.sin(th) * 12.5, Math.cos(th) * 12.5]; // from the holder to the middle of its bulb, on the desk
+      const [gx, gy] = toLoc(rot + an, -2.6, -3.4);
+      defs += `<radialGradient id="${gid}h"><stop offset="0" stop-color="${col}" stop-opacity=".9"/><stop offset=".35" stop-color="${col}" stop-opacity=".38"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
+        <radialGradient id="${gid}c" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${mix(col, '#ffffff', 0.55)}"/><stop offset="1" stop-color="${col}"/></radialGradient>`;
+      const shade = g.rad(v[0] - 2, v[1] - 2.6, 9, [[0, '#fff', 0.5], [0.45, '#fff', 0], [1, '#000', 0.45]], an);
+      const holder = g.lin([[0, '#587a62'], [1, '#18241d']], 7, an), E = '<ellipse cx="0" cy="12.5" rx="4.4" ry="6.4"'; // a small bulb: hardly wider than its holder
+      bulbs += `<g transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(an)})"><rect x="-3.6" y="-3.2" width="7.2" height="9.4" rx="1.8" fill="${holder}"/>
+        ${E} fill="${mix(col, '#59605b', 0.38)}"/>${E} fill="${shade}"/>${E} fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>
+        <ellipse cx="${f1(gx * 0.6)}" cy="${f1(12.5 + gy * 0.6)}" rx="1.2" ry="1.8" fill="#fff" opacity=".65"/></g>`;
+      bulbSil += `<g transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(an)})"><rect x="-3.6" y="-3.2" width="7.2" height="9.4" rx="1.8"/>${E}/></g>`;
+      lit += `<g class="lc" opacity="0" transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(an)})">${E} fill="url(#${gid}c)"/></g>`;
+      halos += `<circle class="lh" cx="${f1(p.x + v[0])}" cy="${f1(p.y + v[1])}" r="32" fill="url(#${gid}h)" opacity="0"/>`;
+    }
+    // the battery pack the string comes out of, lying behind its start
+    const t0 = path.at(0), pa = Math.atan2(t0.ty, t0.tx) * 180 / Math.PI, pk = `translate(${f1(t0.x - t0.tx * 31)} ${f1(t0.y - t0.ty * 31)}) rotate(${f1(pa)})`;
+    const pack = `<g transform="${pk}"><rect x="-30" y="-17" width="60" height="34" rx="7" fill="${g.lin([[0, '#f5f0e6'], [0.5, '#d9d3c5'], [1, '#aaa392']], 40, pa)}"/>
+      <rect x="-30" y="-17" width="60" height="34" rx="7" fill="${g.shade(40, pa)}"/><path d="M-12 -17 V17" stroke="#7d7767" stroke-opacity=".5" stroke-width="1.2"/>
+      <rect x="-5" y="-4" width="20" height="8" rx="4" fill="#6c6759" opacity=".6"/><rect x="2" y="-3" width="9" height="6" rx="3" fill="#f2eee4"/>
+      <rect x="-29.2" y="-16.2" width="58.4" height="32.4" rx="6.6" fill="none" stroke="${g.lite(40, pa)}" stroke-width="1.8"/><rect x="26" y="-5" width="6" height="10" rx="2" fill="#27382c"/></g>`;
+    const art = `<defs>${defs}${g.defs.join('')}</defs>${pack}<path d="${wire}" fill="none" stroke="#1d4a2c" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${poly(hl)}" fill="none" stroke="#86bd93" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>${bulbs}`;
+    return {art, sil: `<path d="${wire}" fill="none" stroke="#1a1008" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><g transform="${pk}"><rect x="-30" y="-17" width="60" height="34" rx="7"/></g>${bulbSil}`,
+      cast: [5, 8, 6, 0.34], contact: [1.4, 2, 2, 0.5], lit, halos, defs};
+  };
+
+  /* ---- the desk: where each object lies, what is shown, and drawing it all ---- */
+  const KEYS = ['sprig', 'lights', 'cane', 'present', 'bauble'];
+  const BUILD = {cane, present, sprig, bauble, lights};
+  const NAMES = {cane: 'candy cane', present: 'present', sprig: 'pine sprig', bauble: 'bauble', lights: 'fairy lights'};
+  // x, y, turn: in a strip beside the book, clear of the walnut desk's own objects (paperclip, mug,
+  // coffee ring) or, on the cleared desk, down both strips
+  const SPOTS = {
+    own: {sprig: [-1190, 84, 9], lights: [-1176, 492, -5], cane: [-1190, 752, 24], present: [-1180, 992, -9], bauble: [-1196, 1146, 150]},
+    cleared: {sprig: [-1185, 140, 14], lights: [-1180, 530, -6], bauble: [-1180, 900, 150], cane: [1190, 170, 30], present: [1185, 560, -12]},
+  };
+  const P = {desk: 'own', light: 'step', stripes: 'red', paper: 'red', ribbon: 'gold', bauble: 'red', cone: true, bulbs: 'multicolour', lights: true, twinkle: true, shown: {sprig: true, lights: true, cane: true, present: true, bauble: true}};
+  const gObj = el('g', {}, st.fx), gGlow = el('g', {style: 'mix-blend-mode:screen'}, st.fxTop), gLit = el('g', {}, st.fxTop);
+  const vis = {sprig: 1, lights: 1, cane: 1, present: 1, bauble: 1};
+  let lvl = 1, amp = 1, glowOf = null, litOf = null, halo = [], core = [];
+  const render = () => {
+    const cleared = P.desk === 'cleared';
+    L.querySelector('.bgI').setAttribute('href', cleared ? TH.bare : TH.bg); // the walnut picture already has its own book
+    for (const c of ['.bookI', '.bandI', '.ribI']) L.querySelector(c).style.display = cleared ? '' : 'none';
+    gObj.innerHTML = gGlow.innerHTML = gLit.innerHTML = '';
+    for (const key of KEYS) {
+      const [x, y, rot] = SPOTS[P.desk][key], o = BUILD[key](rot, P), tf = `rotate(${rot})`;
+      const sh = ([dx, dy, b, op]) => `<g transform="translate(${dx} ${dy})" filter="url(#x3-b${b})" opacity="${op}" fill="#1a1008"><g transform="${tf}">${o.sil}</g></g>`;
+      el('g', {transform: `translate(${x} ${y})`, class: `o-${key}`}, gObj).innerHTML = sh(o.cast) + sh(o.contact) + `<g transform="${tf}">${o.art}</g>`;
+      if (o.lit) { // the lit bulbs and their glow belong to the lights themselves, over the mood light
+        el('g', {transform: `translate(${x} ${y})`, class: `o-${key}`}, gGlow).innerHTML = `<g transform="${tf}">${o.halos}</g>`;
+        el('g', {transform: `translate(${x} ${y})`, class: `o-${key}`}, gLit).innerHTML = `<g transform="${tf}"><defs>${o.defs}</defs>${o.lit}</g>`;
+      }
+    }
+    halo = [...gGlow.querySelectorAll('.lh')]; core = [...gLit.querySelectorAll('.lc')];
+    apply(0, 0.6);
+  };
+  const darkness = (m) => { const [r, g, b] = hex(m.c1); return 1 - (0.3 * r + 0.59 * g + 0.11 * b) / 255; };
+  // clock: seconds that run on across loops and steps, so the twinkle never restarts; every state
+  // that can change (the lights on or off, twinkle, what is shown) eases towards its target
+  let clock = 0, lastU = 0;
+  const apply = (d, dark) => {
+    const k = 1 - Math.exp(-d / 0.16);
+    lvl += ((P.lights ? 1 : 0) - lvl) * k; amp += ((P.twinkle ? 1 : 0) - amp) * k;
+    for (const key of KEYS) { vis[key] += ((P.shown[key] ? 1 : 0) - vis[key]) * k; for (const e of st.fx.querySelectorAll(`.o-${key}`)) e.setAttribute('opacity', vis[key].toFixed(4)); }
+    for (const e of st.fxTop.querySelectorAll('.o-lights')) e.setAttribute('opacity', vis.lights.toFixed(4));
+    // each bulb swells and dims on its own slow rhythm (a smoothed sine, never fully dark): a function of the clock only
+    core.forEach((c, i) => {
+      const per = 2.6 + 2.4 * hash(i + 3), x = 0.5 + 0.5 * Math.sin(2 * Math.PI * clock / per + hash(i + 9) * 6.283), w = 0.22 + 0.78 * x * x * (3 - 2 * x), b = lvl * (1 - amp * (1 - w));
+      c.setAttribute('opacity', b.toFixed(4));
+      halo[i].setAttribute('opacity', (b * (0.22 + 0.78 * dark) * 0.9).toFixed(4));
+    });
+  };
+  const settle = () => { lvl = P.lights ? 1 : 0; amp = P.twinkle ? 1 : 0; for (const key of KEYS) vis[key] = P.shown[key] ? 1 : 0; apply(0, 0.6); };
+
+  let c0 = {...st.cam}, m0 = MOODS.lamp, mCur = MOODS.lamp;
+  const enter = () => { c0 = {...st.cam}; m0 = mCur; };
+  const frame = (u, cam, mood) => {
+    let d = u - lastU; if (d < 0) d = u; lastU = u; clock += d;
+    const e = ease(u / 1.4);
+    st.view(lerp(c0.cx, cam.cx, e), lerp(c0.cy, cam.cy, e), lerp(c0.w, cam.w, e));
+    mCur = moodMix(m0, P.light === 'step' ? mood : MOODS[P.light], e); st.mood(mCur);
+    apply(d, darkness(mCur));
+  };
+  const near = (key, w) => () => { const [x, y] = SPOTS[P.desk][key]; return {cx: x + (x < 0 ? 1 : -1) * 0.16 * w, cy: y, w}; };
+  const FULL = {cx: 0, cy: CY, w: VW0};
+  render();
+  const SX = section('s3c', [
+    {label: 'The candy cane', dur: 8, loop: true, enter, caption: 'Close up, at the lamp: a stem, a hook and a short tip, white with slanting red stripes that follow the bend. The light is on its top left: the highlight runs along the side of the tube that faces it, switching sides round the hook, and the opposite edge is shaded. It lies low, so its shadow is short and close.', draw: (u) => frame(u, near('cane', 520)(), MOODS.lamp)},
+    {label: 'The present', dur: 8, loop: true, enter, caption: 'A small wrapped box seen from above: the paper shades from top left to bottom right, its edges are lit on the top left and dark on the bottom right, the corners carry the folds of the wrapping, and the ribbon crosses over the top and is tied in a bow, whose loops and tails cast their own small shadow on the lid. The box is taller than the cane, so its cast shadow is longer and softer.', draw: (u) => frame(u, near('present', 480)(), MOODS.lamp)},
+    {label: 'The pine sprig and its cone', dur: 8, loop: true, enter, caption: 'A twig of fir with needles in two greens, the ones that point at the light the lighter; a pine cone of overlapping scales lies on it, its stalk fixed to the stem and each scale shaded by where it sits on the cone, with a darker line under every free edge; and a few needles lie loose beside it. Switch the cone off for the twig alone.', draw: (u) => frame(u, near('sprig', 560)(), MOODS.lamp)},
+    {label: 'The bauble', dur: 8, loop: true, enter, caption: 'A glass ball lying on its side, with its gold cap and wire loop. It is the tallest of the five, so its shadow falls longest and softest. The glass shows a window in its top left (four panes, squashed as they curve round the ball), a pin of light beside it, and a warm bounce along the bottom right, the light thrown back from the desk. Red, gold, green and blue here.', draw: (u) => frame(u, near('bauble', 440)(), MOODS.lamp)},
+    {label: 'The fairy lights, at night', dur: 10, loop: true, enter, caption: 'A string of small bulbs lying in loose loops, its battery pack at one end. In a dark room each bulb is a light: the glass is bright and a soft pool of its colour lies on the desk round it. Each bulb swells and dims on its own slow rhythm, a smoothed sine that never goes fully dark, so there is no blink and no jump. Switching the lights or the twinkle off eases over about half a second.', draw: (u) => frame(u, near('lights', 640)(), MOODS.night)},
+    {label: 'All of them on the desk', dur: 9, loop: true, enter, caption: 'The whole desk as a film frames it: the five objects lie in the strip beside the book, never on it, each turned its own way and none touching another or the desk\'s own paperclip, mug and coffee ring. The "desk" row below shows them instead on the same desk with its own objects cleared away, spread down both sides.', draw: (u) => frame(u, FULL, MOODS.lamp)},
+    {label: 'The same desk at night', dur: 9, loop: true, enter, caption: 'With the room dark the lights are the one warm thing beside the book, and the bauble\'s window reflection is the only bright spot on its glass. The "light" row can force any mood on any step.', draw: (u) => frame(u, FULL, MOODS.night)},
+  ]);
+  const again = () => { render(); SX.go(SX.i, false); };
+  propRow(root, 'desk', [['own', 'walnut, with its own objects'], ['cleared', 'walnut, cleared']], 'own', (v) => { P.desk = v; again(); });
+  propRow(root, 'light', [['step', "each step's own"], ['day', 'day'], ['lamp', 'lamp'], ['night', 'night']], 'step', (v) => { P.light = v; });
+  propRow(root, 'cane stripes', Object.entries(CANES).map(([k, c]) => [k, k, c[0]]), 'red', (v) => { P.stripes = v; again(); });
+  propRow(root, 'present paper', Object.entries(PAPERS).map(([k, c]) => [k, k, c[1]]), 'red', (v) => { P.paper = v; again(); });
+  propRow(root, 'present ribbon', Object.entries(RIBBONS).map(([k, c]) => [k, k, c[1]]), 'gold', (v) => { P.ribbon = v; again(); });
+  propRow(root, 'bauble colour', Object.entries(BAUBLES).map(([k, c]) => [k, k, c[1]]), 'red', (v) => { P.bauble = v; again(); });
+  propRow(root, 'sprig cone', [[true, 'with a cone'], [false, 'twig only']], true, (v) => { P.cone = v; again(); });
+  propRow(root, 'bulb colours', Object.keys(BULBS).map((k) => [k, k, BULBS[k][0]]), 'multicolour', (v) => { P.bulbs = v; again(); });
+  propRow(root, 'lights', [[true, 'on'], [false, 'off']], true, (v) => { P.lights = v; });
+  propRow(root, 'twinkle', [[true, 'on'], [false, 'off (steady)']], true, (v) => { P.twinkle = v; });
+  // which objects are shown: each fades in or out over about half a second
+  const row = document.createElement('div'); row.className = 'prow'; row.innerHTML = '<code>shown</code>';
+  for (const key of KEYS) {
+    const b = document.createElement('button'); b.innerHTML = NAMES[key]; b.classList.add('on');
+    b.onclick = () => { P.shown[key] = !P.shown[key]; b.classList.toggle('on', P.shown[key]); };
+    row.appendChild(b);
+  }
+  root.querySelector('.props').appendChild(row);
+  // #shot=s3c,step,seconds;xmas=desk:cleared,lights:false,bauble:gold,...  (for checking single frames)
+  XMAS_SHOT = (spec) => {
+    for (const kv of spec.split(',')) { const [k, v] = kv.split(':'); if (k === 'off') P.shown[v] = false; else P[k] = v === 'true' ? true : v === 'false' ? false : v; }
+    render(); settle();
+  };
+  XMAS_VIEW = (cx, cy, w) => st.view(cx, cy, w);
+}
+
 /* ---------------- 6. other surfaces ---------------- */
 function buildSurfaces() {
   const root = document.getElementById('s6');
@@ -1970,11 +2526,14 @@ function buildSurfaces() {
 /* ---------------- start ---------------- */
 (async () => {
   await Promise.all([document.fonts.load('700 60px Caveat'), document.fonts.load('500 60px Caveat')]);
-  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildDust(); buildSurfaces();
+  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildXmas(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildDust(); buildSurfaces();
   for (const S of SECTIONS) { if (S.steps[0].enter) S.steps[0].enter(S); S.show(); }
   // #shot=s4,2,1.5 freezes one section at one step and time (for checking single frames)
-  const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+)(;storm)?$/); // ...;win=shape[;storm] on a #shot of section 5
-  if (wm) AMBIENT_SHOT(wm[1], !!wm[2]);
+  const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+?)(;storm)?(?=;|$)/); // ...;win=shape[;storm] on a #shot of section 5
+  const wp = decodeURIComponent(location.hash).match(/;at=([a-z ]+?)(?=;|$)/); // ...;at=top left: where the window is (a preset)
+  if (wm || wp) AMBIENT_SHOT(wm ? wm[1] : 'four panes', !!(wm && wm[2]), wp && wp[1]);
+  const sw = decodeURIComponent(location.hash).match(/;snow=(light|medium|heavy),(still|gentle|gusty),(fine|mixed|large),(on|off)/); // ...;snow=amount,wind,size,settle on a #shot of section 5
+  if (sw) SNOW_SHOT(sw[1], sw[2], sw[3], sw[4]);
   const cm = decodeURIComponent(location.hash).match(/;candle=([a-z ]+)$/); // ...;candle=place on a #shot of section 5
   if (cm) CANDLE_SHOT(cm[1]);
   const wa = decodeURIComponent(location.hash).match(/;watch=([a-z ]+),([a-z]+),([a-z ]+)$/); // ...;watch=kind,dial,place on a #shot of section 5b
@@ -1983,6 +2542,8 @@ function buildSurfaces() {
   if (dd) DUST_SHOT(dd[1]);
   const pd = decodeURIComponent(location.hash).match(/;phone=(office|teen)(?:,([a-z ]+))?$/); // ...;phone=teen[,missed call] on a #shot of section 5c
   if (pd) PHONE_SHOT(pd[1], pd[2]);
+  const xm = decodeURIComponent(location.hash).match(/;xmas=([\w:,. -]+)/); // ...;xmas=desk:cleared,bauble:gold,lights:false,off:cane on a #shot of section 3c
+  if (xm) XMAS_SHOT(xm[1]);
   const sm = location.hash.match(/;move=([\w-]+)$/); // ...;move=riffle on a #shot of section 6
   if (sm) SURFACE_SHOT(sm[1]);
   const m = location.hash.match(/^#shot=(s\d\w?),(\d+),([\d.]+)(?:,(\d+))?/);
@@ -1995,6 +2556,7 @@ function buildSurfaces() {
     for (let i = 0; i <= +m[2]; i++) { const s = S.steps[i]; if (s.enter) s.enter(S); S.i = i; S.u = i < +m[2] ? s.dur : +m[3]; s.draw(S.u, S); }
     const vw = location.hash.match(/;view=(-?[\d.]+),(-?[\d.]+),([\d.]+)/); // ...;view=cx,cy,width: a closer look on a #shot of section 5b
     if (vw && m[1] === 's5b') WATCH_VIEW(+vw[1], +vw[2], +vw[3]);
+    if (vw && m[1] === 's3c') XMAS_VIEW(+vw[1], +vw[2], +vw[3]);
     document.title = 'ready';
     return;
   }
