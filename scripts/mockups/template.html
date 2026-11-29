@@ -1015,9 +1015,40 @@ function buildAmbient() {
   const SNOW = {amount: 0.55, wind: 'gentle', size: 'mixed', settle: true};
   const SNOW_LAYERS = [ // far, middle, near: share of the flakes, trips down per loop, radius, strength, softness, how far a gust pushes it
     {share: 0.5, trips: 1, r: [3, 4.8], o: 0.26, blur: 1.5, push: 0.6},
-    {share: 0.32, trips: 1, r: [5.5, 9], o: 0.2, blur: 2.6, push: 1},
-    {share: 0.18, trips: 2, r: [12, 20], o: 0.13, blur: 5, push: 1.25},
+    {share: 0.32, trips: 1, r: [9, 14], o: 0.34, blur: 0.7, push: 1, crystal: true},
+    {share: 0.18, trips: 2, r: [17, 26], o: 0.24, blur: 1.6, push: 1.25, crystal: true},
   ];
+  // snow crystals: six arms, each with its own pattern (side branches at set places along the arm,
+  // forked or plain tips, a small hexagon in the middle), drawn as fine lines on a radius of 10
+  const CRYSTALS = (() => {
+    const kinds = [
+      {br: [[0.45, 0.32], [0.7, 0.22]], tip: 'fork'},
+      {br: [[0.35, 0.28], [0.6, 0.3], [0.82, 0.16]], tip: 'plain', hex: 0.28},
+      {br: [[0.55, 0.42]], tip: 'dot', hex: 0.22},
+      {br: [[0.3, 0.2], [0.5, 0.26], [0.7, 0.22], [0.88, 0.12]], tip: 'plain'},
+      {br: [[0.62, 0.34]], tip: 'fork', hex: 0.34},
+      {br: [[0.4, 0.36], [0.72, 0.2]], tip: 'dot'},
+    ];
+    const pt = (a, r) => `${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`;
+    return kinds.map((k) => {
+      let d = '';
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        d += `M0 0 L${pt(a, 10)} `;
+        for (const [f, l] of k.br) { const bx = Math.sin(a) * 10 * f, by = -Math.cos(a) * 10 * f;
+          for (const s of [-1, 1]) { const b = a + s * Math.PI / 3; d += `M${bx.toFixed(2)} ${by.toFixed(2)} L${(bx + Math.sin(b) * 10 * l).toFixed(2)} ${(by - Math.cos(b) * 10 * l).toFixed(2)} `; } }
+        if (k.tip === 'fork') for (const s of [-1, 1]) { const b = a + s * 0.5, tx = Math.sin(a) * 10, ty = -Math.cos(a) * 10; d += `M${tx.toFixed(2)} ${ty.toFixed(2)} L${(tx + Math.sin(b) * 2.2).toFixed(2)} ${(ty - Math.cos(b) * 2.2).toFixed(2)} `; }
+      }
+      if (k.hex) d += 'M' + Array.from({length: 6}, (_, i) => pt(i * Math.PI / 3 + Math.PI / 6, 10 * k.hex)).join(' L') + 'Z';
+      return {d, dot: k.tip === 'dot'};
+    });
+  })();
+  /** a crystal (kind i) as an element in group g; drawn at radius 10, placed by `place` */
+  const crystalEl = (i, g) => { const c = CRYSTALS[i % CRYSTALS.length], e = el('g', {opacity: 0}, g);
+    e.innerHTML = `<path d="${c.d}" fill="none" stroke="#0b1020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      (c.dot ? Array.from({length: 6}, (_, j) => `<circle cx="${(Math.sin(j * Math.PI / 3) * 10).toFixed(2)}" cy="${(-Math.cos(j * Math.PI / 3) * 10).toFixed(2)}" r="1.4" fill="#0b1020"/>`).join('') : '');
+    return e; };
+  const place = (f, x, y, r) => f.e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${f.rot.toFixed(2)}) scale(${(r / 10).toFixed(4)})`);
   const ridgeTarget = () => (SNOW.settle ? 0.35 + 0.65 * SNOW.amount : 0); // the level of the ridge on each pane's lower edge
   const snowDefs = el('defs', {}, st.fxTop);
   snowDefs.innerHTML = [...SNOW_LAYERS.map((L) => L.blur), 2.4].map((b, i) => `<filter id="${cid}-s${i}" filterUnits="userSpaceOnUse" x="-150" y="-150" width="1640" height="1440"><feGaussianBlur stdDeviation="${b}"/></filter>`).join('');
@@ -1051,17 +1082,19 @@ function buildAmbient() {
     const N = Math.ceil(150 * span / WW);
     flakes = Array.from({length: N}, (_, i) => {
       const q = rs(), L = SNOW_LAYERS[q < SNOW_LAYERS[0].share ? 0 : q < SNOW_LAYERS[0].share + SNOW_LAYERS[1].share ? 1 : 2];
+      const r = lerp(L.r[0], L.r[1], rs()) * size, kind = Math.floor(rs() * CRYSTALS.length);
       return {L, x: x0 + rs() * span, ph: rs(), k: L.trips === 1 ? 2 + Math.floor(rs() * 3) : 1 + Math.floor(rs() * 2), sway: wnd.sway * (0.5 + rs()) * L.push, sp: rs(),
         thr: i / N * 0.85, // how much snow there must be before this one shows
-        e: el('circle', {r: (lerp(L.r[0], L.r[1], rs()) * size).toFixed(2), fill: '#0b1020', opacity: 0}, flakeG[SNOW_LAYERS.indexOf(L)])};
+        r, rot0: rs() * 60, spin: (rs() < 0.5 ? -1 : 1) * (1 + Math.floor(rs() * 2)) * 60, rot: 0, // it turns a whole number of sixths of a turn per trip: seamless
+        e: L.crystal ? crystalEl(kind, flakeG[SNOW_LAYERS.indexOf(L)]) : el('circle', {r: r.toFixed(2), fill: '#0b1020', opacity: 0}, flakeG[SNOW_LAYERS.indexOf(L)])};
     });
     snowPanes = edges.map((P) => {
       const hp = Math.max(...P.pts.map((p) => p[1])) - P.top, T = clamp(hp / 85, 1.4, 9), trips = Math.max(1, Math.round(SNOW_LOOP / T));
       // three that fall the whole height of the pane and sink into the ridge where they land
       const sets = SNOW.settle ? [0, 0.4, 0.75].map((thr) => { const xl = P.x0 + P.w * (0.12 + 0.76 * rs());
-        const r = (4 + 3 * rs()) * size;
+        const r = (9 + 4 * rs()) * size;
         return {thr, trips, xl, yl: edgeAt(P, xl) - clamp(hp * 0.05, 5, 18) * 0.5, ph: rs(), k: 1 + Math.floor(rs() * 2), sway: wnd.sway * 0.8, sp: rs(), w: 30 + rs() * 40, a: 0, r,
-          e: el('circle', {r, fill: '#0b1020', opacity: 0}, flakeG[1])}; }) : [];
+          rot0: rs() * 60, spin: 60, rot: 0, e: crystalEl(Math.floor(rs() * CRYSTALS.length), flakeG[1])}; }) : [];
       return {...P, hmax: clamp(hp * 0.05, 5, 18), sets, b1: rs() * 6.28, b2: rs() * 6.28, ridge: el('path', {fill: '#0b1020'}, ridgeG)};
     });
   };
@@ -1077,18 +1110,18 @@ function buildAmbient() {
     const lean = wnd.lean * (1 + 0.45 * gust), push = wnd.gust * gust;
     for (const f of flakes) {
       const c = ((t * f.L.trips + f.ph) % 1 + 1) % 1, y = -WM + c * (WH + 2 * WM);
-      f.e.setAttribute('cx', (f.x + lean * (y + WM) + f.sway * Math.sin(TAU * (f.k * c + f.sp)) + push * f.L.push).toFixed(2));
-      f.e.setAttribute('cy', y.toFixed(2));
+      const x = f.x + lean * (y + WM) + f.sway * Math.sin(TAU * (f.k * c + f.sp)) + push * f.L.push;
+      if (f.L.crystal) { f.rot = f.rot0 + f.spin * c; place(f, x, y, f.r); }
+      else { f.e.setAttribute('cx', x.toFixed(2)); f.e.setAttribute('cy', y.toFixed(2)); }
       f.e.setAttribute('opacity', (f.L.o * seg(lvl, f.thr, f.thr + 0.12)).toFixed(3));
     }
     for (const P of snowPanes) {
       for (const s of P.sets) {
         const c = ((t * s.trips + s.ph) % 1 + 1) % 1, drop = 1 - (1 - seg(c, 0, 0.78)) ** 1.6; // slows as it lands
         const y = lerp(P.top - 40, s.yl, drop), calm = 1 - seg(c, 0.4, 0.78), shown = seg(lvl, s.thr, s.thr + 0.12);
-        s.e.setAttribute('cx', (s.xl - lean * (s.yl - y) + (s.sway * Math.sin(TAU * (s.k * c + s.sp)) + push) * calm).toFixed(2));
-        s.e.setAttribute('cy', y.toFixed(2));
-        s.e.setAttribute('r', (s.r * (1 + 0.35 * seg(c, 0.7, 0.9))).toFixed(2));
-        s.e.setAttribute('opacity', (0.3 * seg(y, P.top - 34, P.top + 16) * (1 - seg(c, 0.72, 0.9)) * shown).toFixed(3)); // seen only once it is in front of its pane
+        s.rot = s.rot0 + s.spin * Math.min(c, 0.78);
+        place(s, s.xl - lean * (s.yl - y) + (s.sway * Math.sin(TAU * (s.k * c + s.sp)) + push) * calm, y, s.r * (1 + 0.2 * seg(c, 0.7, 0.9)));
+        s.e.setAttribute('opacity', (0.36 * seg(y, P.top - 34, P.top + 16) * (1 - seg(c, 0.72, 0.9)) * shown).toFixed(3)); // seen only once it is in front of its pane
         // where it landed the ridge swells over a couple of seconds, then packs down again before the next comes
         const since = (((c - 0.78) % 1) + 1) % 1;
         s.a = shown * ease(since / 0.45) * (1 - ease(seg(since, 0.45, 1)));
@@ -1205,7 +1238,7 @@ function buildAmbient() {
     {label: 'Steam from the mug', dur: 6, loop: true, enter, caption: 'Soft steam drifts up from the coffee, casting a faint moving shadow on the notes beside it. Only the corner of the mug is in shot today, so this would read better with the mug moved a little further into the frame.', draw: (u) => frame(u, {cx: -700, cy: 1100, w: 1250}, MOODS.lamp, [1, 0, 0, 0], '#cfe0ff')},
     {label: 'Shavings pile up', dur: 9.5, loop: true, enter, caption: 'Single curls, each a different size, drop from the tip of the desk pencil the way a leaf falls (carried sideways by a draught, swaying, turning over) and settle beside the ones already there, staying on the notes and clear of the book and the eraser. In the film they would arrive minutes apart, one for each stretch of drawing.', draw: (u) => frame(u, {cx: 760, cy: 960, w: 1150}, MOODS.day, [0, 0, 0, 0], '#cfe0ff', true)},
     {label: 'Window light and rain', dur: 7, loop: true, enter: () => { enter(); markWeather('rain'); }, caption: 'Moonlight falls through a window onto the desk. Beads of rain gather on the glass, run down in fits and leave trails that fade, all as soft shadows inside the panes. The window can be placed anywhere along the top and left, where the light comes from, in five shapes, and the storm setting adds lightning: a bright flash with a weaker second flicker, twice in this loop.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.3, 1, 8.5], '#cfe0ff')},
-    {label: 'Window light and snow', dur: SNOW_LOOP, loop: true, enter: () => { enter(); markWeather('snow'); }, caption: 'The same window on a snowy night: the light is cooler and a little brighter. Flakes fall slowly past the glass and show as soft flecks inside the panes, small and sharp when far, big and blurred when near, each swaying on its own and leaning with the wind. Some come all the way down a pane and sink into a thin ridge of snow along its lower edge, which swells where they land and builds very slowly. Nothing appears or vanishes in a frame: flakes enter beyond the top of a pane and leave past the bottom, and the whole step loops without a seam.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.42, 0, 8.5, SNOW.amount, ridgeTarget()], '#e2edff')},
+    {label: 'Window light and snow', dur: SNOW_LOOP, loop: true, enter: () => { enter(); markWeather('snow'); }, caption: 'The same window on a snowy night: the light is cooler and a little brighter. Flakes fall slowly past the glass and show as soft flakes inside the panes: the far ones tiny specks, the nearer ones six-armed crystals in several patterns (branched arms, hexagon centres, forked or dotted tips), each turning slowly, swaying on its own and leaning with the wind. Some come all the way down a pane and sink into a thin ridge of snow along its lower edge, which swells where they land and builds very slowly. Nothing appears or vanishes in a frame: flakes enter beyond the top of a pane and leave past the bottom, and the whole step loops without a seam.', draw: (u) => frame(u, FULL, MOODS.night, [0, 0.42, 0, 8.5, SNOW.amount, ridgeTarget()], '#e2edff')},
     {label: 'Candle and a moth', dur: 8, loop: true, enter, caption: 'A tea light on the notes beside the book for night scenes: the flame wavers and so does the warm pool of light it throws, with the rest of the desk falling into dark. Drops of spilt wax lie round the cup. Once, a moth flies in from beyond the right edge of the frame, circles the flame and leaves past the left edge, its shadow sliding under it. In the film the moth would cross once per scene, on a story mark or from a seed.', draw: (u) => frame(u, FULL, candleMood(u), [0, 0, 0, 8.5], '#cfe0ff', false, 1)},
     {label: 'All together, at dawn', dur: 7, loop: true, enter, caption: 'The real framing with everything on at its intended, quiet strength: dawn light through the window, steam in the corner, shavings by the eraser. If you notice it straight away, it is too strong.', draw: (u) => frame(u, FULL, MOODS.dawn, [1, 0.16, 0, 8.5], '#ffe2b0')},
   ]);
