@@ -466,6 +466,11 @@ const TearPiece: React.FC<{tear: Tear; frame: number; S: Schedule}> = ({tear, fr
 /* ---------------- the vertical (Shorts / Reels) camera ---------------- */
 const PAGE_VIEW = PW + 90; // width of the view on one page (a little paper either side)
 const SPREAD_VIEW = 2 * PW + 150; // the whole open book
+/** the desk top is drawn over y DESK_Y0..DESK_Y1 (desk.ts, deskTops.ts); beyond that it is mirrored */
+const DESK_Y0 = -1000, DESK_Y1 = 2400;
+/** the mirrored copies are folded a little inside the edge, under the desk, so the textures' soft
+ *  filtered borders lie over the copy rather than the bare background */
+const MIRROR_TUCK = 40;
 /**
  * For each frame: the view's centre x and width. On a page the pencil is drawing (or about to
  * draw) the camera frames that page; while pages turn it pulls back to the whole spread; the path
@@ -579,6 +584,10 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   // turn shading fades in as the sheet lifts and out as it lands, and the spine shadow on top of
   // the book fades the opposite way, so nothing pops on the first or last frame of a turn
   const k = peel && geo ? Math.min(1, 3 * Math.sin(Math.PI * Math.min(1, Math.max(0, st.p)))) : 0;
+  // how high the turning sheet still stands as it comes down to land (1 until it passes upright,
+  // then down to 0 lying flat): the shadow it throws on the page it uncovers and the light on its
+  // bend go with it, and the gutter's shade comes onto it
+  const up = peel && geo ? (st.p < 0.5 ? 1 : Math.sin(Math.PI * Math.min(1, turnEase(st.p))) ** 0.7) : 0;
 
   // view: the open book centred on a 16:9 desk
   let cy = PH / 2 + 10;
@@ -631,13 +640,16 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   // the light: its look this frame and how far it turns the shadows (none: everything as always)
   const moods = moodTrackFor(S, film.total, film.light);
   // ambient life (null without any): a burning tea light takes the light over
-  const amb = ambientFor(film);
+  // the 9:16 picture lays the desk's objects above and below the main object (theme.ts); the effects
+  // that follow them (steam, shavings, a phone) follow them there
+  const sceneFilm = React.useMemo(() => (layout === 'tall' ? {...film, tall: true} : film), [film, layout]);
+  const amb = ambientFor(sceneFilm);
   const light0 = moods ? moods[Math.min(frame, moods.length - 1)] : null;
   const light = amb ? ambientLight(amb, frame, light0) : light0;
   const turn = light ? light.turn : 0;
   // the desk, its props, the cover, band and ribbon for this film, with their shadows from the light
   // (a phone with story beats is drawn every frame by ambient.ts, so it is left out of the desk)
-  const scene = sceneSVG(amb?.beats.length ? {...film, liveProps: amb.phones.map((p) => p.id)} : film, turn);
+  const scene = sceneSVG(amb?.beats.length ? {...sceneFilm, liveProps: amb.phones.map((p) => p.id)} : sceneFilm, turn);
   const placeTf = isPlaced(film.place) ? placeTransform(film.place) : undefined;
   // where the pages put the drawing tool this frame (collected as they render, drawn after them)
   const tools: {pts: {x: number; y: number}[]} = {pts: []};
@@ -685,7 +697,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         {/* revealed underneath: the next spread's page on the moving side */}
         <Page side={moving} slots={get(peel.to, moving)} frame={f} id={`s${peel.to}${moving[0]}u`} stub={stub(peel.to, moving)} />
         {/* shadow of the lifted sheet on the revealed page */}
-        <path d={polyD(geo.flat.length ? sheetRect(moving) : [])} fill="url(#under-shadow)" clipPath="url(#reveal-clip)" opacity={k} />
+        <path d={polyD(geo.flat.length ? sheetRect(moving) : [])} fill="url(#under-shadow)" clipPath="url(#reveal-clip)" opacity={k * up} />
         <clipPath id="reveal-clip"><path d={polyD(sheetRect(moving))} /></clipPath>
         {/* the part of the sheet still flat */}
         <clipPath id="flat-clip"><path d={polyD(geo.flat)} /></clipPath>
@@ -695,7 +707,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         {/* under the flap; together with the fading one on top it adds up to the usual shadow */}
         <SpineShade opacity={k} />
         {/* the folded flap: its back is the next spread's page on the other side */}
-        <path d={polyD(geo.flap)} fill="#000" opacity={(peel.pages > 1 ? 0.34 : 0.22) * k} filter="url(#flap-shadow)" transform={flapShift} />
+        <path d={polyD(geo.flap)} fill="#000" opacity={(peel.pages > 1 ? 0.34 : 0.22) * Math.max(k * up, 0)} filter="url(#flap-shadow)" transform={flapShift} />
         {/* a block of pages turned together: its thickness shows as stacked sheet edges under the flap */}
         {peel.pages > 1 && Array.from({length: Math.min(8, peel.pages + 2)}, (_, i) => {
           const o = (Math.min(8, peel.pages + 2) - i) * 3.2;
@@ -708,20 +720,30 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
             <Page side={backSide} slots={get(peel.to, backSide)} frame={f} id={`s${peel.to}${backSide[0]}b`} stub={stub(peel.to, backSide)} />
           </g>
           <path d={polyD(geo.flap)} fill="url(#flap-shade)" opacity={k} />
+          {/* the gutter's shade comes onto the sheet as it lands (the page it uncovers has it all
+              along), so no step in tone runs down the fold */}
+          <SpineShade opacity={k * (1 - up)} line={false} />
         </g>
         <defs>
+          {/* the lifted sheet's shadow on the page it uncovers: as wide and as dark as the sheet is
+              high, so it melts into the gutter shade as the sheet lands; it starts a little below
+              its darkest at the fold, so the fold never reads as a drawn line */}
           <linearGradient id="under-shadow" gradientUnits="userSpaceOnUse"
-            x1={geo.fold.x} y1={geo.fold.y} x2={geo.fold.x + geo.n.x * 260} y2={geo.fold.y + geo.n.y * 260}>
-            <stop offset="0" stopColor="#000" stopOpacity={0.32} />
-            <stop offset="0.35" stopColor="#000" stopOpacity={0.1} />
+            x1={geo.fold.x} y1={geo.fold.y} x2={geo.fold.x + geo.n.x * (110 + 150 * up)} y2={geo.fold.y + geo.n.y * (110 + 150 * up)}>
+            <stop offset="0" stopColor="#000" stopOpacity={0.07} />
+            <stop offset="0.12" stopColor="#000" stopOpacity={0.2} />
+            <stop offset="0.4" stopColor="#000" stopOpacity={0.08} />
             <stop offset="1" stopColor="#000" stopOpacity={0} />
           </linearGradient>
+          {/* the turning sheet's curve: a soft shade into the fold, then the light catching the bend
+              (both as strong as the sheet is high, so a landing sheet is just paper) */}
           <linearGradient id="flap-shade" gradientUnits="userSpaceOnUse"
             x1={geo.fold.x} y1={geo.fold.y} x2={geo.fold.x - geo.n.x * 600} y2={geo.fold.y - geo.n.y * 600}>
-            <stop offset="0" stopColor="#000" stopOpacity={0.16} />
-            <stop offset="0.06" stopColor="#fff" stopOpacity={0.35} />
-            <stop offset="0.3" stopColor="#fff" stopOpacity={0.05} />
-            <stop offset="1" stopColor="#000" stopOpacity={0.08} />
+            <stop offset="0" stopColor="#000" stopOpacity={0.12 * up} />
+            <stop offset="0.04" stopColor="#000" stopOpacity={0.04 * up} />
+            <stop offset="0.1" stopColor="#fff" stopOpacity={0.28 * up} />
+            <stop offset="0.3" stopColor="#fff" stopOpacity={0.05 * up} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.08 * up} />
           </linearGradient>
         </defs>
       </>
@@ -773,6 +795,10 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         {amb && <defs dangerouslySetInnerHTML={{__html: AMBIENT_DEFS}} />}
         {surf && <defs dangerouslySetInnerHTML={{__html: SURFACE_DEFS}} />}
         <g transform={roll ? `rotate(${(-roll).toFixed(5)} ${vx.toFixed(4)} ${cy.toFixed(4)})` : undefined}>
+        {/* the desk top beyond its drawn edges (y -1000..2400), mirrored at each edge so the planks
+            run on without a seam: only where the picture reaches that far (a tall frame pulled back) */}
+        {cy - VH / 2 < DESK_Y0 && <g transform={`matrix(1 0 0 -1 0 ${2 * (DESK_Y0 + MIRROR_TUCK)})`}><Raw svg={scene.top} /></g>}
+        {cy + VH / 2 > DESK_Y1 && <g transform={`matrix(1 0 0 -1 0 ${2 * (DESK_Y1 - MIRROR_TUCK)})`}><Raw svg={scene.top} /></g>}
         {/* the desk and its props */}
         <Raw svg={scene.desk} />
         {/* the main object goes where it lies and as big as it is (as always, unless moved or resized):
@@ -804,7 +830,13 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         </ToolCtx.Provider>
         {/* steam and the moth are in the air, over the pages */}
         {amb && <Raw svg={ambientAir(amb, frame, turn)} />}
-        <Raw svg={VIGNETTE} />
+        {/* the desk's edge darkening: over the drawn desk, stretched further wherever a tall
+            frame sees past it (so it never lies across the desk as a band; it grows with the view,
+            so nothing jumps) */}
+        {cy - VH / 2 >= DESK_Y0 && cy + VH / 2 <= DESK_Y1 ? <Raw svg={VIGNETTE} /> : (() => {
+          const y0 = Math.min(DESK_Y0, cy - VH / 2), y1 = Math.max(DESK_Y1, cy + VH / 2);
+          return <rect x={-2400} y={y0} width={4800} height={y1 - y0} fill="url(#dk-vignette)" pointerEvents="none" />;
+        })()}
         {light && <MoodLayers l={light} />}
         {/* the window's light, the rain on its glass, lightning, and the grain under a tea light */}
         {amb && <Raw svg={ambientTop(amb, frame, light, viewBox(vx, cy, VW, VH, roll))} />}

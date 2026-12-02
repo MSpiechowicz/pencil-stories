@@ -525,6 +525,20 @@ const clearOfBook = (item: Item, x: number, rot: number, y = 0, scale = 1) => {
   const xs = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([px, py]) => (px - it.c[0]) * Math.cos(a) - (py - it.c[1]) * Math.sin(a));
   return x >= 0 ? Math.max(x, COVER_EDGE + CLEAR - Math.min(...xs)) : Math.min(x, -COVER_EDGE - CLEAR - Math.max(...xs));
 };
+/**
+ * An object laid above or below the main object (the 9:16 desk, theme.ts): moved straight up or
+ * down, away from it, until its whole turned extent is clear of the reach `r` (a few units more, so
+ * clearOfBook never reads it as touching and pushes it sideways)
+ */
+export const clearAboveBelow = (s: PropSpot, r: Reach): PropSpot => {
+  const it = laid(itemOf(s.id), s.x);
+  if (it.under) return s;
+  const k = s.scale ?? 1, a = ((s.rot ?? 0) * Math.PI) / 180;
+  const [x0, y0, x1, y1] = it.box.map((v, i) => it.c[i % 2] + (v - it.c[i % 2]) * k);
+  const ys = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([px, py]) => (px - it.c[0]) * Math.sin(a) + (py - it.c[1]) * Math.cos(a));
+  const above = s.y < (r.y0 + r.y1) / 2;
+  return {...s, y: above ? Math.min(s.y, r.y0 - CLEAR - 2 - Math.max(...ys)) : Math.max(s.y, r.y1 + CLEAR + 2 - Math.min(...ys))};
+};
 /** where one of today's walnut desk things lies under a surface (desk.ts WALNUT_THINGS: x, y, rot
  *  and its box in its own turned frame from x, y): pushed clear of the surface's reach */
 export const walnutAt = (id: keyof typeof WALNUT_THINGS, x: number): number => {

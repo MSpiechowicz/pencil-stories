@@ -401,6 +401,8 @@ export const deskSchema = z.object({
       seed: num(1, 999, 1, 1, 'how the named ones are dealt'),
     }),
   ]).default({layout: "desk's own"}),
+  tallObjects: choice(['above and below', 'beside, as 16:9'], 'above and below',
+    "(new) 9:16 only: the objects above and below the main object, built from the 16:9 layout (the right side's above, the left side's below, each turned a quarter, the same gap to the cover), or beside it as in 16:9 (mostly out of the narrow frame)"),
   badgePhoto: choice(['man', 'woman'], 'man', 'office staff badge: whose photo'),
   coffeeSpill: flag(false, 'the mug has left coffee beside it'),
   waxSpill: flag(false, 'the tea light has spilt wax round it'),

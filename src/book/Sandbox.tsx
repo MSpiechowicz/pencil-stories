@@ -333,7 +333,8 @@ const deskOf = (d: P['desk']): SceneSettings => {
   // a layout of objects (shuffled or by hand), so they are left out there rather than failing
   const own = o.layout === "desk's own" && d.desk === 'walnut';
   const top = d.top.texture !== "desk's own wood" ? {top: {id: d.top.texture, palette: (d.top as {colour?: string}).colour ?? ''}} : {};
-  return {desk: d.desk, ...props, ...(anyOption && !own ? {propOptions: options} : {}), ...top};
+  return {desk: d.desk, ...props, ...(anyOption && !own ? {propOptions: options} : {}), ...top,
+    ...(d.tallObjects === 'beside, as 16:9' ? {tallObjects: 'beside' as const} : {})};
 };
 
 type When = P['ambient']['moth']['when'];

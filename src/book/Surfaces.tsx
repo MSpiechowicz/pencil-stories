@@ -794,10 +794,24 @@ const BookTear: React.FC<{B: Book2; tear: Tear; f: number; turn: number; paper: 
 /** the page blocks under the open spread: their edges step out at the outer side and the foot, one
  *  every 3 units of thickness, the deepest fading in, both blocks meeting at the spine */
 const BookStacks: React.FC<{B: Book2; tl: number; tr: number; turn: number}> = ({B, tl, tr: tR, turn}) => {
-  const block = (sx: number, t: number) => `M0 ${B.y0} H${sx * B.pw} L${n3(sx * (B.pw + t))} ${n3(B.y0 + t)} V${n3(B.y0 + B.ph + t)} H0Z`;
+  // as on the notebook (Book.tsx blockShape): at the binding both stacks are pinched to the same thin
+  // edge, and each runs out to its full thickness over the inner third of the page in a soft curve,
+  // so the thicker stack never steps out at the spine
+  const T0 = 5;
+  const bot = B.y0 + B.ph;
+  const block = (sx: number, t: number) => {
+    const t0 = Math.min(T0, t), xo = sx * B.pw;
+    return `M0 ${B.y0} H${xo} L${n3(sx * (B.pw + t))} ${n3(B.y0 + t)} V${n3(bot + t)} H${n3(xo * 0.3)} ` +
+      `C${n3(xo * 0.14)} ${n3(bot + t)} ${n3(xo * 0.06)} ${n3(bot + t0)} 0 ${n3(bot + t0)}Z`;
+  };
   const lines = (sx: number, t: number) => {
     const out: React.ReactNode[] = [];
-    for (let k = 3; k < t; k += 3) out.push(<path key={`${sx}${k}`} d={`M0 ${n3(B.y0 + B.ph + k)} H${n3(sx * (B.pw + k))} V${n3(B.y0 + k)}`} fill="none" stroke="#c4bca8" strokeWidth={1.2} opacity={n3(0.9 * clamp((t - k) / 3))} />);
+    const xo = sx * B.pw;
+    for (let k = 3; k < t; k += 3) {
+      const k0 = (Math.min(T0, t) * k) / t;
+      out.push(<path key={`${sx}${k}`} d={`M0 ${n3(bot + k0)} C${n3(xo * 0.06)} ${n3(bot + k0)} ${n3(xo * 0.14)} ${n3(bot + k)} ${n3(xo * 0.3)} ${n3(bot + k)} H${n3(sx * (B.pw + k))} V${n3(B.y0 + k)}`}
+        fill="none" stroke="#c4bca8" strokeWidth={1.2} opacity={n3(0.9 * clamp((t - k) / 3))} />);
+    }
     return out;
   };
   return (

@@ -400,7 +400,7 @@ export const ambientFor = (film: FilmLike): AmbientPlan | null => {
   if (!film.ambient && !film.S.ambients?.length && !liveAsked(film)) return null;
   if (!PLANS.has(film.S)) PLANS.set(film.S, new Map());
   const m = PLANS.get(film.S)!;
-  const key = JSON.stringify([film.total, film.ambient, film.desk, film.props, film.propSeed, film.propsOn, film.propsOff, film.propOptions]);
+  const key = JSON.stringify([film.total, film.ambient, film.desk, film.props, film.propSeed, film.propsOn, film.propsOff, film.propOptions, film.tall, film.tallObjects, film.surface, film.place]);
   if (!m.has(key)) m.set(key, ambientPlan(film));
   return m.get(key)!;
 };

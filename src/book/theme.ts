@@ -5,7 +5,7 @@
 // own things where they always were, byte for byte the same text.
 import {BAND_SVG, BW, DESKS, bookShadowSVG, boardsSVG, deskDefs, deskSVG, deskSVGAt, lit, planksOf, ribbonSVG, walnutThingsSVG, type CoverColor, type CoverType, type DeskName} from './desk';
 import {DESK_TOPS} from './deskTops';
-import {clearOf, placedProps, propsSVG, spotsOf, walnutAt, type PropsSpec} from './props';
+import {clearAboveBelow, clearOf, placedProps, propsSVG, spotsOf, walnutAt, type PropSpot, type PropsSpec} from './props';
 import {reachOf, surfaceOf, type Reach, type Surface} from './surface';
 import {isPlaced, placePoint, type Place} from './camera';
 
@@ -19,10 +19,51 @@ export type Cover = {color?: CoverColor; type?: CoverType; band?: boolean; ribbo
 /** `place`: the main object moved and resized on the desk (camera.ts Place); nothing set, where it always lies */
 /** `top`: another desk top under everything (deskTops.ts: its id and colour); nothing set, the desk's own wood */
 export type DeskTopChoice = {id: string; palette: string};
-export type SceneSettings = PropsSpec & {desk?: DeskName; cover?: Cover; surface?: Surface; place?: Place; top?: DeskTopChoice};
+/** `tallObjects`: in the 9:16 picture, the desk's objects 'above and below' the main object (the
+ *  default) or 'beside' it as in 16:9 (mostly out of the narrow frame). `tall` is set by the
+ *  renderer (Book.tsx) for the 9:16 layout, never by a film. */
+export type TallObjects = 'above and below' | 'beside';
+export type SceneSettings = PropsSpec & {desk?: DeskName; cover?: Cover; surface?: Surface; place?: Place; top?: DeskTopChoice;
+  tallObjects?: TallObjects; tall?: boolean};
 
-type Look = {desk: DeskName; cover: Required<Cover>; props: PropsSpec | null; surface?: Surface; place?: Place; top?: DeskTopChoice};
+type Look = {desk: DeskName; cover: Required<Cover>; props: PropsSpec | null; surface?: Surface; place?: Place; top?: DeskTopChoice;
+  /** the objects were moved above and below the main object (9:16): keep them clear of it from there */
+  tall?: true};
+
+/** the notebook's own reach (props.ts COVER_EDGE and its height), when nothing else sets one */
+const NOTEBOOK_REACH: Reach = {l: 1056, r: 1056, y0: -34, y1: 1356};
+
+/**
+ * The 9:16 desk, built from the 16:9 one: the arrangement turned a quarter turn about the main
+ * object, the right side's objects above it, the left side's below it, each keeping its gap to the
+ * main object's edge, the order along the side becoming the order along the edge (top of the side to
+ * the left), and each object turned with it (so a pencil lies along the edge). One arrangement for
+ * both pictures; the shadows still follow the light (they are drawn outside each object's turn).
+ */
+const tallSpot = (r: Reach) => (s: PropSpot): PropSpot => {
+  const mid = (r.y0 + r.y1) / 2;
+  const right = s.x >= 0;
+  const gap = right ? s.x - r.r : -s.x - r.l;
+  // the same gap to the edge it had beside it; a long object (a badge on its lanyard) turned towards
+  // the main object is moved further out, straight away from it
+  return clearAboveBelow({...s, x: Math.round(alongTall(s.y - mid) * 1000) / 1000, y: right ? r.y0 - gap : r.y1 + gap, rot: (s.rot ?? 0) - 90}, r);
+};
+/** where a place along the side lands along the edge: as it is near the middle, the far ends eased
+ *  in (half as far beyond TALL_EASE), so the farthest things (the mug in its corner) stay inside the
+ *  9:16 picture pulled back to the whole spread (about +-1075 across) and keep their order */
+const TALL_EASE = 500;
+const alongTall = (a: number) => (Math.abs(a) <= TALL_EASE ? a : Math.sign(a) * (TALL_EASE + (Math.abs(a) - TALL_EASE) * 0.5));
 const lookOf = (s: SceneSettings): Look => {
+  const l = wideLookOf(s);
+  if (!s.tall || s.tallObjects === 'beside') return l;
+  // everything that lies on the desk in 16:9 (loose sheets, the walnut desk's own things), clear of
+  // the main object, turned round it; then laid as a list of its own
+  const reach = reachFor(l) ?? NOTEBOOK_REACH;
+  const spots = clearOf(reach, () => spotsOf(l.desk, l.props)).map(tallSpot(reach));
+  const o = l.props ?? {};
+  return {...l, tall: true, props: {props: spots, sheetsListed: true, ...(o.propOptions ? {propOptions: o.propOptions} : {}), ...(o.liveProps ? {liveProps: o.liveProps} : {})}};
+};
+const wideLookOf = (s: SceneSettings): Look => {
   const props: PropsSpec = {props: s.props, propSeed: s.propSeed, propsOn: s.propsOn, propsOff: s.propsOff, propOptions: s.propOptions, ...(s.sheetsListed ? {sheetsListed: true} : {}),
     ...(s.liveProps?.length ? {liveProps: s.liveProps} : {})};
   const any = s.props !== undefined || s.propSeed !== undefined || s.propsOn !== undefined || s.propsOff !== undefined;
@@ -43,7 +84,8 @@ const lookOf = (s: SceneSettings): Look => {
  *  resized with it (props.ts keeps every object clear of it) */
 const reachFor = (l: Look): Reach | null => {
   const surf = surfaceOf(l.surface);
-  if (!surf && !l.place) return null;
+  // objects above and below the notebook (9:16): kept clear of it by its own reach, top and bottom too
+  if (!surf && !l.place) return l.tall ? NOTEBOOK_REACH : null;
   // loose sheets laid out by hand: objects keep clear only of the working pile in the middle and stay
   // where they are put (finished sheets are laid on top of what lies on their side, as paper would be);
   // laid out by the desk or a shuffle, they keep clear of the finished pile too
@@ -65,7 +107,10 @@ const deskOf = (l: Look) => {
 
 /** the fixed drawings of one scene: the definitions, everything under the page stacks (desk,
  *  props, the book's shadow, the boards, the band's ends), and the ribbon */
-export type SceneSVG = {defs: string; desk: string; book: string; ribbon: string};
+export type SceneSVG = {defs: string; desk: string; book: string; ribbon: string;
+  /** the bare desk top (planks or another top) without anything on it: drawn mirrored beyond its
+   *  edges where a tall picture sees past y -1000..2400 (Book.tsx) */
+  top: string};
 const CACHE = new Map<string, SceneSVG>();
 /**
  * The scene for these settings with every shadow turned by `turn` radians (0: as always). Built as
@@ -81,8 +126,10 @@ export const sceneSVG = (s: SceneSettings, turn: number): SceneSVG => {
     const surf = surfaceOf(l.surface);
     // `book`: the notebook's shadow, boards and the band's ends, laid with the main object (Book.tsx)
     const defs = deskDefs() + (l.top ? DESK_TOPS[l.top.id].defs(l.top.palette) : '');
-    v = lit(turn, () => (surf ? {defs, desk: deskOf(l), book: '', ribbon: ''} : {
+    const top = l.top ? DESK_TOPS[l.top.id].svg(l.top.palette) : planksOf(l.desk);
+    v = lit(turn, () => (surf ? {defs, desk: deskOf(l), book: '', ribbon: '', top} : {
       defs,
+      top,
       desk: deskOf(l),
       book: bookShadowSVG(-BW, 2 * BW) + boardsSVG(l.cover.color, l.cover.type, l.cover.scuffs) + (l.cover.band ? BAND_SVG : ''),
       ribbon: l.cover.ribbon ? ribbonSVG(l.cover.color, l.cover.ribbonX) : '',
