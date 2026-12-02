@@ -20,37 +20,85 @@
  {
   "id": "cups",
   "mark": "cups",
-  "text": "Two cups in the cupboard. He only used one.",
+  "text": "Two cups in the cupboard.",
+  "gap": 0.3
+ },
+ {
+  "id": "cupsb",
+  "mark": "cupsb",
+  "text": "He only used one.",
   "gap": 1.2
  },
  {
   "id": "chair",
   "mark": "chair",
-  "text": "Her chair stayed by the window. He never moved it.",
+  "text": "Her chair stayed by the window.",
+  "gap": 0.3
+ },
+ {
+  "id": "chairb",
+  "mark": "chairb",
+  "text": "He never moved it.",
   "gap": 1.0
  },
  {
   "id": "days",
   "mark": "days",
-  "text": "Tea. Newspaper. Television. The same day, again and again.",
+  "text": "Tea.",
+  "gap": 0.2
+ },
+ {
+  "id": "daysn",
+  "mark": "daysn",
+  "text": "Newspaper.",
+  "gap": 0.2
+ },
+ {
+  "id": "daystv",
+  "mark": "daystv",
+  "text": "Television.",
+  "gap": 0.3
+ },
+ {
+  "id": "daysb",
+  "mark": "daysb",
+  "text": "The same day, again and again.",
   "gap": 1.4
  },
  {
   "id": "visit",
   "mark": "visit",
-  "text": "On Sundays, his granddaughter came. Seven years old, and never quiet.",
+  "text": "On Sundays, his granddaughter came.",
+  "gap": 0.3
+ },
+ {
+  "id": "visitb",
+  "mark": "visitb",
+  "text": "Eight years old, and never quiet.",
   "gap": 0.6
  },
  {
   "id": "gift",
   "mark": "gift",
-  "text": "She left him a sketchbook. \"Draw something, Grandpa. Anything.\"",
+  "text": "She left him a sketchbook.",
+  "gap": 0.3
+ },
+ {
+  "id": "giftb",
+  "mark": "giftb",
+  "text": "\"Draw something, Grandpa. Anything.\"",
   "gap": 1.0
  },
  {
   "id": "laugh",
   "mark": "laugh",
-  "text": "He laughed. He hadn't drawn since school.",
+  "text": "He laughed.",
+  "gap": 0.3
+ },
+ {
+  "id": "laughb",
+  "mark": "laughb",
+  "text": "He hadn't drawn since school.",
   "gap": 0.6
  },
  {
@@ -74,19 +122,31 @@
  {
   "id": "hands",
   "mark": "hands",
-  "text": "His hands weren't steady anymore. Every line wandered.",
+  "text": "His hands weren't steady anymore.",
+  "gap": 0.3
+ },
+ {
+  "id": "handsb",
+  "mark": "handsb",
+  "text": "Every line wandered.",
   "gap": 0.8
  },
  {
   "id": "fridge",
   "mark": "fridge",
-  "text": "On the fridge hung her drawings. Bright, sure, fearless.",
+  "text": "On the fridge hung her drawings.",
+  "gap": 0.3
+ },
+ {
+  "id": "fridgeb",
+  "mark": "fridgeb",
+  "text": "Bright, sure, fearless.",
   "gap": 0.4
  },
  {
   "id": "fridge2",
   "mark": "fridge2",
-  "text": "A seven-year-old drew better than he did.",
+  "text": "An eight-year-old drew better than he did.",
   "gap": 1.0
  },
  {
@@ -98,7 +158,13 @@
  {
   "id": "voice",
   "mark": "voice",
-  "text": "And a voice in his head said: too old. Too late.",
+  "text": "And a voice in his head said:",
+  "gap": 0.3
+ },
+ {
+  "id": "voiceb",
+  "mark": "voiceb",
+  "text": "too old. Too late.",
   "gap": 1.4
  },
  {
@@ -110,7 +176,19 @@
  {
   "id": "weeks",
   "mark": "weeks",
-  "text": "One week. Two. Dust on the cover.",
+  "text": "One week.",
+  "gap": 0.8
+ },
+ {
+  "id": "weeks2",
+  "mark": "weeks2",
+  "text": "Two.",
+  "gap": 1.4
+ },
+ {
+  "id": "weeksb",
+  "mark": "weeksb",
+  "text": "Dust on the cover.",
   "gap": 2.0
  },
  {
@@ -122,49 +200,97 @@
  {
   "id": "look",
   "mark": "look",
-  "text": "She opened it to the melting cup. He waited for her to laugh.",
+  "text": "She opened it to the melting cup.",
+  "gap": 0.3
+ },
+ {
+  "id": "lookb",
+  "mark": "lookb",
+  "text": "He waited for her to laugh.",
   "gap": 1.0
  },
  {
   "id": "same",
   "mark": "same",
-  "text": "\"Mine looked like that too,\" she said. \"Then I drew every day.\"",
+  "text": "\"Mine looked like that too,\" she said.",
+  "gap": 0.3
+ },
+ {
+  "id": "sameb",
+  "mark": "sameb",
+  "text": "\"Then I drew every day.\"",
   "gap": 1.2
  },
  {
   "id": "every",
   "mark": "every",
-  "text": "Every day. He thought about that all evening.",
+  "text": "Every day.",
+  "gap": 0.3
+ },
+ {
+  "id": "everyb",
+  "mark": "everyb",
+  "text": "He thought about that all evening.",
   "gap": 1.2
  },
  {
   "id": "plan",
   "mark": "plan",
-  "text": "So he made a rule. Five minutes, with his morning tea.",
+  "text": "So he made a rule.",
+  "gap": 0.3
+ },
+ {
+  "id": "planb",
+  "mark": "planb",
+  "text": "Five minutes, with his morning tea.",
   "gap": 0.8
  },
  {
   "id": "cup3",
   "mark": "cup3",
-  "text": "Day one: the cup again. A little less melting.",
+  "text": "Day one: the cup again.",
+  "gap": 0.3
+ },
+ {
+  "id": "cup3b",
+  "mark": "cup3b",
+  "text": "A little less melting.",
   "gap": 0.8
  },
  {
   "id": "window",
   "mark": "window",
-  "text": "Day ten: the window. The bird feeder. A sparrow that wouldn't sit still.",
+  "text": "Day ten: the window. The bird feeder.",
+  "gap": 0.3
+ },
+ {
+  "id": "windowb",
+  "mark": "windowb",
+  "text": "A sparrow that wouldn't sit still.",
   "gap": 0.8
  },
  {
   "id": "chair2",
   "mark": "chair2",
-  "text": "Day twenty: her chair. He drew it slowly.",
+  "text": "Day twenty: her chair.",
+  "gap": 0.3
+ },
+ {
+  "id": "chair2b",
+  "mark": "chair2b",
+  "text": "He drew it slowly.",
   "gap": 1.2
  },
  {
   "id": "steady",
   "mark": "steady",
-  "text": "His hands still shook. But the lines had stopped wandering.",
+  "text": "His hands still shook.",
+  "gap": 0.3
+ },
+ {
+  "id": "steadyb",
+  "mark": "steadyb",
+  "text": "But the lines had stopped wandering.",
   "gap": 1.4
  },
  {
@@ -194,13 +320,25 @@
  {
   "id": "walk",
   "mark": "walk",
-  "text": "He started taking the sketchbook on walks. The park. The bakery. The old bridge.",
+  "text": "He started taking the sketchbook on walks.",
+  "gap": 0.3
+ },
+ {
+  "id": "walkb",
+  "mark": "walkb",
+  "text": "The park. The bakery. The old bridge.",
   "gap": 0.6
  },
  {
   "id": "neighbor",
   "mark": "neighbor",
-  "text": "A neighbor asked to see. Then asked him to draw her dog.",
+  "text": "A neighbor asked to see.",
+  "gap": 0.3
+ },
+ {
+  "id": "neighborb",
+  "mark": "neighborb",
+  "text": "Then asked him to draw her dog.",
   "gap": 0.8
  },
  {
@@ -218,7 +356,13 @@
  {
   "id": "birthday2",
   "mark": "birthday2",
-  "text": "The two of them, at the kitchen table. Every line steady.",
+  "text": "The two of them, at the kitchen table.",
+  "gap": 0.3
+ },
+ {
+  "id": "birthday2b",
+  "mark": "birthday2b",
+  "text": "Every line steady.",
   "gap": 0.6
  },
  {
@@ -242,7 +386,13 @@
  {
   "id": "firstline",
   "mark": "firstline",
-  "text": "Even the first one. The one that shook.",
+  "text": "Even the first one.",
+  "gap": 0.3
+ },
+ {
+  "id": "firstlineb",
+  "mark": "firstlineb",
+  "text": "The one that shook.",
   "gap": 1.6
  },
  {

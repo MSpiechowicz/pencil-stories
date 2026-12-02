@@ -1,259 +1,409 @@
 [
- {
-  "id": "hook",
-  "mark": "open",
-  "text": "[serious] [quiet, drawing the listener in] At seventy-one, he picked up a pencil for the first time.",
-  "gap": 0.6
- },
- {
-  "id": "hook2",
-  "mark": "hook2",
-  "text": "[quietly] [a small, honest admission] His first line shook.",
-  "gap": 2.0
- },
- {
-  "id": "house",
-  "mark": "house",
-  "text": "[softly] [low, setting the scene] The house was quiet now.",
-  "gap": 0.6
- },
- {
-  "id": "cups",
-  "mark": "cups",
-  "text": "[tenderly] [sad, understated] Two cups in the cupboard. He only used one.",
-  "gap": 1.2
- },
- {
-  "id": "chair",
-  "mark": "chair",
-  "text": "[quietly] [still low] Her chair stayed by the window. He never moved it.",
-  "gap": 1.0
- },
- {
-  "id": "days",
-  "mark": "days",
-  "text": "[flatly] [the days blurring together] Tea. Newspaper. Television. The same day, again and again.",
-  "gap": 1.4
- },
- {
-  "id": "visit",
-  "mark": "visit",
-  "text": "[warmly] [lifting, a small light coming in] On Sundays, his granddaughter came. Seven years old, and never quiet.",
-  "gap": 0.6
- },
- {
-  "id": "gift",
-  "mark": "gift",
-  "text": "[brightly] [a child's voice in the quote] She left him a sketchbook. \"Draw something, Grandpa. Anything.\"",
-  "gap": 1.0
- },
- {
-  "id": "laugh",
-  "mark": "laugh",
-  "text": "[amused] [a little dismissive] He laughed. He hadn't drawn since school.",
-  "gap": 0.6
- },
- {
-  "id": "shelf",
-  "mark": "shelf",
-  "text": "[quietly] [letting it sit] The sketchbook sat on the table for a week.",
-  "gap": 1.2
- },
- {
-  "id": "cup",
-  "mark": "cup",
-  "text": "[hesitant] [slow, careful] One evening, he drew the cup in front of him.",
-  "gap": 0.6
- },
- {
-  "id": "cup2",
-  "mark": "cup2",
-  "text": "[wryly] [a small, sad smile] It looked like it was melting.",
-  "gap": 1.0
- },
- {
-  "id": "hands",
-  "mark": "hands",
-  "text": "[heavily] [quiet, honest] His hands weren't steady anymore. Every line wandered.",
-  "gap": 0.8
- },
- {
-  "id": "fridge",
-  "mark": "fridge",
-  "text": "[low] [comparing, a little hurt] On the fridge hung her drawings. Bright, sure, fearless.",
-  "gap": 0.4
- },
- {
-  "id": "fridge2",
-  "mark": "fridge2",
-  "text": "[bitterly] [an inner voice, cold and quiet] A seven-year-old drew better than he did.",
-  "gap": 1.0
- },
- {
-  "id": "hide",
-  "mark": "hide",
-  "text": "[ashamed] [small] When she came on Sunday, he closed the sketchbook before she could look.",
-  "gap": 1.0
- },
- {
-  "id": "voice",
-  "mark": "voice",
-  "text": "[bitterly] [the inner voice again, colder] And a voice in his head said: too old. [hurt] Too late.",
-  "gap": 1.4
- },
- {
-  "id": "dust",
-  "mark": "dust",
-  "text": "[heavily] [slow, letting it land] The sketchbook went back on the shelf.",
-  "gap": 0.8
- },
- {
-  "id": "weeks",
-  "mark": "weeks",
-  "text": "[flatly] [time passing, empty] One week. Two. Dust on the cover.",
-  "gap": 2.0
- },
- {
-  "id": "found",
-  "mark": "found",
-  "text": "[gently] [quiet, a turn beginning] One Sunday, she found it.",
-  "gap": 0.6
- },
- {
-  "id": "look",
-  "mark": "look",
-  "text": "[softly] [hushed, waiting for judgment] She opened it to the melting cup. He waited for her to laugh.",
-  "gap": 1.0
- },
- {
-  "id": "same",
-  "mark": "same",
-  "text": "[warmly] [a child's matter-of-fact kindness] \"Mine looked like that too,\" she said. \"Then I drew every day.\"",
-  "gap": 1.2
- },
- {
-  "id": "every",
-  "mark": "every",
-  "text": "[thoughtful] [quiet, the words staying with him] Every day. He thought about that all evening.",
-  "gap": 1.2
- },
- {
-  "id": "plan",
-  "mark": "plan",
-  "text": "[determined] [brighter, small resolve] So he made a rule. Five minutes, with his morning tea.",
-  "gap": 0.8
- },
- {
-  "id": "cup3",
-  "mark": "cup3",
-  "text": "[gently] [light, a small discovery] Day one: the cup again. A little less melting.",
-  "gap": 0.8
- },
- {
-  "id": "window",
-  "mark": "window",
-  "text": "[warmly] [steady, gaining momentum] Day ten: the window. The bird feeder. A sparrow that wouldn't sit still.",
-  "gap": 0.8
- },
- {
-  "id": "chair2",
-  "mark": "chair2",
-  "text": "[tenderly] [soft, careful not to break] Day twenty: her chair. He drew it slowly.",
-  "gap": 1.2
- },
- {
-  "id": "steady",
-  "mark": "steady",
-  "text": "[quietly proud] [warm, noticing] His hands still shook. But the lines had stopped wandering.",
-  "gap": 1.4
- },
- {
-  "id": "lessons",
-  "mark": "lessons",
-  "text": "[thoughtful, warm] [calm] And the pencil taught him things.",
-  "gap": 0.6
- },
- {
-  "id": "l1",
-  "mark": "l1",
-  "text": "[gently] [light] Draw what's in front of you.",
-  "gap": 0.6
- },
- {
-  "id": "l2",
-  "mark": "l2",
-  "text": "[gently] [warm, a little surprised] Don't erase everything. Some wobbles are part of it.",
-  "gap": 0.6
- },
- {
-  "id": "l3",
-  "mark": "l3",
-  "text": "[gently] [steady, the most important one] And come back tomorrow, [firmly] even after a bad day.",
-  "gap": 1.2
- },
- {
-  "id": "walk",
-  "mark": "walk",
-  "text": "[warmly] [brighter, the world opening] He started taking the sketchbook on walks. The park. The bakery. The old bridge.",
-  "gap": 0.6
- },
- {
-  "id": "neighbor",
-  "mark": "neighbor",
-  "text": "[amused, warm] [light, a little laugh] A neighbor asked to see. Then asked him to draw her dog.",
-  "gap": 0.8
- },
- {
-  "id": "sunday",
-  "mark": "sunday",
-  "text": "[warmly] [smiling] On Sundays, they drew side by side.",
-  "gap": 1.2
- },
- {
-  "id": "birthday",
-  "mark": "birthday",
-  "text": "[softly] [hushed, something important] For her birthday, he gave her a drawing.",
-  "gap": 0.6
- },
- {
-  "id": "birthday2",
-  "mark": "birthday2",
-  "text": "[tenderly] [warm, letting it ring] The two of them, at the kitchen table. Every line steady.",
-  "gap": 0.6
- },
- {
-  "id": "fridge3",
-  "mark": "fridge3",
-  "text": "[moved] [quiet, full circle] It hangs on her fridge now.",
-  "gap": 1.6
- },
- {
-  "id": "reveal",
-  "mark": "reveal",
-  "text": "[quietly] [slow, a secret being shared] Every line you just saw...",
-  "gap": 0.4
- },
- {
-  "id": "reveal2",
-  "mark": "reveal2",
-  "text": "[warmly] [hushed, the twist landing] he drew himself.",
-  "gap": 0.8
- },
- {
-  "id": "firstline",
-  "mark": "firstline",
-  "text": "[tenderly] [softly, coming back to the start] Even the first one. [softly] The one that shook.",
-  "gap": 1.6
- },
- {
-  "id": "close",
-  "mark": "close",
-  "text": "[with conviction] [deep, warm, not cheerful] It's never too late to begin.",
-  "gap": 1.0
- },
- {
-  "id": "keep",
-  "mark": "keep",
-  "text": "[deep] [slow, final] Keep going."
- }
+  {
+    "id": "hook",
+    "mark": "open",
+    "text": "[serious] [quiet, drawing the listener in] At seventy-one, he picked up a pencil for the first time.",
+    "gap": 0.6
+  },
+  {
+    "id": "hook2",
+    "mark": "hook2",
+    "text": "[quietly] [a small, honest admission] His first line shook.",
+    "gap": 2.0
+  },
+  {
+    "id": "house",
+    "mark": "house",
+    "text": "[softly] [low, setting the scene] The house was quiet now.",
+    "gap": 0.6
+  },
+  {
+    "id": "cups",
+    "mark": "cups",
+    "text": "[tenderly] [sad, understated] Two cups in the cupboard.",
+    "gap": 0.3
+  },
+  {
+    "id": "cupsb",
+    "mark": "cupsb",
+    "text": "[quietly] [the same breath, landing softly] He only used one.",
+    "gap": 1.2
+  },
+  {
+    "id": "chair",
+    "mark": "chair",
+    "text": "[quietly] [still low] Her chair stayed by the window.",
+    "gap": 0.3
+  },
+  {
+    "id": "chairb",
+    "mark": "chairb",
+    "text": "[quietly] He never moved it.",
+    "gap": 1.0
+  },
+  {
+    "id": "days",
+    "mark": "days",
+    "text": "[flatly] Tea.",
+    "gap": 0.2
+  },
+  {
+    "id": "daysn",
+    "mark": "daysn",
+    "text": "[flatly] Newspaper.",
+    "gap": 0.2
+  },
+  {
+    "id": "daystv",
+    "mark": "daystv",
+    "text": "[flatly] Television.",
+    "gap": 0.3
+  },
+  {
+    "id": "daysb",
+    "mark": "daysb",
+    "text": "[flatly] The same day, again and again.",
+    "gap": 1.4
+  },
+  {
+    "id": "visit",
+    "mark": "visit",
+    "text": "[warmly] [lifting, a small light coming in] On Sundays, his granddaughter came.",
+    "gap": 0.3
+  },
+  {
+    "id": "visitb",
+    "mark": "visitb",
+    "text": "[warmly] [amused, affectionate] Eight years old, and never quiet.",
+    "gap": 0.6
+  },
+  {
+    "id": "gift",
+    "mark": "gift",
+    "text": "[warmly] [lifting, a small surprise] She left him a sketchbook.",
+    "gap": 0.3
+  },
+  {
+    "id": "giftb",
+    "mark": "giftb",
+    "text": "[brightly] [a child's voice in the quote] \"Draw something, Grandpa. Anything.\"",
+    "gap": 1.0
+  },
+  {
+    "id": "laugh",
+    "mark": "laugh",
+    "text": "[amused] He laughed.",
+    "gap": 0.3
+  },
+  {
+    "id": "laughb",
+    "mark": "laughb",
+    "text": "[softly] He hadn't drawn since school.",
+    "gap": 0.6
+  },
+  {
+    "id": "shelf",
+    "mark": "shelf",
+    "text": "[quietly] The sketchbook sat on the table for a week.",
+    "gap": 1.2
+  },
+  {
+    "id": "cup",
+    "mark": "cup",
+    "text": "[hesitant] [slow, careful] One evening, he drew the cup in front of him.",
+    "gap": 0.6
+  },
+  {
+    "id": "cup2",
+    "mark": "cup2",
+    "text": "[wryly] [a small, sad smile] It looked like it was melting.",
+    "gap": 1.0
+  },
+  {
+    "id": "hands",
+    "mark": "hands",
+    "text": "[heavily] His hands weren't steady anymore.",
+    "gap": 0.3
+  },
+  {
+    "id": "handsb",
+    "mark": "handsb",
+    "text": "[heavily] Every line wandered.",
+    "gap": 0.8
+  },
+  {
+    "id": "fridge",
+    "mark": "fridge",
+    "text": "[low] [comparing, a little hurt] On the fridge hung her drawings.",
+    "gap": 0.3
+  },
+  {
+    "id": "fridgeb",
+    "mark": "fridgeb",
+    "text": "[low] [admiring, a little hurt] Bright, sure, fearless.",
+    "gap": 0.4
+  },
+  {
+    "id": "fridge2",
+    "mark": "fridge2",
+    "text": "[bitterly] [an inner voice, cold and quiet] An eight-year-old drew better than he did.",
+    "gap": 1.0
+  },
+  {
+    "id": "hide",
+    "mark": "hide",
+    "text": "[ashamed] [small] When she came on Sunday, he closed the sketchbook before she could look.",
+    "gap": 1.0
+  },
+  {
+    "id": "voice",
+    "mark": "voice",
+    "text": "[bitterly] [the inner voice again, colder] And a voice in his head said:",
+    "gap": 0.3
+  },
+  {
+    "id": "voiceb",
+    "mark": "voiceb",
+    "text": "[bitterly] [cold, quiet] too old. [hurt] Too late.",
+    "gap": 1.4
+  },
+  {
+    "id": "dust",
+    "mark": "dust",
+    "text": "[heavily] [slow, letting it land] The sketchbook went back on the shelf.",
+    "gap": 0.8
+  },
+  {
+    "id": "weeks",
+    "mark": "weeks",
+    "text": "[flatly] One week.",
+    "gap": 0.8
+  },
+  {
+    "id": "weeks2",
+    "mark": "weeks2",
+    "text": "[flatly] Two.",
+    "gap": 1.4
+  },
+  {
+    "id": "weeksb",
+    "mark": "weeksb",
+    "text": "[flatly] Dust on the cover.",
+    "gap": 2.0
+  },
+  {
+    "id": "found",
+    "mark": "found",
+    "text": "[gently] One Sunday, she found it.",
+    "gap": 0.6
+  },
+  {
+    "id": "look",
+    "mark": "look",
+    "text": "[softly] She opened it to the melting cup.",
+    "gap": 0.3
+  },
+  {
+    "id": "lookb",
+    "mark": "lookb",
+    "text": "[softly] He waited for her to laugh.",
+    "gap": 1.0
+  },
+  {
+    "id": "same",
+    "mark": "same",
+    "text": "[warmly] [a child's matter-of-fact kindness] \"Mine looked like that too,\" she said.",
+    "gap": 0.3
+  },
+  {
+    "id": "sameb",
+    "mark": "sameb",
+    "text": "[warmly] [simple, encouraging] \"Then I drew every day.\"",
+    "gap": 1.2
+  },
+  {
+    "id": "every",
+    "mark": "every",
+    "text": "[thoughtful] Every day.",
+    "gap": 0.3
+  },
+  {
+    "id": "everyb",
+    "mark": "everyb",
+    "text": "[thoughtful] He thought about that all evening.",
+    "gap": 1.2
+  },
+  {
+    "id": "plan",
+    "mark": "plan",
+    "text": "[determined] [brighter, small resolve] So he made a rule.",
+    "gap": 0.3
+  },
+  {
+    "id": "planb",
+    "mark": "planb",
+    "text": "[determined] [warm, simple] Five minutes, with his morning tea.",
+    "gap": 0.8
+  },
+  {
+    "id": "cup3",
+    "mark": "cup3",
+    "text": "[gently] Day one: the cup again.",
+    "gap": 0.3
+  },
+  {
+    "id": "cup3b",
+    "mark": "cup3b",
+    "text": "[gently] A little less melting.",
+    "gap": 0.8
+  },
+  {
+    "id": "window",
+    "mark": "window",
+    "text": "[warmly] Day ten: the window. The bird feeder.",
+    "gap": 0.3
+  },
+  {
+    "id": "windowb",
+    "mark": "windowb",
+    "text": "[warmly] [amused] A sparrow that wouldn't sit still.",
+    "gap": 0.8
+  },
+  {
+    "id": "chair2",
+    "mark": "chair2",
+    "text": "[tenderly] [soft, careful not to break] Day twenty: her chair.",
+    "gap": 0.3
+  },
+  {
+    "id": "chair2b",
+    "mark": "chair2b",
+    "text": "[tenderly] [soft, slow] He drew it slowly.",
+    "gap": 1.2
+  },
+  {
+    "id": "steady",
+    "mark": "steady",
+    "text": "[quietly] [honest] His hands still shook.",
+    "gap": 0.3
+  },
+  {
+    "id": "steadyb",
+    "mark": "steadyb",
+    "text": "[quietly proud] [warm, noticing] But the lines had stopped wandering.",
+    "gap": 1.4
+  },
+  {
+    "id": "lessons",
+    "mark": "lessons",
+    "text": "[calm] And the pencil taught him things.",
+    "gap": 0.6
+  },
+  {
+    "id": "l1",
+    "mark": "l1",
+    "text": "[gently] [light] Draw what's in front of you.",
+    "gap": 0.6
+  },
+  {
+    "id": "l2",
+    "mark": "l2",
+    "text": "[gently] Don't erase everything. Some wobbles are part of it.",
+    "gap": 0.6
+  },
+  {
+    "id": "l3",
+    "mark": "l3",
+    "text": "[gently] And come back tomorrow, [firmly] even after a bad day.",
+    "gap": 1.2
+  },
+  {
+    "id": "walk",
+    "mark": "walk",
+    "text": "[warmly] He started taking the sketchbook on walks.",
+    "gap": 0.3
+  },
+  {
+    "id": "walkb",
+    "mark": "walkb",
+    "text": "[warmly] The park. The bakery. The old bridge.",
+    "gap": 0.6
+  },
+  {
+    "id": "neighbor",
+    "mark": "neighbor",
+    "text": "[light] A neighbor asked to see.",
+    "gap": 0.3
+  },
+  {
+    "id": "neighborb",
+    "mark": "neighborb",
+    "text": "Then asked him to draw her dog.",
+    "gap": 0.8
+  },
+  {
+    "id": "sunday",
+    "mark": "sunday",
+    "text": "[warmly] [smiling] On Sundays, they drew side by side.",
+    "gap": 1.2
+  },
+  {
+    "id": "birthday",
+    "mark": "birthday",
+    "text": "[softly] [hushed, something important] For her birthday, he gave her a drawing.",
+    "gap": 0.6
+  },
+  {
+    "id": "birthday2",
+    "mark": "birthday2",
+    "text": "[tenderly] [warm, letting it ring] The two of them, at the kitchen table.",
+    "gap": 0.3
+  },
+  {
+    "id": "birthday2b",
+    "mark": "birthday2b",
+    "text": "[tenderly] [quiet pride] Every line steady.",
+    "gap": 0.6
+  },
+  {
+    "id": "fridge3",
+    "mark": "fridge3",
+    "text": "[moved] [quiet, full circle] It hangs on her fridge now.",
+    "gap": 1.6
+  },
+  {
+    "id": "reveal",
+    "mark": "reveal",
+    "text": "[quietly] [slow, a secret being shared] Every line you just saw...",
+    "gap": 0.4
+  },
+  {
+    "id": "reveal2",
+    "mark": "reveal2",
+    "text": "[warmly] [hushed, the twist landing] he drew himself.",
+    "gap": 0.8
+  },
+  {
+    "id": "firstline",
+    "mark": "firstline",
+    "text": "[tenderly] [softly, coming back to the start] Even the first one.",
+    "gap": 0.3
+  },
+  {
+    "id": "firstlineb",
+    "mark": "firstlineb",
+    "text": "[softly] [tender] The one that shook.",
+    "gap": 1.6
+  },
+  {
+    "id": "close",
+    "mark": "close",
+    "text": "[with conviction] [deep, warm, not cheerful] It's never too late to begin.",
+    "gap": 1.0
+  },
+  {
+    "id": "keep",
+    "mark": "keep",
+    "text": "[deep] [slow, final] Keep going."
+  }
 ]

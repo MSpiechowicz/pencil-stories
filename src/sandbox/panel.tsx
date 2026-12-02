@@ -76,7 +76,7 @@ export const SECTIONS: {id: SecId; label: string; icon: string; always?: boolean
 /** long sections in named groups (a key not listed lands in "Other", so nothing is lost); a group
  *  named after its section is drawn without a card, first */
 const GROUPS: Partial<Record<SecId, [string, string[]][]>> = {
-  drawing: [['Character', ['character', 'expression', 'pose', 'child', 'size', 'mirror', 'headOnly', 'inkColour', 'lineWeight', 'drawingSpeed']], ['Hand', ['shakiness', 'shakinessAtEnd']],
+  drawing: [['Character', ['character', 'expression', 'pose', 'child', 'size', 'mirror', 'headOnly', 'inkColour', 'lineWeight', 'drawingSpeed']], ['Hand', ['shakiness', 'shakinessAtEnd']], ['Speech', ['speech']], ['Objects', ['objects']],
     ['Look & clothes', ['hair', 'glasses', 'tie', 'tieColour', 'coat', 'skirt', 'staffBadge']],
     ['Placement', ['characterPage', 'characterX', 'characterY', 'rightPageFirst']],
     ['Handwriting', ['handwriting', 'handwritingSize', 'handwritingColour', 'handwritingWeight', 'handwritingTilt', 'handwritingX', 'handwritingY', 'handwritingCentred', 'moreLines']],

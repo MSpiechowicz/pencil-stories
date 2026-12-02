@@ -264,7 +264,7 @@ const bubble = (x: number, y: number, w: number, h: number, tx: number, ty: numb
   return out;
 };
 
-const washer = (x: number, y: number, s = 1): DrawItem[] => [
+export const washer = (x: number, y: number, s = 1): DrawItem[] => [
   {d: place(rr(-120, -300, 240, 300, 16), {x, y, s}), fill: PAPER},
   {d: place('M-120 -244 L120 -244', {x, y, s}), w: 4.5},
   {d: place(`${circ(-80, -272, 9)} ${circ(-50, -272, 9)} ${rr(30, -282, 64, 18, 6)}`, {x, y, s}), w: 4},
@@ -273,7 +273,7 @@ const washer = (x: number, y: number, s = 1): DrawItem[] => [
   {d: place('M-36 -110 Q-10 -140 20 -112 Q40 -96 30 -80', {x, y, s}), w: 3.5, opacity: 0.6},
 ];
 
-const basket = (x: number, y: number, s = 1): DrawItem[] => [
+export const basket = (x: number, y: number, s = 1): DrawItem[] => [
   // clothes spilling over the rim
   {d: place('M-120 -150 C-110 -200 -50 -210 -30 -170 C-10 -220 70 -210 80 -165 C110 -190 140 -170 128 -150', {x, y, s}), w: 5, fill: '#f6efe0'},
   {d: place('M-150 -150 L150 -150 L118 0 L-118 0 Z', {x, y, s}), fill: PAPER},
@@ -282,7 +282,7 @@ const basket = (x: number, y: number, s = 1): DrawItem[] => [
 ];
 
 /** Folded towels: a neat stack, or a lopsided one. */
-const towels = (x: number, y: number, neat: boolean, s = 1): DrawItem[] =>
+export const towels = (x: number, y: number, neat: boolean, s = 1): DrawItem[] =>
   [0, 1, 2, 3].map((k) => {
     const dx = neat ? 0 : [0, 14, -18, 10][k];
     const rot = neat ? 0 : [0, 4, -5, 3][k];
@@ -310,9 +310,9 @@ export const alarm = (x: number, y: number, s: number, h: number, m: number): Dr
     // case and face
     {d: place(circ(0, 0, R), at), fill: PAPER, w: 6},
     {d: place(ticks, at), w: 3.5},
-    // hands: short and thick for the hour, long and thin for the minutes, on a centre pin
+    // hands: short and thick for the hour, long and a little thinner for the minutes, on a centre pin
     {d: place(`M0 0 L${pt(ha, 20)}`, at), w: 7.5},
-    {d: place(`M0 0 L${pt(ma, 32)}`, at), w: 4},
+    {d: place(`M0 0 L${pt(ma, 32)}`, at), w: 6},
     {d: place(circ(0, 0, 4), at), fill: INK, w: 3},
     marks(x + 72 * s, y - 56 * s, 0.9, RED),
   ];
@@ -320,13 +320,13 @@ export const alarm = (x: number, y: number, s: number, h: number, m: number): Dr
 
 /** Window at night with the moon inside its top-right pane (the placement tuned in the layoff
  *  film at window scale 0.8, scaled with the window). */
-const nightWindow = (x: number, y: number, ws: number): DrawItem[] => [
+export const nightWindow = (x: number, y: number, ws: number): DrawItem[] => [
   ...windowFrame({x, y, s: ws}),
   moon(x + 52.5 * ws, y - 120 * ws, 0.775 * ws),
 ];
 
 /** The dentist's sign: a friendly molar with a shine, a smile and sparkles (centre x, y). */
-const tooth = (x: number, y: number, s = 1): DrawItem[] => {
+export const tooth = (x: number, y: number, s = 1): DrawItem[] => {
   const at = {x, y, s};
   const star = (sx: number, sy: number, r: number) =>
     place(`M0 ${-r} Q${r * 0.18} ${-r * 0.18} ${r} 0 Q${r * 0.18} ${r * 0.18} 0 ${r} Q${-r * 0.18} ${r * 0.18} ${-r} 0 Q${-r * 0.18} ${-r * 0.18} 0 ${-r} Z`, {x: sx, y: sy});
@@ -342,7 +342,7 @@ const tooth = (x: number, y: number, s = 1): DrawItem[] => {
 };
 
 /** Kitchen stove with a pot of something new on it (base centre x, ground). */
-const stove = (x: number, G: number): DrawItem[] => [
+export const stove = (x: number, G: number): DrawItem[] => [
   {d: rr(x - 150, G - 250, 300, 250, 10), fill: PAPER, w: 6},
   {d: `M${x - 150} ${G - 200} L${x + 150} ${G - 200}`, w: 5},
   {d: `${circ(x - 100, G - 225, 9)} ${circ(x - 70, G - 225, 9)} ${circ(x + 70, G - 225, 9)} ${circ(x + 100, G - 225, 9)}`, w: 4},
@@ -374,7 +374,7 @@ const thought = (x: number, y: number, w: number, h: number, fx: number, fy: num
 
 /** Dinner on the table top (y = top): the new dish steaming in the middle, a plate with food in
  *  front of each of them, a glass and a bowl of salad. */
-const dinnerTable = (top: number): DrawItem[] => {
+export const dinnerTable = (top: number): DrawItem[] => {
   const servedPlate = (x: number): DrawItem[] => [
     {d: `M${x - 52} ${top} Q${x} ${top - 22} ${x + 52} ${top}`, fill: PAPER, w: 5, speed: 120},
     {d: `M${x - 26} ${top - 9} Q${x - 10} ${top - 34} ${x + 6} ${top - 14} Q${x + 18} ${top - 30} ${x + 30} ${top - 9}`, fill: '#f4e2df', w: 4, speed: 120},
@@ -404,7 +404,7 @@ const STOP_HAND = {x: 690 - 134 * 0.52 - 3, y: 465 - 238 * 0.52 - 2};
 const STOP_DX = -0.08; // the handwriting leans right
 const STOP_DY = 0.22;
 /** A hand-held STOP sign: a stick rising from the hand at (hx, hy), a red octagon of radius r. */
-const stopSign = (hx: number, hy: number, r: number): DrawItem[] => {
+export const stopSign = (hx: number, hy: number, r: number): DrawItem[] => {
   const cy = hy - 30 - r;
   const oct = Array.from({length: 8}, (_, k) => {
     const a = ((k + 0.5) / 8) * Math.PI * 2;
@@ -419,7 +419,7 @@ const stopSign = (hx: number, hy: number, r: number): DrawItem[] => {
 
 /** A toppling pile of school books on the table top (centre x, table top y): leaning, sliding,
  *  one falling off the edge, loose worksheets underneath. */
-const bookPile = (x: number, top: number): DrawItem[] => {
+export const bookPile = (x: number, top: number): DrawItem[] => {
   const book = (cx: number, by: number, w: number, h: number, rot: number, tint: string): DrawItem[] => [
     {d: place(rr(-w / 2, -h, w, h, 4), {x: cx, y: by, rot}), fill: tint, w: 4.5, speed: 160},
     {d: place(`M${-w / 2 + 8} ${-h + 5} L${-w / 2 + 8} -5`, {x: cx, y: by, rot}), w: 3, opacity: 0.6, speed: 160},

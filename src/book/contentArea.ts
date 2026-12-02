@@ -42,3 +42,43 @@ export const keepInside = (items: DrawItem[]): DrawItem[] => {
     ...(it.text !== undefined && it.x !== undefined ? {x: it.x + dx} : {}),
     ...(it.pivot ? {pivot: {x: it.pivot.x + dx, y: it.pivot.y}} : {})}));
 };
+
+/* ---------------- room between drawings and the writing on a page ---------------- */
+
+/** the minimum gap between a drawing and the handwriting below or above it (page units) */
+export const TEXT_GAP = 64;
+/** the up-down extent of one item: a path by its box (with half its pen), a line of writing by its letters */
+const itemRows = (it: DrawItem): [number, number] | null => {
+  if (it.erase || it.highlight || it.wash || it.scribble) return null;
+  if (it.text !== undefined && it.y !== undefined) { const z = it.size ?? 56; return [it.y - z * 0.78, it.y + z * 0.26]; }
+  if (!it.d) return null;
+  try { const b = getBoundingBox(it.d); return [b.y1 - (it.w ?? 5) / 2, b.y2 + (it.w ?? 5) / 2]; } catch { return null; }
+};
+/**
+ * One page's drawing (`drawing`, the items of a step on that page) kept TEXT_GAP clear of the page's
+ * writing (`writing`: every handwritten line on the page, from any step): lifted when it sits too
+ * close above the writing under it, lowered when it crowds the writing over it, as far as the room
+ * between them allows. Writing inside the drawing's own box (a speech bubble's words, a label on it)
+ * moves with the drawing. Returns the items moved (or as they were).
+ */
+export const clearOfWriting = (drawing: DrawItem[], writing: DrawItem[]): DrawItem[] => {
+  const rows = drawing.filter((it) => it.d).map(itemRows).filter((r): r is [number, number] => !!r);
+  if (!rows.length) return drawing;
+  const top = Math.min(...rows.map((r) => r[0])), bottom = Math.max(...rows.map((r) => r[1]));
+  const outside = writing.map(itemRows).filter((r): r is [number, number] => !!r && (r[1] <= top + 4 || r[0] >= bottom - 4));
+  const below = outside.filter((r) => r[0] >= bottom - 4).map((r) => r[0]);
+  const above = outside.filter((r) => r[1] <= top + 4).map((r) => r[1]);
+  const under = below.length ? Math.min(...below) : Infinity, over = above.length ? Math.max(...above) : -Infinity;
+  let dy = 0;
+  if (bottom + TEXT_GAP > under) dy = under - TEXT_GAP - bottom;              // lift it
+  else if (top - TEXT_GAP < over) dy = over + TEXT_GAP - top;                 // or lower it
+  // never past the writing on the other side
+  if (dy < 0 && over > -Infinity) dy = Math.max(dy, over + TEXT_GAP - top);
+  if (dy > 0 && under < Infinity) dy = Math.min(dy, under - TEXT_GAP - bottom);
+  if (Math.abs(dy) < 0.5) return drawing;
+  return drawing.map((it) => {
+    if (it.d) return {...it, d: translatePath(it.d, 0, dy), ...(it.clip ? {clip: translatePath(it.clip, 0, dy)} : {})};
+    if (it.text !== undefined && it.y !== undefined && it.y >= top && it.y <= bottom + 4) return {...it, y: it.y + dy};
+    return it;
+  });
+};

@@ -15,6 +15,9 @@ import {note, type NoteOpts} from '../../pencil/notes';
 import {circ, ellipse, place, rr} from '../../pencil/geo';
 import {alarm, girl, mom} from '../missing-piece/story';
 import type {Step} from '../../book/timeline';
+import {grandma, teacher} from '../../pencil/people';
+import {SPEAK_GAP, headTop, say, thought} from '../../pencil/bubbles';
+export {SPEAK_GAP, headTop, say, thought};
 
 /** a sticky note exactly as Day One and The Missing Piece draw it (the pinned yellow note) */
 const sticky = (x: number, y: number, lines: string[], o: Omit<NoteOpts, 'style'> = {}): DrawItem[] => note(x, y, lines, {...o, style: 'pin'});
@@ -41,33 +44,6 @@ type StickO = Partial<Parameters<typeof stick>[0]>;
 export const her = (x: number, y: number, o: StickO = {}) => girl(x, y, {s: 1.3, hands: 0.7, ...o});
 const brother = (x: number, y: number, o: StickO = {}) => stick({x, y, child: true, hair: 'tufts', mood: 'grin', ink: 1, s: 1.15, hands: 0.8, ...o});
 const dad = (x: number, y: number, o: StickO = {}) => stick({x, y, mood: 'smile', ink: 1, ...o});
-/** Grandma: grey hair pulled into a bun, glasses, a walking stick in her right hand */
-const grandma = (x: number, y: number, o: StickO = {}): DrawItem[] => {
-  const s = o.s ?? 0.92;
-  const hy = y - 281 * s; // head centre
-  const m = o.flip ? -1 : 1;
-  return [
-    {d: circ(x, hy - 52 * s, 20 * s), fill: '#c9cdd3', w: 4.5},
-    ...stick({x, y, hair: 'none', glasses: true, skirt: true, mood: 'smile', ink: 1, s, ...o}),
-    {d: `M${f1(x - 44 * s)} ${f1(hy - 4 * s)} C${f1(x - 50 * s)} ${f1(hy - 56 * s)} ${f1(x + 50 * s)} ${f1(hy - 56 * s)} ${f1(x + 44 * s)} ${f1(hy - 4 * s)} C${f1(x + 30 * s)} ${f1(hy - 36 * s)} ${f1(x - 30 * s)} ${f1(hy - 36 * s)} ${f1(x - 44 * s)} ${f1(hy - 4 * s)} Z`, fill: '#c9cdd3', w: 4.5},
-    {d: `M${f1(x + m * 50 * s)} ${f1(y - 122 * s)} L${f1(x + m * 64 * s)} ${y} M${f1(x + m * 50 * s)} ${f1(y - 122 * s)} q${f1(m * -16 * s)} ${f1(-14 * s)} ${f1(m * -26 * s)} ${f1(2 * s)}`, color: '#7a4a2e', w: 6},
-  ];
-};
-/** her teacher: long hair, glasses and a plum dress from the shoulders to below the knees (drawn
- *  over the stick body, so she reads apart from Mom at a glance) */
-const DRESS = '#8a6fb5';
-const teacher = (x: number, y: number, o: StickO = {}): DrawItem[] => {
-  const s = o.s ?? 1;
-  const body = stick({x, y, hair: 'long', glasses: true, mood: 'smile', ink: 1, ...o});
-  if (o.headOnly) return body;
-  const P = (d: string) => place(d, {x, y, s});
-  return [
-    ...body,
-    {d: P('M-14 -234 L14 -234 L27 -204 L21 -152 L60 -74 Q0 -62 -60 -74 L-21 -152 L-27 -204 Z'), fill: DRESS, w: 5},
-    {d: P('M-21 -152 Q0 -146 21 -152'), w: 3.5},
-  ];
-};
-
 /* ----------------------------------- music ----------------------------------- */
 
 // the treble clef as a filled shape of changing width (outline of a printed clef's stroke, at 100
@@ -162,7 +138,7 @@ const practiceGrid = (x: number, y: number, cell: number, days: string, o: {labe
 /** The practice notebook's board, the same on every page that shows it: a card with PRACTICE at
  *  the top, the days of the week, and room for `rows` weeks (four by default, the board filling up
  *  page by page); `rowLabels`: a label at the start of each row (then the card is that much wider). */
-const practiceCard = (x: number, y: number, cell: number, days: string, o: {rows?: number; rowLabels?: string[]; speed?: number} = {}): DrawItem[] => {
+export const practiceCard = (x: number, y: number, cell: number, days: string, o: {rows?: number; rowLabels?: string[]; speed?: number} = {}): DrawItem[] => {
   const pad = 28, lab = o.rowLabels ? 130 : 0;
   const rows = o.rows ?? 4;
   const w = lab + 7 * cell + 2 * pad, h = 134 + rows * cell + pad;
@@ -287,7 +263,7 @@ export const upright = (x: number, ground: number, s = 1, o: {closed?: boolean; 
  *  keys; the lid is propped open on its stick, rising towards the tail; two tapered legs with
  *  castors and the pedal lyre between them. She is small: her feet hang above the floor. */
 const PIANO_BLACK = '#33383f';
-const grandWithHer = (x: number, ground: number, mood: Parameters<typeof stick>[0]['mood'] = 'determined'): DrawItem[] => {
+export const grandWithHer = (x: number, ground: number, mood: Parameters<typeof stick>[0]['mood'] = 'determined'): DrawItem[] => {
   const G = ground;
   const top = G - 176, base = G - 116; // the case's top edge and underside
   const kx = x - 20; // where the case starts (the keybed juts out to its left)
@@ -371,72 +347,13 @@ const herAtUpright = (x: number, ground: number, ps: number): DrawItem[] => {
 };
 
 /** drawn items moved to (x, y) and scaled by s (paths only; line widths scale with them) */
-const scaled = (items: DrawItem[], x: number, y: number, s: number): DrawItem[] =>
+export const scaled = (items: DrawItem[], x: number, y: number, s: number): DrawItem[] =>
   items.map((it) => (it.d ? {...it, d: place(it.d, {x, y, s}), w: (it.w ?? 5) * s} : it));
 
 /* ----------------------------------- things ----------------------------------- */
 
-const bubble = (x: number, y: number, w: number, h: number, tx: number, ty: number, lines: [string, number, string?][]): DrawItem[] => {
-  // a short tail: the bubble comes down to sit just above the speaker's head (tail at most 60 long)
-  y = Math.max(y, ty - h - 60);
-  const r = Math.min(38, h / 2.6);
-  const tw = Math.min(54, w * 0.22);
-  const bx = Math.min(x + w - r - tw, Math.max(x + r, tx - tw / 2));
-  const out: DrawItem[] = [
-    {d: rr(x, y, w, h, r), color: INK, w: 5.5, fill: PAPER, speed: 150},
-    {d: `M${bx} ${y + h - 6} L${tx} ${ty} L${bx + tw} ${y + h - 6}`, color: INK, w: 5.5, fill: PAPER, speed: 90},
-  ];
-  const total = lines.reduce((s, [, size]) => s + size * 1.05, 0);
-  let ly = y + (h - total) / 2;
-  for (const [text, size, color] of lines) {
-    ly += size * 1.05;
-    out.push(C(text, x + w / 2, ly - size * 0.22, size, color ?? INK));
-  }
-  return out;
-};
-
-/** the top of a stick figure's head (feet at y, scale s): the stick's neck sits 235 above the feet
- *  (0.58 of that for a child) and the head is 2 x 46 tall (2 x 34 for a child); tufts of hair add a
- *  little more. Speech bubbles and thought clouds end SPEAK_GAP above it, the same on every page. */
-const headTop = (y: number, s: number, child = false, tufts = false) => y - (child ? 136.3 + 68 : 235 + 92) * s - (tufts ? 30 * s : 0);
-const SPEAK_GAP = 18;
-/** a speech bubble w x h whose tail ends SPEAK_GAP over the head at (hx, top), its box a fixed 50 above that */
-const say = (x: number, w: number, h: number, hx: number, top: number, lines: [string, number, string?][]): DrawItem[] =>
-  bubble(x, top - SPEAK_GAP - 50 - h, w, h, hx, top - SPEAK_GAP, lines);
-
-/** A thought cloud (top-left x, y; w x h) rising from (fx, fy): a scalloped cloud (round bumps
- *  all along an oval) sized to its lines, and three small circles leading down to the head. */
-const thought = (x: number, y: number, w: number, h: number, fx: number, fy: number, lines: [string, number, string?][]): DrawItem[] => {
-  const cx = x + w / 2, cy = y + h / 2, rx = w / 2 - 16, ry = h / 2 - 16;
-  const n = 11;
-  const pt = (k: number): [number, number] => {
-    const a = (k / n) * Math.PI * 2 + 0.2;
-    return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
-  };
-  let d = `M${f1(pt(0)[0])} ${f1(pt(0)[1])}`;
-  for (let k = 1; k <= n; k++) {
-    const [ax, ay] = pt(k - 1), [bx, by] = pt(k);
-    const r = Math.hypot(bx - ax, by - ay) * 0.58;
-    d += ` A${f1(r)} ${f1(r)} 0 0 1 ${f1(bx)} ${f1(by)}`;
-  }
-  // the trail starts right at the cloud's lower edge (on its oval, where the bumps sit) towards the head
-  const ux = Math.max(-0.9, Math.min(0.9, (fx - cx) / rx * 0.6));
-  const bx = cx + ux * rx, by = cy + ry * Math.sqrt(1 - ux * ux) + 14;
-  const out: DrawItem[] = [
-    {d: d + ' Z', fill: PAPER, w: 5, speed: 170},
-    ...[0.12, 0.42, 0.72].map((t, i): DrawItem => ({d: circ(bx + (fx - bx) * t, by + (fy - by) * t, 13 - i * 4), fill: PAPER, w: 4, speed: 80})),
-  ];
-  const total = lines.reduce((acc, [, size]) => acc + size * 1.05, 0);
-  let ly = cy - total / 2;
-  for (const [text, size, color] of lines) {
-    ly += size * 1.05;
-    out.push(C(text, cx, ly - size * 0.22, size, color ?? INK));
-  }
-  return out;
-};
-
 /** her phone (centre x, y, scale s), with a screen: recording, a play button, or a heart */
-const phone = (x: number, y: number, s: number, screen: 'rec' | 'play' | 'heart' | 'none'): DrawItem[] => {
+export const phone = (x: number, y: number, s: number, screen: 'rec' | 'play' | 'heart' | 'none'): DrawItem[] => {
   const P = (d: string) => place(d, {x, y, s});
   const out: DrawItem[] = [
     {d: P(rr(-60, -110, 120, 220, 18)), fill: '#f6b9dc', w: 6},
@@ -453,7 +370,7 @@ const phone = (x: number, y: number, s: number, screen: 'rec' | 'play' | 'heart'
  *  head lies on the pillow turned as in Day One's bed (rotated -90, chin towards the blanket), her
  *  neck runs into the blanket, whose edge starts at her shoulder. */
 const THX = 6, THY = 14; // the corner of her mouth (the thermometer's root)
-const sickBed = (x: number, ground: number, sick = true): DrawItem[] => {
+export const sickBed = (x: number, ground: number, sick = true): DrawItem[] => {
   const hx = x - 182, hy = ground - 150; // head centre on the pillow
   const out: DrawItem[] = [
     {d: `M${x - 260} ${ground} L${x - 260} ${ground - 170} M${x + 260} ${ground} L${x + 260} ${ground - 110}`, w: 6},
@@ -479,7 +396,7 @@ const sickBed = (x: number, ground: number, sick = true): DrawItem[] => {
 
 
 /** stage curtains over the top of a page (x0..x1, from y), drawn in red */
-const curtains = (x0: number, x1: number, y: number): DrawItem[] => [
+export const curtains = (x0: number, x1: number, y: number): DrawItem[] => [
   {d: `M${x0} ${y} L${x1} ${y}`, w: 6},
   {d: `M${x0} ${y} C${x0 + 120} ${y + 120} ${x0 + 90} ${y + 300} ${x0 + 40} ${y + 520} L${x0} ${y + 520} Z`, color: RED, fill: '#e9a29b', w: 5.5},
   {d: `M${x1} ${y} C${x1 - 120} ${y + 120} ${x1 - 90} ${y + 300} ${x1 - 40} ${y + 520} L${x1} ${y + 520} Z`, color: RED, fill: '#e9a29b', w: 5.5},

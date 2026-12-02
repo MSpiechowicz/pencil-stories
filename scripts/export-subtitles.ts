@@ -9,12 +9,15 @@ import type {BookFilm} from '../src/book/Book';
 import {TWELVE_NOTES_SHORT, TWELVE_NOTES_YOUTUBE} from '../src/stories/twelve-notes/film';
 import {DAY_ONE_SHORT, DAY_ONE_YOUTUBE} from '../src/stories/day-one/film';
 import {MISSING_PIECE_SHORT, MISSING_PIECE_YOUTUBE} from '../src/stories/missing-piece/film';
+import {NEVER_TOO_LATE_SHORT_SPUDS, NEVER_TOO_LATE_YOUTUBE} from '../src/stories/never-too-late/film';
 import tnY from '../src/stories/twelve-notes/narration-youtube.json';
 import tnS from '../src/stories/twelve-notes/narration-shorts.json';
 import doY from '../src/stories/day-one/narration-youtube.json';
 import doS from '../src/stories/day-one/narration-shorts.json';
 import mpY from '../src/stories/missing-piece/narration-youtube.json';
 import mpS from '../src/stories/missing-piece/narration-shorts.json';
+import ntY from '../src/stories/never-too-late/narration-youtube.json';
+import ntS from '../src/stories/never-too-late/narration-shorts.json';
 
 type Line = {id: string; text: string};
 const FPS = 30;
@@ -22,6 +25,7 @@ const CUTS: Record<string, Record<string, [BookFilm, Line[]]>> = {
   'twelve-notes': {youtube: [TWELVE_NOTES_YOUTUBE, tnY], shorts: [TWELVE_NOTES_SHORT, tnS]},
   'day-one': {youtube: [DAY_ONE_YOUTUBE, doY], shorts: [DAY_ONE_SHORT, doS]},
   'missing-piece': {youtube: [MISSING_PIECE_YOUTUBE, mpY], shorts: [MISSING_PIECE_SHORT, mpS]},
+  'never-too-late': {youtube: [NEVER_TOO_LATE_YOUTUBE, ntY], shorts: [NEVER_TOO_LATE_SHORT_SPUDS, ntS]},
 };
 const plain = (t: string) => t.replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
 const ts = (f: number) => {

@@ -20,19 +20,37 @@
  {
   "id": "cups",
   "mark": "cups",
-  "text": "[tenderly] [sad, understated] Two cups in the cupboard. He only used one.",
+  "text": "[tenderly] [sad, understated] Two cups in the cupboard.",
+  "gap": 0.3
+ },
+ {
+  "id": "cupsb",
+  "mark": "cupsb",
+  "text": "[quietly] [the same breath, landing softly] He only used one.",
   "gap": 1.2
  },
  {
   "id": "visit",
   "mark": "visit",
-  "text": "[warmly] [lifting, a small light coming in] On Sundays, his granddaughter came. Seven years old, and never quiet.",
+  "text": "[warmly] [lifting, a small light coming in] On Sundays, his granddaughter came.",
+  "gap": 0.3
+ },
+ {
+  "id": "visitb",
+  "mark": "visitb",
+  "text": "[warmly] [amused, affectionate] Eight years old, and never quiet.",
   "gap": 0.6
  },
  {
   "id": "gift",
   "mark": "gift",
-  "text": "[brightly] [a child's voice in the quote] She left him a sketchbook. \"Draw something, Grandpa. Anything.\"",
+  "text": "[warmly] [lifting, a small surprise] She left him a sketchbook.",
+  "gap": 0.3
+ },
+ {
+  "id": "giftb",
+  "mark": "giftb",
+  "text": "[brightly] [a child's voice in the quote] \"Draw something, Grandpa. Anything.\"",
   "gap": 1.0
  },
  {
@@ -48,15 +66,33 @@
   "gap": 1.0
  },
  {
+  "id": "fridge",
+  "mark": "fridge",
+  "text": "[low] [comparing, a little hurt] On the fridge hung her drawings.",
+  "gap": 0.3
+ },
+ {
+  "id": "fridgeb",
+  "mark": "fridgeb",
+  "text": "[low] [admiring, a little hurt] Bright, sure, fearless.",
+  "gap": 0.4
+ },
+ {
   "id": "fridge2",
   "mark": "fridge2",
-  "text": "[bitterly] [an inner voice, cold and quiet] A seven-year-old drew better than he did.",
+  "text": "[bitterly] [an inner voice, cold and quiet] An eight-year-old drew better than he did.",
   "gap": 1.0
  },
  {
   "id": "voice",
   "mark": "voice",
-  "text": "[bitterly] [the inner voice again, colder] And a voice in his head said: too old. [hurt] Too late.",
+  "text": "[bitterly] [the inner voice again, colder] And a voice in his head said:",
+  "gap": 0.3
+ },
+ {
+  "id": "voiceb",
+  "mark": "voiceb",
+  "text": "[bitterly] [cold, quiet] too old. [hurt] Too late.",
   "gap": 1.4
  },
  {
@@ -68,31 +104,55 @@
  {
   "id": "found",
   "mark": "found",
-  "text": "[gently] [quiet, a turn beginning] One Sunday, she found it.",
+  "text": "[gently] One Sunday, she found it.",
   "gap": 0.6
  },
  {
   "id": "same",
   "mark": "same",
-  "text": "[warmly] [a child's matter-of-fact kindness] \"Mine looked like that too,\" she said. \"Then I drew every day.\"",
+  "text": "[warmly] [a child's matter-of-fact kindness] \"Mine looked like that too,\" she said.",
+  "gap": 0.3
+ },
+ {
+  "id": "sameb",
+  "mark": "sameb",
+  "text": "[warmly] [simple, encouraging] \"Then I drew every day.\"",
   "gap": 1.2
  },
  {
   "id": "plan",
   "mark": "plan",
-  "text": "[determined] [brighter, small resolve] So he made a rule. Five minutes, with his morning tea.",
+  "text": "[determined] [brighter, small resolve] So he made a rule.",
+  "gap": 0.3
+ },
+ {
+  "id": "planb",
+  "mark": "planb",
+  "text": "[determined] [warm, simple] Five minutes, with his morning tea.",
   "gap": 0.8
  },
  {
   "id": "chair2",
   "mark": "chair2",
-  "text": "[tenderly] [soft, careful not to break] Day twenty: her chair. He drew it slowly.",
+  "text": "[tenderly] [soft, careful not to break] Day twenty: her chair.",
+  "gap": 0.3
+ },
+ {
+  "id": "chair2b",
+  "mark": "chair2b",
+  "text": "[tenderly] [soft, slow] He drew it slowly.",
   "gap": 1.2
  },
  {
   "id": "steady",
   "mark": "steady",
-  "text": "[quietly proud] [warm, noticing] His hands still shook. But the lines had stopped wandering.",
+  "text": "[quietly] [honest] His hands still shook.",
+  "gap": 0.3
+ },
+ {
+  "id": "steadyb",
+  "mark": "steadyb",
+  "text": "[quietly proud] [warm, noticing] But the lines had stopped wandering.",
   "gap": 1.4
  },
  {
@@ -110,7 +170,13 @@
  {
   "id": "birthday2",
   "mark": "birthday2",
-  "text": "[tenderly] [warm, letting it ring] The two of them, at the kitchen table. Every line steady.",
+  "text": "[tenderly] [warm, letting it ring] The two of them, at the kitchen table.",
+  "gap": 0.3
+ },
+ {
+  "id": "birthday2b",
+  "mark": "birthday2b",
+  "text": "[tenderly] [quiet pride] Every line steady.",
   "gap": 0.6
  },
  {
@@ -134,7 +200,13 @@
  {
   "id": "firstline",
   "mark": "firstline",
-  "text": "[tenderly] [softly, coming back to the start] Even the first one. [softly] The one that shook.",
+  "text": "[tenderly] [softly, coming back to the start] Even the first one.",
+  "gap": 0.3
+ },
+ {
+  "id": "firstlineb",
+  "mark": "firstlineb",
+  "text": "[softly] [tender] The one that shook.",
   "gap": 1.6
  },
  {

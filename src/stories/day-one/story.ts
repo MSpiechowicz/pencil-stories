@@ -35,7 +35,7 @@ export const man = (x: number, y: number, o: Partial<Parameters<typeof stick>[0]
 const friend = (x: number, y: number, o: Partial<Parameters<typeof stick>[0]> = {}) => stick({x, y, hair: 'none', mood: 'smile', ink: 1, ...o});
 
 /** Tally marks: groups of four strokes crossed by a fifth, `n` in all, from (x, y) (top), h tall. */
-const tally = (x: number, y: number, n: number, h = 70, color = INK, w = 6): DrawItem[] => {
+export const tally = (x: number, y: number, n: number, h = 70, color = INK, w = 6): DrawItem[] => {
   const out: DrawItem[] = [];
   const gap = h * 0.26;
   let cx = x;
@@ -203,7 +203,7 @@ const tugOfWar = (ground: number): DrawItem[] => {
 };
 
 /** A small scoreboard: habit vs him. */
-const scoreboard = (x: number, y: number, it: number, him: number): DrawItem[] => [
+export const scoreboard = (x: number, y: number, it: number, him: number): DrawItem[] => [
   {d: rr(x, y, 330, 150, 12), fill: PAPER, w: 5},
   {d: `M${x + 165} ${y + 16} L${x + 165} ${y + 134}`, w: 3.5},
   C('IT', x + 82, y + 50, 40), C(String(it), x + 82, y + 120, 64, RED),
@@ -239,13 +239,13 @@ export const storm = (x: number, y: number, s = 1): DrawItem[] => [
 ];
 
 /** A window at night: the moon inside its top-right pane (the same rule as The Missing Piece). */
-const nightWindow = (x: number, y: number, s = 0.8): DrawItem[] => [
+export const nightWindow = (x: number, y: number, s = 0.8): DrawItem[] => [
   ...windowFrame({x, y, s}),
   moon(x + 52.5 * s, y - 120 * s, 0.775 * s),
 ];
 
 /** A mobile phone ringing, with vibration marks. */
-const phone = (x: number, y: number, s = 1): DrawItem[] => [
+export const phone = (x: number, y: number, s = 1): DrawItem[] => [
   {d: place(rr(-48, -90, 96, 180, 16), {x, y, s}), fill: PAPER, w: 6},
   {d: place(rr(-36, -72, 72, 126, 6), {x, y, s}), w: 3.5},
   {d: place(circ(0, 72, 7), {x, y, s}), w: 3.5},
@@ -253,13 +253,13 @@ const phone = (x: number, y: number, s = 1): DrawItem[] => [
 ];
 
 /** A drinking glass (the party). */
-const glass = (x: number, y: number, s = 1): DrawItem[] => [
+export const glass = (x: number, y: number, s = 1): DrawItem[] => [
   {d: place('M-16 0 L-20 -54 L20 -54 L16 0 Z', {x, y, s}), fill: '#fbf0c4', w: 4},
   {d: place('M-19 -38 L19 -38', {x, y, s}), w: 3, opacity: 0.6},
 ];
 
 /** A bed seen from the side with him asleep: head on the pillow, the blanket over him. */
-const bed = (x: number, ground: number): DrawItem[] => [
+export const bed = (x: number, ground: number): DrawItem[] => [
   {d: `M${x - 260} ${ground} L${x - 260} ${ground - 170} M${x + 260} ${ground} L${x + 260} ${ground - 110}`, w: 6},
   {d: rr(x - 260, ground - 110, 520, 50, 10), fill: PAPER, w: 6},
   {d: rr(x - 240, ground - 152, 96, 42, 20), fill: PAPER, w: 5},
@@ -399,7 +399,7 @@ const climbLine = (x: number, base: number): DrawItem[] => {
 /** Stairs built from the runs: eight even steps (70 deep, 40 high), each tread labelled with the
  *  run it stands for. */
 const STEP_H = 40;
-const stairs = (x: number, base: number): DrawItem[] => {
+export const stairs = (x: number, base: number): DrawItem[] => {
   const runs = [2, 3, 5, 8, 11, 19, 26, 40];
   let d = `M${x} ${base}`;
   runs.forEach((_, i) => { d += ` L${x + i * 70} ${base - (i + 1) * STEP_H} L${x + (i + 1) * 70} ${base - (i + 1) * STEP_H}`; });

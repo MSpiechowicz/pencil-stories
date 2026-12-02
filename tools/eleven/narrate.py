@@ -1,6 +1,8 @@
 """Narration with an ElevenLabs voice, verified by Whisper (retakes until the words match).
 
 Usage: tools/tts/.venv-cb/bin/python tools/eleven/narrate.py "<voice name>" [model] [id ...]
+CONTEXT=1 sends each line the plain words of the line before and after it (previous_text/next_text),
+so a line taken on its own still hears where it sits in the story (tags are stripped from the context).
 Writes public/<story>/voice/<id>.wav (same loudness chain as before) and src/stories/<story>/narration.timing.json.
 """
 import json
@@ -30,14 +32,20 @@ timing = json.loads(timing_path.read_text()) if timing_path.exists() else {"dura
 timing.update({"voice": f"elevenlabs:{full}:{model}", "speed": 1.0})
 used0, limit, _ = credits()
 
-for line in lines:
+import re  # noqa: E402
+plain = lambda t: re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", t)).strip()  # noqa: E731
+context = os.environ.get("CONTEXT") == "1"
+
+for i, line in enumerate(lines):
     if only and line["id"] not in only:
         continue
+    prev_t = plain(lines[i - 1]["text"]) if context and i > 0 else None
+    next_t = plain(lines[i + 1]["text"]) if context and i + 1 < len(lines) else None
     out = VOICE / f"{line['id']}.wav"
     mp3 = out.with_suffix(".mp3")
     got = ""
     for attempt in range(int(os.environ.get("TAKES", "3"))):  # TAKES=1: one take per line, no automatic retakes
-        mp3.write_bytes(tts(line["text"], vid, model))
+        mp3.write_bytes(tts(line["text"], vid, model, previous_text=prev_t, next_text=next_t))
         segs, _ = asr.transcribe(str(mp3), beam_size=5, temperature=0.0, condition_on_previous_text=False)
         got = " ".join(s.text.strip() for s in segs)
         if words(got) == words(line["text"]):

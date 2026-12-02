@@ -14,6 +14,9 @@ import {INK, RED} from '../pencil/art';
 import {circ, ellipse} from '../pencil/geo';
 import {man} from '../stories/day-one/story';
 import {girl, mom} from '../stories/missing-piece/story';
+import {grandma, grandpa, teacher} from '../pencil/people';
+import {headTop, wordsOver} from '../pencil/bubbles';
+import {placeObject} from '../pencil/library';
 import {schedule, type Camera, type Side, type Step} from './timeline';
 import {Book, type BookFilm, type BookLayout} from './Book';
 import type {Surface, Wipe} from './surface';
@@ -51,15 +54,26 @@ const onePage = (s?: Surface) => !!s && (s.kind === 'sheets' || s.kind === 'pad'
 
 const colourOf = (c: 'ink' | 'red') => (c === 'red' ? RED : INK);
 
-type Who = 'man' | 'woman' | 'daughter';
+type Who = 'man' | 'woman' | 'daughter' | 'grandpa' | 'grandma' | 'teacher';
 type StickO = Record<string, unknown>;
 /** one of the stories' characters exactly as the stories draw it (their own helpers), feet at (x, y) */
 const figure = (who: Who, x: number, o: StickO, s: number, y = 1100) =>
   who === 'man' ? man(x, y, {...o, s})
     : who === 'woman' ? mom(x, y, {...o, s})
+    : who === 'grandpa' ? grandpa(x, y, {...o, s})
+    // Grandma at the size Twelve Notes draws her (0.92), her bun above her head
+    : who === 'grandma' ? grandma(x, y, {...o, s: 0.92 * s})
+    : who === 'teacher' ? teacher(x, y, {...o, s})
     // the daughter at the size the stories draw her beside her mother (s 1.3)
     // (her hands smaller than the figure's scale gives, so they match a grown-up's beside her)
     : girl(x, y, {hands: 0.7, ...o, s: 1.3 * s});
+/** the top of a character's head as `figure` draws it (feet at y, the sandbox size s): bubbles end above it */
+const topOf = (who: Who, y: number, s: number, o: StickO) => {
+  const child = who === 'daughter' || o.child === true;
+  const k = who === 'daughter' ? 1.3 * s : who === 'grandma' ? 0.92 * s : s;
+  const hair = (o.hair as string | undefined) ?? (who === 'man' ? 'tufts' : who === 'daughter' ? 'pigtails' : 'none');
+  return headTop(y, k, child, hair === 'tufts') - (who === 'grandma' ? 26 * k : 0);
+};
 /** where the figures on one page stand: one in the middle (x 500), more spread across it */
 const figureX = (i: number, n: number) => 500 + (i - (n - 1) / 2) * Math.min(300, 700 / Math.max(1, n - 1));
 type Companion = P['drawing']['companions'][number];
@@ -89,18 +103,33 @@ const characterItems = (d: P['drawing'], one = false): {here: DrawItem[]; others
   const here: DrawItem[] = [];
   let main: DrawItem[] = [];
   let k = 0;
+  // where each figure on this page stands and the top of its head, for a speech bubble
+  const heads: {x: number; top: number}[] = [];
   if (d.character !== 'none') {
     const o: StickO = {mood: d.expression, pose: d.pose, flip: d.mirror, color, speed: undefined, ...stickOptions(d), ...mainOptions(d)};
     const auto = n > 1 ? figureX(k++, n) : 500;
     // every figure kept inside the page's content area (contentArea.ts), whatever its x or size
     main = keepInside(figure(d.character, d.characterX || auto, o, d.size, d.characterY || 1100)).map((it, j) => (j ? it : {...it, mark: 'character'}));
+    heads.push({x: d.characterX || auto, top: topOf(d.character, d.characterY || 1100, d.size, o)});
     here.push(...main);
   }
   const companion = (c: Companion, auto: number) => keepInside(figure(c.character, c.x || auto,
     {mood: c.expression, pose: c.pose, flip: c.mirror, color: !c.inkColour || c.inkColour === 'as the main character' ? color : colourOf(c.inkColour),
       speed: undefined, ...stickOptions(c)}, c.size || d.size, c.y || 1100));
-  for (const c of same) here.push(...companion(c, figureX(k++, n)));
+  for (const c of same) {
+    const auto = figureX(k++, n);
+    here.push(...companion(c, auto));
+    heads.push({x: c.x || auto, top: topOf(c.character, c.y || 1100, c.size || d.size, stickOptions(c))});
+  }
   const others = other.flatMap((c, i) => companion(c, figureX(i, other.length)));
+  // a speech bubble or thought cloud over the main character or the first companion on its page
+  const sp = d.speech;
+  const head = sp && sp.kind !== 'none' && sp.line1.trim() ? heads[d.character === 'none' ? 0 : sp.who === 'main character' ? 0 : 1] : undefined;
+  if (sp && head) {
+    const lines = [sp.line1, sp.line2].filter((t) => t.trim()).map((t, i, a): [string, number, string?] => [t, sp.size, sp.lastLineRed && i === a.length - 1 ? RED : undefined]);
+    const items = wordsOver(head.x, head.top, lines, {thought: sp.kind === 'thought cloud', x0: CONTENT_X0, x1: CONTENT_X1});
+    here.push(...items.map((it, j) => (j ? it : {...it, mark: 'speech'})));
+  }
   return {here, others, main};
 };
 const textOf = (d: P['drawing'], text: string, x: number, y: number, size: number, color: string, tilt: number, centred: boolean, mark?: string): DrawItem =>
@@ -485,6 +514,11 @@ export const sandboxFilm = (input: unknown): BookFilm => {
     if (fresh) for (const s of sides) {
       if (s === figSide) out[s].push(...fig);
       if (s === otherSide && figs.others.length) out[s].push(...figs.others);
+      // objects from the drawing library on this page
+      for (const ob of p.drawing.objects ?? []) {
+        const side = one ? figSide : ob.page === 'other page' ? otherSide : figSide;
+        if (side === s) out[s].push(...keepInside(placeObject(ob.object, ob.x, ob.y, ob.size, ob.mirror)));
+      }
       if (s === textSide) out[s].push(...text);
       for (const l of lines) if (l.side === s) out[s].push(l.item);
     }

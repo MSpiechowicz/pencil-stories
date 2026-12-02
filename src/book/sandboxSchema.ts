@@ -14,6 +14,7 @@ import {COVERS, COVER_TYPES, DESKS} from './desk';
 import {SPOTS} from './mood';
 import {WINDOWS} from './ambient';
 import {PROP_LIBRARY, type PropId} from './props';
+import {LIBRARY_IDS} from '../pencil/library';
 import {DESK_TOPS} from './deskTops';
 import {SURFACE_COLORS} from './surface';
 import {STICK_POSES} from '../pencil/stick';
@@ -175,7 +176,7 @@ export const pageMovesSchema = z.object({
 
 const MOODS_STICK = ['neutral', 'smile', 'grin', 'sad', 'crushed', 'determined', 'worried', 'closed'] as const;
 export const drawingSchema = z.object({
-  character: choice(['man', 'woman', 'daughter', 'none'], 'man', "the stories' main characters: the man (Day One), the woman and her daughter (Missing Piece)"),
+  character: choice(['man', 'woman', 'daughter', 'grandpa', 'grandma', 'teacher', 'none'], 'man', "the stories' characters: the man (Day One), the woman and her daughter (Missing Piece), Grandma and the teacher (Twelve Notes), Grandpa (Never Too Late)"),
   expression: choice(MOODS_STICK, 'neutral', 'the face'),
   pose: choice(keysOf(STICK_POSES), 'stand', 'the body (stick.ts poses)'),
   size: num(0.4, 2.5, 0.05, 1, "1 = as the stories draw them (the daughter at the stories' 1.3)"),
@@ -196,8 +197,24 @@ export const drawingSchema = z.object({
   tie: flag(false, 'a tie'),
   coat: flag(false, 'a white medical coat with a stethoscope'),
   staffBadge: flag(false, 'a staff badge on the chest'),
+  objects: z.array(z.object({
+    object: choice(LIBRARY_IDS, 'teacup', 'what to draw: any object from the drawing library (pencil/library.ts)'),
+    page: choice(['character page', 'other page'], 'character page', "two-page objects: the main character's page, or the facing one"),
+    x: num(120, 880, 5, 500, 'where its middle stands across the page'),
+    y: num(200, 1250, 5, 1100, 'where it stands (its bottom), down the page'),
+    size: num(0.2, 3, 0.05, 1, "1: its natural size in the library"),
+    mirror: flag(false, 'facing the other way'),
+  })).describe('(new) objects from the drawing library on the page, drawn after the characters').default([]),
+  speech: group(z.object({
+    kind: choice(['none', 'speech bubble', 'thought cloud'], 'none', '(new) a speech bubble or a thought cloud over a character (pencil/bubbles.ts, as the stories draw them)'),
+    who: choice(['main character', 'first companion'], 'main character', 'whose head it rises from (a companion on the same page)'),
+    line1: z.string().describe('its first line').default(''),
+    line2: z.string().describe('its second line; empty = none').default(''),
+    size: num(30, 90, 2, 48, 'letter size'),
+    lastLineRed: flag(false, 'the last line in red (as the stories mark the line that matters)'),
+  })).describe('(new) words over a character: a speech bubble or a thought cloud'),
   companions: z.array(z.object({
-    character: choice(['man', 'woman', 'daughter'], 'woman', 'who'),
+    character: choice(['man', 'woman', 'daughter', 'grandpa', 'grandma', 'teacher'], 'woman', 'who'),
     page: choice(['same page', 'other page'], 'same page', 'two-page objects: beside the main character, or on the facing page'),
     expression: choice(MOODS_STICK, 'neutral', 'the face'),
     pose: choice(keysOf(STICK_POSES), 'stand', 'the body'),

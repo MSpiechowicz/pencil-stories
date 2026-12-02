@@ -219,6 +219,19 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
       apply: (d) => { d.drawing.character = 'none'; d.drawing.handwriting = 'Day one. Again.'; d.drawing.handwritingSize = 110; }},
     {id: 'drawing-mother-daughter', label: 'Mother and daughter', note: 'The woman with her daughter beside her, from Missing Piece.',
       apply: (d) => { d.drawing.character = 'woman'; d.drawing.companions = [parse({drawing: {companions: [{character: 'daughter'}]}}).drawing.companions[0]]; }},
+    {id: 'drawing-grandpa-says', label: 'Grandpa and a speech bubble', note: 'Grandpa (Never Too Late) with his granddaughter; she speaks in the stories\' speech bubble.',
+      apply: (d) => { d.drawing.character = 'grandpa'; d.drawing.expression = 'smile'; d.drawing.companions = [parse({drawing: {companions: [{character: 'daughter', expression: 'grin', mirror: true}]}}).drawing.companions[0]];
+        d.drawing.speech = {kind: 'speech bubble', who: 'first companion', line1: '"Draw something,', line2: 'Grandpa."', size: 48, lastLineRed: true}; }},
+    {id: 'drawing-thought', label: 'A thought cloud', note: 'Grandpa thinking, in the stories\' thought cloud.',
+      apply: (d) => { d.drawing.character = 'grandpa'; d.drawing.speech = {kind: 'thought cloud', who: 'main character', line1: 'Every day.', line2: '', size: 64, lastLineRed: true}; }},
+    {id: 'drawing-grandma-teacher', label: 'Grandma and the teacher', note: 'Twelve Notes\' Grandma (grey bun, glasses, a walking stick) beside the teacher (long hair, plum dress).',
+      apply: (d) => { d.drawing.character = 'grandma'; d.drawing.expression = 'smile'; d.drawing.companions = [parse({drawing: {companions: [{character: 'teacher', expression: 'smile', mirror: true}]}}).drawing.companions[0]]; }},
+    {id: 'drawing-library', label: 'Objects from the library', note: "Grandpa at home: the armchair, the window with the bird feeder, a teacup and the dog, each from the drawing library.",
+      apply: (d) => { d.drawing.character = 'grandpa'; d.drawing.characterX = 300; d.drawing.objects = [
+        {object: 'window-feeder', page: 'character page', x: 650, y: 700, size: 1, mirror: false},
+        {object: 'dog', page: 'character page', x: 640, y: 1100, size: 0.9, mirror: false},
+        {object: 'armchair', page: 'other page', x: 400, y: 1100, size: 1, mirror: false},
+        {object: 'teacup', page: 'other page', x: 720, y: 1100, size: 0.8, mirror: false}]; }},
     {id: 'drawing-shaky-hand', label: 'A shaky hand getting steadier', note: "A beginner's shaky lines on the first page, steadier with every page turn, steady by the last (Never Too Late).",
       apply: (d) => { d.drawing.character = 'man'; d.drawing.handwriting = 'Day one.'; d.drawing.shakiness = 1; d.drawing.shakinessAtEnd = 0;
         d.pageMoves.moves = [move({move: 'page change', direction: 'forward', spreads: 1}), move({move: 'page change', direction: 'forward', spreads: 1}), move({move: 'page change', direction: 'forward', spreads: 1})]; }},

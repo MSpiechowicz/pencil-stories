@@ -4,8 +4,9 @@
 import {outsideContent} from '../src/book/contentArea';
 import type {Step} from '../src/book/timeline';
 import {STEPS as TWELVE} from '../src/stories/twelve-notes/story';
+import {STEPS as NEVER} from '../src/stories/never-too-late/story';
 
-const stories: Record<string, Step[]> = {'twelve-notes': TWELVE};
+const stories: Record<string, Step[]> = {'twelve-notes': TWELVE, 'never-too-late': NEVER};
 const only = process.argv[2];
 let bad = 0;
 for (const [name, steps] of Object.entries(stories)) {

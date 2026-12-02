@@ -33,7 +33,8 @@ export const shaky = (items: DrawItem[], amount: number, salt = 0): DrawItem[] =
   return items.map((it) => {
     if (!it.d || it.erase || it.highlight || it.wash || it.scribble) return it;
     try {
-      return {...it, d: round(warpPath(it.d, f, {interpolationThreshold: 12}))};
+      // a clipped item (hatching inside a shape) keeps to its shape: the outline bends the same way
+      return {...it, d: round(warpPath(it.d, f, {interpolationThreshold: 12})), ...(it.clip ? {clip: round(warpPath(it.clip, f, {interpolationThreshold: 12}))} : {})};
     } catch {
       return it;
     }

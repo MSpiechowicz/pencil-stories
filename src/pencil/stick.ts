@@ -42,7 +42,16 @@ export const STICK_POSES = {
   holdHands: mk(N, H, [P(-48, -190), P(-80, -164)], [P(48, -190), P(80, -164)], ...LEGS),
   holdFamily: mk(N, H, [P(-48, -190), P(-80, -164)], [P(46, -172), P(70, -114)], ...LEGS),
   reachUp: mk(N, H, [P(-50, -205), P(-86, -193)], [P(36, -172), P(48, -122)], ...LEGS),
+  // one arm stretched up and out to the side, the hand above head height (reaching a high shelf), the other hanging
+  reachHigh: mk(N, H, [P(-58, -240), P(-96, -276)], [P(36, -172), P(48, -122)], ...LEGS), // as long as the other arm, the elbow out wide so it clears the head and its hair
+  // one arm reaching straight out to the side at shoulder height (taking something off a shelf), the other hanging
+  reachOut: mk(N, H, [P(-60, -224), P(-112, -232)], [P(36, -172), P(48, -122)], ...LEGS),
   hug: mk(N, H, [P(-56, -214), P(-96, -206)], [P(56, -214), P(96, -206)], ...LEGS),
+  // seated at a table (furniture.ts kitchenTable): elbows out, the hands resting on the table top in front
+  atTable: mk(N, P(0, -140), [P(-60, -176), P(-36, -186)], [P(60, -176), P(36, -186)]),
+  // the same seat for a child drawn with small hands (o.hands < 1): arms straight from the shoulders
+  // to the table, so the upper arm never runs past a small hand like an extra finger
+  atTableChild: mk(N, P(0, -140), [P(-20, -204), P(-40, -186)], [P(20, -204), P(40, -186)]),
   atDesk: mk(N, P(0, -140), [P(-52, -176), P(-30, -150)], [P(52, -176), P(30, -150)]),
   walk: mk(P(6, -235), H, [P(-14, -180), P(-30, -134)], [P(24, -182), P(36, -138)], [P(-14, -64), P(-34, -8)], [P(18, -64), P(32, -6)], true),
   carry: mk(P(4, -235), H, [P(30, -190), P(70, -176)], [P(36, -186), P(76, -170)], [P(-14, -64), P(-30, -8)], [P(18, -64), P(30, -6)], true),
@@ -105,6 +114,8 @@ export const stick = (o: {
   solidBuns?: boolean; badge?: boolean; skirt?: boolean; child?: boolean; speed?: number;
   /** a knee-length white medical coat (doctor, dentist), with a red stethoscope */
   coat?: boolean;
+  /** a buttoned cardigan in this colour, under the arms */
+  cardigan?: string;
   /** only the head (face + hair), e.g. for the channel avatar */
   headOnly?: boolean;
   /** size of the hands (mittens) against the figure's own scale; 1 = as always. A child drawn
@@ -173,6 +184,17 @@ export const stick = (o: {
       {d: at(circ(nx + 14, ny + 82, 7)), color: RED, w: 3.5, fill: PAPER},
     );
   }
+  // a buttoned cardigan (its colour), shoulders to just below the hips, open at the neck: under the
+  // arms, so hands on hips or crossed arms stay in front of it (Grandpa, people.ts)
+  if (o.cardigan) {
+    const nx = neck.x, ny = neck.y + 12, hx = hip.x, hy = hip.y + 12;
+    if (pose.side) out.push({d: at(`M${nx - 20} ${ny} L${nx + 20} ${ny} L${hx + 26} ${hy} L${hx - 26} ${hy} Z`), color: c, w: 5, fill: o.cardigan});
+    else out.push(
+      {d: at(`M${nx - 30} ${ny} L${nx - 8} ${ny} L${nx} ${ny + 26} L${nx + 8} ${ny} L${nx + 30} ${ny} L${hx + 36} ${hy} L${hx - 36} ${hy} Z`), color: c, w: 5, fill: o.cardigan},
+      {d: at(`M${nx} ${ny + 26} L${hx} ${hy}`), color: c, w: 3.5},
+      {d: at([0.35, 0.58, 0.81].map((t) => `M${(nx + (hx - nx) * t - 9).toFixed(1)} ${(ny + (hy - ny) * t).toFixed(1)} a4 4 0 1 0 0.1 0`).join(' ')), color: c, w: 3, fill: '#5a4630'},
+    );
+  }
   if (o.skirt) out.push({d: at(`M${neck.x - 12} ${neck.y + 52 * k} L${hip.x - 42 * k} ${hip.y + 26 * k} L${hip.x + 42 * k} ${hip.y + 26 * k} L${neck.x + 12} ${neck.y + 52 * k} Z`), color: c, w: 5, fill: PAPER});
 
   // arms + mitten hands
@@ -187,6 +209,19 @@ export const stick = (o: {
       if (Math.abs(a[2].x - neck.x) < 60) {
         a[1] = P(neck.x + sg * 66, a[1].y);
         a[2] = P(neck.x + sg * 76, a[2].y);
+      }
+    }
+    // in a cardigan the same: out of its shoulder corners (x 30, ny + 12), clear of its sides (36 at the hips)
+    if (o.cardigan && !o.coat && !pose.side) {
+      const sg = a[1].x < neck.x ? -1 : 1;
+      a[0] = P(neck.x + sg * 30, neck.y + 14);
+      if (Math.abs(a[1].x - neck.x) < 44) a[1] = P(neck.x + sg * 46, a[1].y);
+      if (Math.abs(a[2].x - neck.x) < 52) {
+        const raised = a[2].y <= a[1].y; // resting on a table in front, above the elbow
+        a[2] = P(neck.x + sg * 54, a[2].y);
+        // a raised hand pushed out would leave the elbow's corner poking out under it like a second
+        // finger: the arm goes straight from the shoulder to the hand instead
+        if (raised) a[1] = P((a[0].x + a[2].x) / 2, (a[0].y + a[2].y) / 2);
       }
     }
     out.push(line(a));

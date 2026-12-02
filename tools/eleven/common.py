@@ -55,8 +55,14 @@ def find_voice(name):
     return hits[0], voices[hits[0]]
 
 
-def tts(text, voice_id, model="eleven_multilingual_v2", settings=None):
+def tts(text, voice_id, model="eleven_multilingual_v2", settings=None, previous_text=None, next_text=None):
+    """`previous_text` / `next_text`: the plain words of the lines around this one, so the model hears
+    where the line sits (continuity across separately generated lines)."""
     body = {"text": text, "model_id": model}
     if settings:
         body["voice_settings"] = settings
+    if previous_text:
+        body["previous_text"] = previous_text
+    if next_text:
+        body["next_text"] = next_text
     return call("POST", f"/v1/text-to-speech/{voice_id}", body, query="output_format=mp3_44100_128", raw=True)
