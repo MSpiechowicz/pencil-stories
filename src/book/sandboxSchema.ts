@@ -186,6 +186,8 @@ export const drawingSchema = z.object({
   handwritingSize: num(30, 160, 2, 80, 'letter size'),
   handwritingColour: choice(['ink', 'red'], 'ink', 'pencil grey or red'),
   drawingSpeed: num(0.25, 6, 0.25, 1, '1 = the stories\' speed; >1 draws faster'),
+  shakiness: num(0, 1, 0.05, 0, "(new) a shaky hand: every drawn line wanders a little off its course (0 steady, as the stories; 1 a beginner's hand); handwriting stays as it is"),
+  shakinessAtEnd: num(-1, 1, 0.05, -1, '(new) how shaky the last page move draws, the moves between eased from shakiness to it (a hand getting steadier page by page); -1 = the same as shakiness'),
   tool: choice(['pencil', 'brush'], 'pencil', '(new) what draws: the pencil (like the desk\'s) or a fine brush'),
   toolSize: num(0.5, 2, 0.05, 1, '(new) how big the drawing tool is (1: as the films have it)'),
   // the stick figure's own options (stick.ts), over the character's

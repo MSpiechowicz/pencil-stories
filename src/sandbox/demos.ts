@@ -219,6 +219,9 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
       apply: (d) => { d.drawing.character = 'none'; d.drawing.handwriting = 'Day one. Again.'; d.drawing.handwritingSize = 110; }},
     {id: 'drawing-mother-daughter', label: 'Mother and daughter', note: 'The woman with her daughter beside her, from Missing Piece.',
       apply: (d) => { d.drawing.character = 'woman'; d.drawing.companions = [parse({drawing: {companions: [{character: 'daughter'}]}}).drawing.companions[0]]; }},
+    {id: 'drawing-shaky-hand', label: 'A shaky hand getting steadier', note: "A beginner's shaky lines on the first page, steadier with every page turn, steady by the last (Never Too Late).",
+      apply: (d) => { d.drawing.character = 'man'; d.drawing.handwriting = 'Day one.'; d.drawing.shakiness = 1; d.drawing.shakinessAtEnd = 0;
+        d.pageMoves.moves = [move({move: 'page change', direction: 'forward', spreads: 1}), move({move: 'page change', direction: 'forward', spreads: 1}), move({move: 'page change', direction: 'forward', spreads: 1})]; }},
   ],
 };
 

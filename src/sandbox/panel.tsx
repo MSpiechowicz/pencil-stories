@@ -76,7 +76,7 @@ export const SECTIONS: {id: SecId; label: string; icon: string; always?: boolean
 /** long sections in named groups (a key not listed lands in "Other", so nothing is lost); a group
  *  named after its section is drawn without a card, first */
 const GROUPS: Partial<Record<SecId, [string, string[]][]>> = {
-  drawing: [['Character', ['character', 'expression', 'pose', 'child', 'size', 'mirror', 'headOnly', 'inkColour', 'lineWeight', 'drawingSpeed']],
+  drawing: [['Character', ['character', 'expression', 'pose', 'child', 'size', 'mirror', 'headOnly', 'inkColour', 'lineWeight', 'drawingSpeed']], ['Hand', ['shakiness', 'shakinessAtEnd']],
     ['Look & clothes', ['hair', 'glasses', 'tie', 'tieColour', 'coat', 'skirt', 'staffBadge']],
     ['Placement', ['characterPage', 'characterX', 'characterY', 'rightPageFirst']],
     ['Handwriting', ['handwriting', 'handwritingSize', 'handwritingColour', 'handwritingWeight', 'handwritingTilt', 'handwritingX', 'handwritingY', 'handwritingCentred', 'moreLines']],
@@ -152,7 +152,7 @@ const Choice: React.FC<ChoiceProps> = ({path, opts, cur, style, p, pick}) => {
 /** names that read better than the setting's own (and never repeat their section's name) */
 const LABELS: Record<string, string> = {
   'desk.desk': 'Type', 'desk.top': 'Material', 'desk.top.texture': 'Material', 'desk.badgePhoto': 'Badge photo', 'desk.tallObjects': 'Objects', 'desk.sketchSmudges': 'Smudges', 'desk.sketchCreased': 'Creases', 'mainObject.kind': 'Kind', 'camera.mode': 'Mode', 'light.light': 'Mood light',
-  'desk.objects.layout': 'Layout', 'drawing.drawingSpeed': 'Speed',
+  'desk.objects.layout': 'Layout', 'drawing.drawingSpeed': 'Speed', 'drawing.shakiness': 'Shakiness', 'drawing.shakinessAtEnd': 'At the last move',
   // never the name of the group they sit in
   'drawing.character': 'Who', 'drawing.handwriting': 'Text', 'drawing.tool': 'Kind', 'drawing.toolSize': 'Size',
 };

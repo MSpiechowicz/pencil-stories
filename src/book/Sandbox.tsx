@@ -5,6 +5,7 @@
 // The test film: the first page is drawn (the chosen character, the line of handwriting, then the
 // pencil tricks), then each page move plays in order and lands on a page that is drawn again.
 // No narration, no music.
+import {shaky} from '../pencil/shaky';
 import React from 'react';
 import {getBoundingBox} from '@remotion/paths';
 import type {CalculateMetadataFunction} from 'remotion';
@@ -544,6 +545,14 @@ export const sandboxFilm = (input: unknown): BookFilm => {
       step.light = {...lookOf(c), moodFade: c.fadeFrames, moodLead: c.leadFrames};
     }
   }
+  // a shaky hand: each step's drawings redrawn as unsteady as its place between the first page and
+  // the last move asks (shaky.ts; the same wobble every frame, handwriting left as it is)
+  const sh0 = p.drawing.shakiness, sh1 = p.drawing.shakinessAtEnd < 0 ? sh0 : p.drawing.shakinessAtEnd;
+  if (sh0 > 0 || sh1 > 0) steps.forEach((st, i) => {
+    const k = steps.length > 1 ? i / (steps.length - 1) : 0, a = sh0 + (sh1 - sh0) * k;
+    if (st.left) st.left = shaky(st.left, a, i);
+    if (st.right) st.right = shaky(st.right, a, i);
+  });
   const {S, steps: used} = safeSchedule(steps, obj.surface);
   return {
     S, spreads: Math.max(...used.map((s) => s.spread)) + 1, outro: p.pageMoves.endFrames, total: S.end + p.pageMoves.endFrames,
