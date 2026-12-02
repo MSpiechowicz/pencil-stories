@@ -5,6 +5,7 @@
     npm run publish -- <story> --set-thumbnail --go     (after verifying the channel: youtube.com/verify)
     npm run publish -- <story> --status                 (YouTube's processing status of the uploads)
     npm run publish -- <story> --playlist [--go]        (add already uploaded videos to their playlists)
+    npm run publish -- <story> --captions [--go]        (add subtitle tracks to already uploaded videos)
 
 Without --go nothing is uploaded: it checks every file and credential and prints exactly what
 would be posted (a dry run). Without platform flags, all three are selected.
@@ -24,7 +25,13 @@ Every YouTube upload is sent with notifications off (no subscriptions-feed post)
 containing altered or synthetic media (Studio's "AI use: No"; set "ai": true in a youtube/shorts
 section of publish.json to declare it), as having no paid promotion ("paid": true to declare one), and added to its public playlist: the 16:9 film to
 "Stories", the Short to "Shorts". A playlist that does not exist yet is created (public). Playlists
-need the full "youtube" scope: a token signed in with fewer scopes is asked to sign in again.
+need the full "youtube" scope and subtitle tracks "youtube.force-ssl": a token signed in with fewer
+scopes is asked to sign in again.
+
+Subtitles: every out/<story>/subtitles/<youtube|shorts>.<lang>.srt (made by
+scripts/export-subtitles.ts) is added to that YouTube video as a subtitle track after its upload,
+or with --captions for videos already online (a language the video already has is left alone).
+Instagram has no API for subtitle tracks, so Reels get none.
 
 Instagram: INSTAGRAM_USER_ID and INSTAGRAM_ACCESS_TOKEN in .env. Instagram fetches the video from a
 public URL, so the Reel and its cover are first uploaded to Cloudflare R2 (R2_* in .env); the video
@@ -46,7 +53,8 @@ import r2_upload  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SECRETS = ROOT / "secrets"
 # "youtube" covers uploading, reading and managing playlists
-YT_SCOPES = ["https://www.googleapis.com/auth/youtube"]
+# "youtube.force-ssl" is what captions (subtitle tracks) need, on top of "youtube"
+YT_SCOPES = ["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"]
 # which public playlist each kind of upload goes into
 PLAYLISTS = {"youtube": ("Stories", "Short illustrated stories, drawn in pencil."),
              "shorts": ("Shorts", "The stories as Shorts.")}
@@ -91,7 +99,7 @@ def youtube_client():
         if set(YT_SCOPES) <= granted:
             creds = Credentials.from_authorized_user_file(str(token), YT_SCOPES)
         else:
-            print("The saved YouTube sign-in lacks the permission to manage playlists; signing in again.")
+            print("The saved YouTube sign-in lacks a permission it needs (playlists, subtitles); signing in again.")
     if creds and creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
@@ -185,6 +193,39 @@ def add_to_playlist(yt, kind, vid, go):
         "snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
     print(f"  added to the playlist \"{title}\"")
     return pid
+
+
+CAPTION_NAMES = {"en": "English", "pl": "Polski", "de": "Deutsch", "es": "Español", "fr": "Français"}
+
+
+def subtitle_files(story, kind):
+    """The subtitle tracks made for this video: {language: path} (out/<story>/subtitles/<kind>.<lang>.srt)."""
+    d = ROOT / "out" / story / "subtitles"
+    return {f.name.split(".")[1]: f for f in sorted(d.glob(f"{kind}.*.srt"))} if d.exists() else {}
+
+
+def add_captions(yt, story, kind, vid, go):
+    """Add every subtitle track made for this video that it does not have yet (captions.insert);
+    returns the languages added (or that would be added in a dry run)."""
+    from googleapiclient.http import MediaFileUpload
+    files = subtitle_files(story, kind)
+    if not files:
+        print(f"  no subtitles in out/{story}/subtitles/ for {kind}")
+        return []
+    # YouTube's own automatic captions (trackKind "asr") do not count: ours are exact and go next to them
+    have = {c["snippet"]["language"] for c in yt.captions().list(part="snippet", videoId=vid).execute().get("items", [])
+            if c["snippet"].get("trackKind") != "asr"}
+    added = []
+    for lang, f in files.items():
+        if lang in have:
+            print(f"  {lang}: already on the video, left alone")
+            continue
+        if go:
+            yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": lang, "name": CAPTION_NAMES.get(lang, lang), "isDraft": False}},
+                                 media_body=MediaFileUpload(str(f), mimetype="application/octet-stream")).execute()
+        print(f"  {lang}: {'added' if go else 'would add'} {f.relative_to(ROOT)}")
+        added.append(lang)
+    return added
 
 
 def youtube_status(yt, ids):
@@ -330,6 +371,8 @@ def main():
                     help="only (re)set the custom thumbnail of the already uploaded YouTube video")
     ap.add_argument("--playlist", action="store_true",
                     help="only add this story's already uploaded YouTube videos to their playlists")
+    ap.add_argument("--captions", action="store_true",
+                    help="only add this story's subtitle tracks to its already uploaded YouTube videos")
     ap.add_argument("--status", action="store_true",
                     help="only show YouTube's processing status of this story's uploaded videos (read-only)")
     a = ap.parse_args()
@@ -352,6 +395,19 @@ def main():
         for t, vid in posted.items():
             s = found.get(vid)
             print(f"[{t}] https://youtu.be/{vid}: {describe_status(s) if s else 'not found (deleted?)'}")
+        return
+    if a.captions:
+        posted = {t: log[t]["id"] for t in ("youtube", "shorts") if t in targets and log.get(t, {}).get("id")}
+        if not posted:
+            raise SystemExit("no uploaded YouTube videos in the log for this story")
+        print(f"{'ADDING' if a.go else 'DRY RUN (add --go to add them)'}: {a.story} -> subtitle tracks\n")
+        yt = youtube_client()
+        for t, vid in posted.items():
+            print(f"[{t}] https://youtu.be/{vid}")
+            langs = add_captions(yt, a.story, t, vid, a.go)
+            if a.go and langs:
+                log[t]["captions"] = sorted(set(log[t].get("captions", [])) | set(langs))
+                save_log(a.story, log)
         return
     if a.playlist:
         posted = {t: log[t]["id"] for t in ("youtube", "shorts") if t in targets and log.get(t, {}).get("id")}
@@ -403,6 +459,8 @@ def main():
         if t != "instagram":
             how += f", playlist \"{PLAYLISTS[t][0]}\", no subscriber notification, AI use: {'yes' if meta.get('ai') else 'no'}, paid promotion: {'yes' if meta.get('paid') else 'no'}"
         print(f"[{t}] {f.relative_to(ROOT)} ({f.stat().st_size / 1e6:.1f} MB) -> {who}, {how}")
+        if t != "instagram" and subtitle_files(a.story, t):
+            print(f"    subtitles: {', '.join(subtitle_files(a.story, t))}")
         print("    " + words.replace("\n", "\n    ") + "\n")
         plan.append(t)
     yt_plan = [t for t in plan if t != "instagram"]
@@ -424,6 +482,10 @@ def main():
                 res["playlist"] = add_to_playlist(yt, t, res["id"], True)
             except Exception as e:
                 print(f"  NOT added to the playlist ({str(e)[:160]}); run again with --playlist --go")
+            try:  # likewise: --captions adds them later
+                res["captions"] = add_captions(yt, a.story, t, res["id"], True)
+            except Exception as e:
+                print(f"  subtitles NOT added ({str(e)[:160]}); run again with --captions --go")
         res["posted"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         log[t] = res
         save_log(a.story, log)
