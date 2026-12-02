@@ -1,0 +1,259 @@
+[
+ {
+  "id": "hook",
+  "mark": "open",
+  "text": "At seventy-one, he picked up a pencil for the first time.",
+  "gap": 0.6
+ },
+ {
+  "id": "hook2",
+  "mark": "hook2",
+  "text": "His first line shook.",
+  "gap": 2.0
+ },
+ {
+  "id": "house",
+  "mark": "house",
+  "text": "The house was quiet now.",
+  "gap": 0.6
+ },
+ {
+  "id": "cups",
+  "mark": "cups",
+  "text": "Two cups in the cupboard. He only used one.",
+  "gap": 1.2
+ },
+ {
+  "id": "chair",
+  "mark": "chair",
+  "text": "Her chair stayed by the window. He never moved it.",
+  "gap": 1.0
+ },
+ {
+  "id": "days",
+  "mark": "days",
+  "text": "Tea. Newspaper. Television. The same day, again and again.",
+  "gap": 1.4
+ },
+ {
+  "id": "visit",
+  "mark": "visit",
+  "text": "On Sundays, his granddaughter came. Seven years old, and never quiet.",
+  "gap": 0.6
+ },
+ {
+  "id": "gift",
+  "mark": "gift",
+  "text": "She left him a sketchbook. \"Draw something, Grandpa. Anything.\"",
+  "gap": 1.0
+ },
+ {
+  "id": "laugh",
+  "mark": "laugh",
+  "text": "He laughed. He hadn't drawn since school.",
+  "gap": 0.6
+ },
+ {
+  "id": "shelf",
+  "mark": "shelf",
+  "text": "The sketchbook sat on the table for a week.",
+  "gap": 1.2
+ },
+ {
+  "id": "cup",
+  "mark": "cup",
+  "text": "One evening, he drew the cup in front of him.",
+  "gap": 0.6
+ },
+ {
+  "id": "cup2",
+  "mark": "cup2",
+  "text": "It looked like it was melting.",
+  "gap": 1.0
+ },
+ {
+  "id": "hands",
+  "mark": "hands",
+  "text": "His hands weren't steady anymore. Every line wandered.",
+  "gap": 0.8
+ },
+ {
+  "id": "fridge",
+  "mark": "fridge",
+  "text": "On the fridge hung her drawings. Bright, sure, fearless.",
+  "gap": 0.4
+ },
+ {
+  "id": "fridge2",
+  "mark": "fridge2",
+  "text": "A seven-year-old drew better than he did.",
+  "gap": 1.0
+ },
+ {
+  "id": "hide",
+  "mark": "hide",
+  "text": "When she came on Sunday, he closed the sketchbook before she could look.",
+  "gap": 1.0
+ },
+ {
+  "id": "voice",
+  "mark": "voice",
+  "text": "And a voice in his head said: too old. Too late.",
+  "gap": 1.4
+ },
+ {
+  "id": "dust",
+  "mark": "dust",
+  "text": "The sketchbook went back on the shelf.",
+  "gap": 0.8
+ },
+ {
+  "id": "weeks",
+  "mark": "weeks",
+  "text": "One week. Two. Dust on the cover.",
+  "gap": 2.0
+ },
+ {
+  "id": "found",
+  "mark": "found",
+  "text": "One Sunday, she found it.",
+  "gap": 0.6
+ },
+ {
+  "id": "look",
+  "mark": "look",
+  "text": "She opened it to the melting cup. He waited for her to laugh.",
+  "gap": 1.0
+ },
+ {
+  "id": "same",
+  "mark": "same",
+  "text": "\"Mine looked like that too,\" she said. \"Then I drew every day.\"",
+  "gap": 1.2
+ },
+ {
+  "id": "every",
+  "mark": "every",
+  "text": "Every day. He thought about that all evening.",
+  "gap": 1.2
+ },
+ {
+  "id": "plan",
+  "mark": "plan",
+  "text": "So he made a rule. Five minutes, with his morning tea.",
+  "gap": 0.8
+ },
+ {
+  "id": "cup3",
+  "mark": "cup3",
+  "text": "Day one: the cup again. A little less melting.",
+  "gap": 0.8
+ },
+ {
+  "id": "window",
+  "mark": "window",
+  "text": "Day ten: the window. The bird feeder. A sparrow that wouldn't sit still.",
+  "gap": 0.8
+ },
+ {
+  "id": "chair2",
+  "mark": "chair2",
+  "text": "Day twenty: her chair. He drew it slowly.",
+  "gap": 1.2
+ },
+ {
+  "id": "steady",
+  "mark": "steady",
+  "text": "His hands still shook. But the lines had stopped wandering.",
+  "gap": 1.4
+ },
+ {
+  "id": "lessons",
+  "mark": "lessons",
+  "text": "And the pencil taught him things.",
+  "gap": 0.6
+ },
+ {
+  "id": "l1",
+  "mark": "l1",
+  "text": "Draw what's in front of you.",
+  "gap": 0.6
+ },
+ {
+  "id": "l2",
+  "mark": "l2",
+  "text": "Don't erase everything. Some wobbles are part of it.",
+  "gap": 0.6
+ },
+ {
+  "id": "l3",
+  "mark": "l3",
+  "text": "And come back tomorrow, even after a bad day.",
+  "gap": 1.2
+ },
+ {
+  "id": "walk",
+  "mark": "walk",
+  "text": "He started taking the sketchbook on walks. The park. The bakery. The old bridge.",
+  "gap": 0.6
+ },
+ {
+  "id": "neighbor",
+  "mark": "neighbor",
+  "text": "A neighbor asked to see. Then asked him to draw her dog.",
+  "gap": 0.8
+ },
+ {
+  "id": "sunday",
+  "mark": "sunday",
+  "text": "On Sundays, they drew side by side.",
+  "gap": 1.2
+ },
+ {
+  "id": "birthday",
+  "mark": "birthday",
+  "text": "For her birthday, he gave her a drawing.",
+  "gap": 0.6
+ },
+ {
+  "id": "birthday2",
+  "mark": "birthday2",
+  "text": "The two of them, at the kitchen table. Every line steady.",
+  "gap": 0.6
+ },
+ {
+  "id": "fridge3",
+  "mark": "fridge3",
+  "text": "It hangs on her fridge now.",
+  "gap": 1.6
+ },
+ {
+  "id": "reveal",
+  "mark": "reveal",
+  "text": "Every line you just saw...",
+  "gap": 0.4
+ },
+ {
+  "id": "reveal2",
+  "mark": "reveal2",
+  "text": "he drew himself.",
+  "gap": 0.8
+ },
+ {
+  "id": "firstline",
+  "mark": "firstline",
+  "text": "Even the first one. The one that shook.",
+  "gap": 1.6
+ },
+ {
+  "id": "close",
+  "mark": "close",
+  "text": "It's never too late to begin.",
+  "gap": 1.0
+ },
+ {
+  "id": "keep",
+  "mark": "keep",
+  "text": "Keep going."
+ }
+]
