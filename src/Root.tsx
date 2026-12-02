@@ -13,10 +13,12 @@ import {SURFACE_LAB_TOTAL, SurfaceLab} from './book/SurfaceLab';
 import {DAY_ONE, DAY_ONE_KOKORO, DAY_ONE_SHORT, DAY_ONE_SHORT_KOKORO, DAY_ONE_YOUTUBE} from './stories/day-one/film';
 import {MirrorLab} from './stories/day-one/MirrorLab';
 import {MISSING_PIECE, MISSING_PIECE_KOKORO, MISSING_PIECE_SHORT, MISSING_PIECE_SHORT_KOKORO, MISSING_PIECE_YOUTUBE} from './stories/missing-piece/film';
+import {TWELVE_NOTES, TWELVE_NOTES_KOKORO, TWELVE_NOTES_SHORT, TWELVE_NOTES_SHORT_KOKORO, TWELVE_NOTES_YOUTUBE} from './stories/twelve-notes/film';
 import {NOTE_LAB, NoteLab} from './pencil/NoteLab';
 import {BOOK_LAB_TRICKS, BOOK_LAB_TRICKS_LOCKED, BOOK_LAB_TRICKS_TALL} from './pencil/TricksLab';
 import {MissingPieceCover, MissingPieceThumb} from './stories/missing-piece/ReleaseArt';
 import {DayOneCover, DayOneThumb} from './stories/day-one/ReleaseArt';
+import {TwelveNotesCover, TwelveNotesThumb} from './stories/twelve-notes/ReleaseArt';
 import {Sandbox, SandboxTall, sandboxMetadata} from './book/Sandbox';
 import {SANDBOX_DEFAULTS, sandboxSchema} from './book/sandboxSchema';
 
@@ -67,6 +69,21 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="DayOneShortsLiam" component={Book}
       defaultProps={{film: DAY_ONE_SHORT, layout: 'tall' as const, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
       width={1440} height={2560} fps={30} durationInFrames={DAY_ONE_SHORT.total} />
+    <Composition id="TwelveNotesWide" component={Book}
+      defaultProps={{film: TWELVE_NOTES, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={TWELVE_NOTES.total} />
+    <Composition id="TwelveNotesKokoro" component={Book}
+      defaultProps={{film: TWELVE_NOTES_KOKORO, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={TWELVE_NOTES_KOKORO.total} />
+    <Composition id="TwelveNotesYouTube" component={Book}
+      defaultProps={{film: TWELVE_NOTES_YOUTUBE, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={TWELVE_NOTES_YOUTUBE.total} />
+    <Composition id="TwelveNotesShortsKokoro" component={Book}
+      defaultProps={{film: TWELVE_NOTES_SHORT_KOKORO, layout: 'tall' as const, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={1440} height={2560} fps={30} durationInFrames={TWELVE_NOTES_SHORT_KOKORO.total} />
+    <Composition id="TwelveNotesShortsBianca" component={Book}
+      defaultProps={{film: TWELVE_NOTES_SHORT, layout: 'tall' as const, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={1440} height={2560} fps={30} durationInFrames={TWELVE_NOTES_SHORT.total} />
     <Still id="DayOneMirrorLab" component={MirrorLab} width={2400} height={640} />
     <Composition id="BookLab" component={Book} defaultProps={{film: BOOK_LAB}}
       width={2560} height={1440} fps={30} durationInFrames={BOOK_LAB.total} />
@@ -99,6 +116,8 @@ export const RemotionRoot: React.FC = () => (
     <Still id="DayOneCover" component={DayOneCover} width={1080} height={1920} />
     <Still id="MissingPieceThumb" component={MissingPieceThumb} width={1280} height={720} />
     <Still id="MissingPieceCover" component={MissingPieceCover} width={1080} height={1920} />
+    <Still id="TwelveNotesThumb" component={TwelveNotesThumb} width={1280} height={720} />
+    <Still id="TwelveNotesCover" component={TwelveNotesCover} width={1080} height={1920} />
     <Still id="NoteLab" component={NoteLab} width={NOTE_LAB.w} height={NOTE_LAB.h} />
     <Still id="CoverVertical" component={CoverVertical} defaultProps={{hook: LONG.hook}} width={1080} height={1920} />
     <Still id="BrandAvatarFace" component={AvatarFace} width={800} height={800} />

@@ -1,0 +1,391 @@
+[
+ {
+  "id": "hook",
+  "mark": "open",
+  "text": "Her first song had twelve notes."
+ },
+ {
+  "id": "hook2",
+  "mark": "hook2",
+  "text": "She got five of them right.",
+  "gap": 2.0
+ },
+ {
+  "id": "piano",
+  "mark": "piano",
+  "text": "The piano came from Grandma's house. Old, a little out of tune... and hers now.",
+  "gap": 0.8
+ },
+ {
+  "id": "piano2",
+  "mark": "piano2",
+  "text": "Her hands were small...",
+  "gap": 0.4
+ },
+ {
+  "id": "piano2b",
+  "mark": "dream",
+  "text": "Her dreams were not.",
+  "gap": 1.4
+ },
+ {
+  "id": "teacher",
+  "mark": "teacher",
+  "text": "Every Tuesday, her teacher came.",
+  "gap": 0.6
+ },
+ {
+  "id": "record",
+  "mark": "record",
+  "text": "At the first lesson, she pressed record on her phone. \"So we remember where we started.\"",
+  "gap": 1.0
+ },
+ {
+  "id": "notebook",
+  "mark": "notebook",
+  "text": "Then a small notebook. Fifteen minutes a day. One star for each.",
+  "gap": 1.2
+ },
+ {
+  "id": "hands",
+  "mark": "hands",
+  "text": "The right hand knew the song.",
+  "gap": 0.4
+ },
+ {
+  "id": "hands2",
+  "mark": "hands2",
+  "text": "The left hand had other plans.",
+  "gap": 0.8
+ },
+ {
+  "id": "brother",
+  "mark": "brother",
+  "text": "Her little brother covered his ears. \"It sounds like a cat on the keys!\"",
+  "gap": 0.8
+ },
+ {
+  "id": "mom",
+  "mark": "mom",
+  "text": "Mom said, \"It's lovely, sweetheart.\"",
+  "gap": 0.4
+ },
+ {
+  "id": "mom2",
+  "mark": "mom2",
+  "text": "She knew it wasn't.",
+  "gap": 1.2
+ },
+ {
+  "id": "week1",
+  "mark": "week1",
+  "text": "Still... she sat down every day. One star. Two. Seven.",
+  "gap": 0.6
+ },
+ {
+  "id": "better",
+  "mark": "better",
+  "text": "By Tuesday, eight notes out of twelve.",
+  "gap": 1.6
+ },
+ {
+  "id": "tests",
+  "mark": "tests",
+  "text": "Then came test week. Math on Monday. History on Wednesday. Grammar on Friday.",
+  "gap": 0.6
+ },
+ {
+  "id": "tests2",
+  "mark": "tests2",
+  "text": "The piano waited under a pile of textbooks.",
+  "gap": 0.6
+ },
+ {
+  "id": "nostars",
+  "mark": "nostars",
+  "text": "Five empty days in the notebook.",
+  "gap": 1.2
+ },
+ {
+  "id": "lesson2",
+  "mark": "lesson2",
+  "text": "On Tuesday, her fingers stumbled on notes they knew last week.",
+  "gap": 0.6
+ },
+ {
+  "id": "lesson2b",
+  "mark": "lesson2b",
+  "text": "\"Did you practice?\" her teacher asked.",
+  "gap": 0.6
+ },
+ {
+  "id": "lesson2c",
+  "mark": "lesson2c",
+  "text": "She shook her head.",
+  "gap": 1.6
+ },
+ {
+  "id": "flu",
+  "mark": "flu",
+  "text": "Then the flu. Fever, tea, a whole week in bed.",
+  "gap": 0.6
+ },
+ {
+  "id": "flu2",
+  "mark": "flu2",
+  "text": "She could hear the piano from her room. She couldn't reach it.",
+  "gap": 0.6
+ },
+ {
+  "id": "flu3",
+  "mark": "flu3",
+  "text": "Seven more empty days.",
+  "gap": 0.8
+ },
+ {
+  "id": "back",
+  "mark": "back",
+  "text": "When she came back, it felt like starting over.",
+  "gap": 1.4
+ },
+ {
+  "id": "compare",
+  "mark": "compare",
+  "text": "At school, a girl her age played a whole song for the class. No mistakes.",
+  "gap": 0.6
+ },
+ {
+  "id": "compare2",
+  "mark": "compare2",
+  "text": "And a voice in her head said: some people are just born for this. Not you.",
+  "gap": 2.0
+ },
+ {
+  "id": "recital",
+  "mark": "recital",
+  "text": "Then her teacher said the word: recital. In six weeks. On a real stage.",
+  "gap": 1.0
+ },
+ {
+  "id": "rehearsal",
+  "mark": "rehearsal",
+  "text": "At the rehearsal, she lost her place. Once. Twice. She stopped.",
+  "gap": 0.6
+ },
+ {
+  "id": "laugh",
+  "mark": "laugh",
+  "text": "Someone in the back giggled.",
+  "gap": 1.4
+ },
+ {
+  "id": "lid",
+  "mark": "lid",
+  "text": "That night, she closed the lid.",
+  "gap": 1.0
+ },
+ {
+  "id": "quit",
+  "mark": "quit",
+  "text": "\"I'm just not good at this. I want to quit.\"",
+  "gap": 3.0
+ },
+ {
+  "id": "parents",
+  "mark": "parents",
+  "text": "Mom sat on the edge of her bed. Dad stood in the door. Nobody said \"you have to.\"",
+  "gap": 2.2
+ },
+ {
+  "id": "done",
+  "mark": "done",
+  "text": "On Tuesday, she told her teacher she was done.",
+  "gap": 0.6
+ },
+ {
+  "id": "phone",
+  "mark": "phone",
+  "text": "Her teacher didn't argue. She just took out her phone.",
+  "gap": 0.6
+ },
+ {
+  "id": "play1",
+  "mark": "play1",
+  "text": "And played the very first recording.",
+  "gap": 1.0
+ },
+ {
+  "id": "play1b",
+  "mark": "play1b",
+  "text": "Twelve notes. Five right. A long silence between each one.",
+  "gap": 1.4
+ },
+ {
+  "id": "now",
+  "mark": "now",
+  "text": "\"Now play it for me. Just this one.\"",
+  "gap": 1.0
+ },
+ {
+  "id": "now2",
+  "mark": "now2",
+  "text": "She played. Twelve notes... Twelve right.",
+  "gap": 2.0
+ },
+ {
+  "id": "now3",
+  "mark": "now3",
+  "text": "She hadn't even noticed.",
+  "gap": 1.6
+ },
+ {
+  "id": "notebook2",
+  "mark": "notebook2",
+  "text": "Then her teacher opened the notebook. Stars... and empty days.",
+  "gap": 0.8
+ },
+ {
+  "id": "gaps",
+  "mark": "gaps",
+  "text": "\"The empty days didn't erase the stars,\" she said. \"Your hands kept them.\"",
+  "gap": 1.2
+ },
+ {
+  "id": "begin",
+  "mark": "begin",
+  "text": "She wasn't bad at piano. She was just at the beginning.",
+  "gap": 2.4
+ },
+ {
+  "id": "lessons",
+  "mark": "lessons",
+  "text": "And every hard week had taught her something.",
+  "gap": 0.8
+ },
+ {
+  "id": "l1",
+  "mark": "l1",
+  "text": "Test week taught her: ten minutes is better than none.",
+  "gap": 0.6
+ },
+ {
+  "id": "l2",
+  "mark": "l2",
+  "text": "The flu taught her: hands remember more than you think.",
+  "gap": 0.6
+ },
+ {
+  "id": "l3",
+  "mark": "l3",
+  "text": "The rehearsal taught her: when you miss a note... keep playing.",
+  "gap": 2.0
+ },
+ {
+  "id": "plan",
+  "mark": "plan",
+  "text": "So she made a plan. Ten minutes before school, every morning.",
+  "gap": 0.6
+ },
+ {
+  "id": "dad",
+  "mark": "dad",
+  "text": "Dad set the alarm with her.",
+  "gap": 0.6
+ },
+ {
+  "id": "brother2",
+  "mark": "brother2",
+  "text": "Her brother stopped covering his ears. Then started asking for his favorite.",
+  "gap": 0.6
+ },
+ {
+  "id": "grandma",
+  "mark": "grandma",
+  "text": "On Sundays, she played for Grandma over the phone.",
+  "gap": 0.8
+ },
+ {
+  "id": "weeks",
+  "mark": "weeks",
+  "text": "Week one. Week two. Week three. Week four.",
+  "gap": 1.6
+ },
+ {
+  "id": "stage",
+  "mark": "stage",
+  "text": "Then the night of the recital. The lights. A hundred chairs.",
+  "gap": 0.6
+ },
+ {
+  "id": "front",
+  "mark": "front",
+  "text": "Her family, in the front row. Her teacher, by the curtain.",
+  "gap": 0.8
+ },
+ {
+  "id": "breath",
+  "mark": "breath",
+  "text": "She took a breath. And began.",
+  "gap": 1.6
+ },
+ {
+  "id": "miss",
+  "mark": "miss",
+  "text": "In the middle... one wrong note.",
+  "gap": 0.8
+ },
+ {
+  "id": "miss2",
+  "mark": "miss2",
+  "text": "She didn't stop. She kept playing.",
+  "gap": 1.4
+ },
+ {
+  "id": "last",
+  "mark": "last",
+  "text": "The last note rang out.",
+  "gap": 2.0
+ },
+ {
+  "id": "clap",
+  "mark": "clap",
+  "text": "Her brother clapped the loudest.",
+  "gap": 1.0
+ },
+ {
+  "id": "record2",
+  "mark": "record2",
+  "text": "Her teacher had recorded every note. \"So we remember where we are.\"",
+  "gap": 1.6
+ },
+ {
+  "id": "perfect",
+  "mark": "perfect",
+  "text": "It wasn't perfect.",
+  "gap": 0.6
+ },
+ {
+  "id": "hers",
+  "mark": "hers",
+  "text": "It was hers.",
+  "gap": 2.6
+ },
+ {
+  "id": "you",
+  "mark": "you",
+  "text": "If you're just starting, and it sounds nothing like you hoped...",
+  "gap": 0.6
+ },
+ {
+  "id": "you2",
+  "mark": "you2",
+  "text": "Every beautiful song starts with wrong notes.",
+  "gap": 2.4
+ },
+ {
+  "id": "keep",
+  "mark": "keep",
+  "text": "Keep going.",
+  "speed": 0.85
+ }
+]

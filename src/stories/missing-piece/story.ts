@@ -291,7 +291,8 @@ const towels = (x: number, y: number, neat: boolean, s = 1): DrawItem[] =>
   });
 
 /** Alarm clock: face with hands, two bells and little feet. */
-const alarm = (x: number, y: number, s: number, h: number, m: number): DrawItem[] => {
+/** shared with Twelve Notes */
+export const alarm = (x: number, y: number, s: number, h: number, m: number): DrawItem[] => {
   const R = 44;
   const at = {x, y, s};
   // a point on a circle of radius r at clock angle a (degrees, 0 = 12 o'clock)

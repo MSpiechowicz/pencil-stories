@@ -1,0 +1,391 @@
+[
+ {
+  "id": "hook",
+  "mark": "open",
+  "text": "[serious] [quiet, drawing the listener in] Her first song had twelve notes."
+ },
+ {
+  "id": "hook2",
+  "mark": "hook2",
+  "text": "[quietly] [a small, honest admission] She got five of them right.",
+  "gap": 2.0
+ },
+ {
+  "id": "piano",
+  "mark": "piano",
+  "text": "[warmly] [lifting gently after the quiet start] The piano came from Grandma's house. Old, a little out of tune... [tenderly] and hers now.",
+  "gap": 0.8
+ },
+ {
+  "id": "piano2",
+  "mark": "piano2",
+  "text": "[hopeful] [soft, setting up a contrast] Her hands were small...",
+  "gap": 0.4
+ },
+ {
+  "id": "piano2b",
+  "mark": "dream",
+  "text": "[with quiet determination] [finishing the same thought, a little stronger] Her dreams were not.",
+  "gap": 1.4
+ },
+ {
+  "id": "teacher",
+  "mark": "teacher",
+  "text": "[warmly] [light, a new chapter] Every Tuesday, her teacher came.",
+  "gap": 0.6
+ },
+ {
+  "id": "record",
+  "mark": "record",
+  "text": "[gently] [warm, remembering] At the first lesson, she pressed record on her phone. [softly] \"So we remember where we started.\"",
+  "gap": 1.0
+ },
+ {
+  "id": "notebook",
+  "mark": "notebook",
+  "text": "[brisk] [light, matter-of-fact] Then a small notebook. Fifteen minutes a day. One star for each.",
+  "gap": 1.2
+ },
+ {
+  "id": "hands",
+  "mark": "hands",
+  "text": "[frustrated] [light, almost amused] The right hand knew the song.",
+  "gap": 0.4
+ },
+ {
+  "id": "hands2",
+  "mark": "hands2",
+  "text": "[frustrated] [same breath, a little exasperated] The left hand had other plans.",
+  "gap": 0.8
+ },
+ {
+  "id": "brother",
+  "mark": "brother",
+  "text": "[teasing] [playful, a child's voice in the quote] Her little brother covered his ears. \"It sounds like a cat on the keys!\"",
+  "gap": 0.8
+ },
+ {
+  "id": "mom",
+  "mark": "mom",
+  "text": "[kindly] [soft, a mother's white lie] Mom said, \"It's lovely, sweetheart.\"",
+  "gap": 0.4
+ },
+ {
+  "id": "mom2",
+  "mark": "mom2",
+  "text": "[flatly] [quiet, a small sting] She knew it wasn't.",
+  "gap": 1.2
+ },
+ {
+  "id": "week1",
+  "mark": "week1",
+  "text": "[determined] [picking up, steady] Still... she sat down every day. One star. Two. [growing confidence] Seven.",
+  "gap": 0.6
+ },
+ {
+  "id": "better",
+  "mark": "better",
+  "text": "[hopeful] [quietly proud] By Tuesday, eight notes out of twelve.",
+  "gap": 1.6
+ },
+ {
+  "id": "tests",
+  "mark": "tests",
+  "text": "[tense] [faster, the week closing in] Then came test week. Math on Monday. History on Wednesday. Grammar on Friday.",
+  "gap": 0.6
+ },
+ {
+  "id": "tests2",
+  "mark": "tests2",
+  "text": "[tired] [slowing down] The piano waited under a pile of textbooks.",
+  "gap": 0.6
+ },
+ {
+  "id": "nostars",
+  "mark": "nostars",
+  "text": "[heavily] [quiet, letting it land] Five empty days in the notebook.",
+  "gap": 1.2
+ },
+ {
+  "id": "lesson2",
+  "mark": "lesson2",
+  "text": "[disappointed] [still heavy from the empty days] On Tuesday, her fingers stumbled on notes they knew last week.",
+  "gap": 0.6
+ },
+ {
+  "id": "lesson2b",
+  "mark": "lesson2b",
+  "text": "[gently] [kind, not a reproach] \"Did you practice?\" her teacher asked.",
+  "gap": 0.6
+ },
+ {
+  "id": "lesson2c",
+  "mark": "lesson2c",
+  "text": "[ashamed, quietly] [small, almost a whisper] She shook her head.",
+  "gap": 1.6
+ },
+ {
+  "id": "flu",
+  "mark": "flu",
+  "text": "[sad] [carrying the shame over, low] Then the flu. Fever, tea, a whole week in bed.",
+  "gap": 0.6
+ },
+ {
+  "id": "flu2",
+  "mark": "flu2",
+  "text": "[quietly] [longing] She could hear the piano from her room. [sad] She couldn't reach it.",
+  "gap": 0.6
+ },
+ {
+  "id": "flu3",
+  "mark": "flu3",
+  "text": "[heavily] [low, counting the loss] Seven more empty days.",
+  "gap": 0.8
+ },
+ {
+  "id": "back",
+  "mark": "back",
+  "text": "[frustrated] [tired, discouraged] When she came back, it felt like starting over.",
+  "gap": 1.4
+ },
+ {
+  "id": "compare",
+  "mark": "compare",
+  "text": "[low] [quietly, a little in awe] At school, a girl her age played a whole song for the class. No mistakes.",
+  "gap": 0.6
+ },
+ {
+  "id": "compare2",
+  "mark": "compare2",
+  "text": "[bitterly] [an inner voice, cold and quiet] And a voice in her head said: some people are just born for this. [hurt] Not you.",
+  "gap": 2.0
+ },
+ {
+  "id": "recital",
+  "mark": "recital",
+  "text": "[tense] [the stakes rising] Then her teacher said the word: recital. In six weeks. On a real stage.",
+  "gap": 1.0
+ },
+ {
+  "id": "rehearsal",
+  "mark": "rehearsal",
+  "text": "[nervous] [breaking up, hesitant] At the rehearsal, she lost her place. Once. Twice. [quietly] She stopped.",
+  "gap": 0.6
+ },
+ {
+  "id": "laugh",
+  "mark": "laugh",
+  "text": "[hurt] [quiet, the sting staying] Someone in the back giggled.",
+  "gap": 1.4
+ },
+ {
+  "id": "lid",
+  "mark": "lid",
+  "text": "[broken] [slow, heavy, still hurt] That night, she closed the lid.",
+  "gap": 1.0
+ },
+ {
+  "id": "quit",
+  "mark": "quit",
+  "text": "[broken] [a child's tearful voice, barely holding on] \"I'm just not good at this. I want to quit.\"",
+  "gap": 3.0
+ },
+ {
+  "id": "parents",
+  "mark": "parents",
+  "text": "[softly] [still sad, very gentle] Mom sat on the edge of her bed. Dad stood in the door. [tenderly] Nobody said \"you have to.\"",
+  "gap": 2.2
+ },
+ {
+  "id": "done",
+  "mark": "done",
+  "text": "[gently] [quiet, resigned] On Tuesday, she told her teacher she was done.",
+  "gap": 0.6
+ },
+ {
+  "id": "phone",
+  "mark": "phone",
+  "text": "[calm] [patient, a quiet turn beginning] Her teacher didn't argue. She just took out her phone.",
+  "gap": 0.6
+ },
+ {
+  "id": "play1",
+  "mark": "play1",
+  "text": "[softly] [curious, hushed] And played the very first recording.",
+  "gap": 1.0
+ },
+ {
+  "id": "play1b",
+  "mark": "play1b",
+  "text": "[slowly] [hushed, listening back] Twelve notes. Five right. A long silence between each one.",
+  "gap": 1.4
+ },
+ {
+  "id": "now",
+  "mark": "now",
+  "text": "[gently] [warm, encouraging] \"Now play it for me. Just this one.\"",
+  "gap": 1.0
+ },
+ {
+  "id": "now2",
+  "mark": "now2",
+  "text": "[building] [hushed, rising] She played. Twelve notes... [moved] Twelve right.",
+  "gap": 2.0
+ },
+ {
+  "id": "now3",
+  "mark": "now3",
+  "text": "[moved] [softly, still in the moment] She hadn't even noticed.",
+  "gap": 1.6
+ },
+ {
+  "id": "notebook2",
+  "mark": "notebook2",
+  "text": "[thoughtful, warm] [quiet, reflective] Then her teacher opened the notebook. Stars... and empty days.",
+  "gap": 0.8
+ },
+ {
+  "id": "gaps",
+  "mark": "gaps",
+  "text": "[gently] [warm and certain] \"The empty days didn't erase the stars,\" she said. \"Your hands kept them.\"",
+  "gap": 1.2
+ },
+ {
+  "id": "begin",
+  "mark": "begin",
+  "text": "[with conviction] [warm, a realization] She wasn't bad at piano. She was just at the beginning.",
+  "gap": 2.4
+ },
+ {
+  "id": "lessons",
+  "mark": "lessons",
+  "text": "[thoughtful, warm] [calm after the realization] And every hard week had taught her something.",
+  "gap": 0.8
+ },
+ {
+  "id": "l1",
+  "mark": "l1",
+  "text": "[gently, realizing] [light, a small discovery] Test week taught her: ten minutes is better than none.",
+  "gap": 0.6
+ },
+ {
+  "id": "l2",
+  "mark": "l2",
+  "text": "[gently] [warm, a little surprised] The flu taught her: hands remember more than you think.",
+  "gap": 0.6
+ },
+ {
+  "id": "l3",
+  "mark": "l3",
+  "text": "[gently] [steady, the most important one] The rehearsal taught her: when you miss a note... [firmly] keep playing.",
+  "gap": 2.0
+ },
+ {
+  "id": "plan",
+  "mark": "plan",
+  "text": "[determined] [brighter, moving forward] So she made a plan. Ten minutes before school, every morning.",
+  "gap": 0.6
+ },
+ {
+  "id": "dad",
+  "mark": "dad",
+  "text": "[warmly] [smiling] Dad set the alarm with her.",
+  "gap": 0.6
+ },
+ {
+  "id": "brother2",
+  "mark": "brother2",
+  "text": "[warmly, amused] [light, a little laugh] Her brother stopped covering his ears. Then started asking for his favorite.",
+  "gap": 0.6
+ },
+ {
+  "id": "grandma",
+  "mark": "grandma",
+  "text": "[tenderly] [soft, loving] On Sundays, she played for Grandma over the phone.",
+  "gap": 0.8
+ },
+ {
+  "id": "weeks",
+  "mark": "weeks",
+  "text": "[building] [steady, gaining momentum] Week one. Week two. Week three. Week four.",
+  "gap": 1.6
+ },
+ {
+  "id": "stage",
+  "mark": "stage",
+  "text": "[tense, quiet] [hushed, the big night] Then the night of the recital. The lights. A hundred chairs.",
+  "gap": 0.6
+ },
+ {
+  "id": "front",
+  "mark": "front",
+  "text": "[warmly] [a breath of comfort in the tension] Her family, in the front row. Her teacher, by the curtain.",
+  "gap": 0.8
+ },
+ {
+  "id": "breath",
+  "mark": "breath",
+  "text": "[softly] [calm, gathering courage] She took a breath. And began.",
+  "gap": 1.6
+ },
+ {
+  "id": "miss",
+  "mark": "miss",
+  "text": "[tense] [a sudden catch] In the middle... one wrong note.",
+  "gap": 0.8
+ },
+ {
+  "id": "miss2",
+  "mark": "miss2",
+  "text": "[firmly] [resolve, not panic] She didn't stop. She kept playing.",
+  "gap": 1.4
+ },
+ {
+  "id": "last",
+  "mark": "last",
+  "text": "[proudly] [rising, letting it ring] The last note rang out.",
+  "gap": 2.0
+ },
+ {
+  "id": "clap",
+  "mark": "clap",
+  "text": "[moved] [warm, smiling through it] Her brother clapped the loudest.",
+  "gap": 1.0
+ },
+ {
+  "id": "record2",
+  "mark": "record2",
+  "text": "[warmly] [tender, coming full circle] Her teacher had recorded every note. [softly] \"So we remember where we are.\"",
+  "gap": 1.6
+ },
+ {
+  "id": "perfect",
+  "mark": "perfect",
+  "text": "[calm, honest] [quiet, gentle] It wasn't perfect.",
+  "gap": 0.6
+ },
+ {
+  "id": "hers",
+  "mark": "hers",
+  "text": "[with conviction] [warm, proud] It was hers.",
+  "gap": 2.6
+ },
+ {
+  "id": "you",
+  "mark": "you",
+  "text": "[earnest] [warm, building hope] If you're just starting, and it sounds nothing like you hoped...",
+  "gap": 0.6
+ },
+ {
+  "id": "you2",
+  "mark": "you2",
+  "text": "[with conviction] [warm, firm] Every beautiful song starts with wrong notes.",
+  "gap": 2.4
+ },
+ {
+  "id": "keep",
+  "mark": "keep",
+  "text": "[softly] [warm, heartfelt, encouraging] Keep going.",
+  "speed": 0.85
+ }
+]
