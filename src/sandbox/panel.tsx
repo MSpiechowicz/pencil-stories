@@ -85,7 +85,7 @@ const GROUPS: Partial<Record<SecId, [string, string[]][]>> = {
   pageMoves: [['Moves', ['moves']], ['Timing', ['firstPage', 'holdAfterDrawing', 'pauseBeforeDrawing', 'endFrames']], ['End card', ['endCard']]],
   pencilTricks: [['Tricks', ['eraser', 'highlighter', 'wash', 'scribble']], ['Where', ['onPage']]],
   ambient: [['Effects', ['steam', 'shavings', 'window', 'storm', 'teaLight', 'moth']], ['Changes during the film', ['change', 'moreChanges']]],
-  desk: [['Desk', ['desk']], ['Top surface', ['top']], ['9:16 picture', ['tallObjects']], ['Spills', ['coffeeSpill', 'waxSpill', 'waxSeed']]],
+  desk: [['Desk', ['desk']], ['Top surface', ['top']], ['9:16 picture', ['tallObjects']], ['Sketches', ['sketchSmudges', 'sketchCreased']], ['Spills', ['coffeeSpill', 'waxSpill', 'waxSeed']]],
 };
 /** each section's own line icon (24 units, drawn in the text colour): one clear shape per section */
 const SEC_ICON: Partial<Record<SecId, string>> = {
@@ -151,7 +151,7 @@ const Choice: React.FC<ChoiceProps> = ({path, opts, cur, style, p, pick}) => {
 };
 /** names that read better than the setting's own (and never repeat their section's name) */
 const LABELS: Record<string, string> = {
-  'desk.desk': 'Type', 'desk.top': 'Material', 'desk.top.texture': 'Material', 'desk.badgePhoto': 'Badge photo', 'desk.tallObjects': 'Objects', 'mainObject.kind': 'Kind', 'camera.mode': 'Mode', 'light.light': 'Mood light',
+  'desk.desk': 'Type', 'desk.top': 'Material', 'desk.top.texture': 'Material', 'desk.badgePhoto': 'Badge photo', 'desk.tallObjects': 'Objects', 'desk.sketchSmudges': 'Smudges', 'desk.sketchCreased': 'Creases', 'mainObject.kind': 'Kind', 'camera.mode': 'Mode', 'light.light': 'Mood light',
   'desk.objects.layout': 'Layout', 'drawing.drawingSpeed': 'Speed',
   // never the name of the group they sit in
   'drawing.character': 'Who', 'drawing.handwriting': 'Text', 'drawing.tool': 'Kind', 'drawing.toolSize': 'Size',

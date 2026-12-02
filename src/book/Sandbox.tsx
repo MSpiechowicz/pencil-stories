@@ -316,11 +316,14 @@ const deskOf = (d: P['desk']): SceneSettings => {
     'candy-cane': {stripes: d.caneStripes ?? 'red'}, present: {paper: d.presentPaper ?? 'red', ribbon: d.presentRibbon ?? 'gold'}, 'pine-sprig': {cone: d.sprigCone ?? true},
     bauble: {colour: d.baubleColour ?? 'red'}, 'fairy-lights': {bulbs: d.lightBulbs ?? 'multicolour', on: d.lightsOn ?? true, twinkle: d.lightsTwinkle ?? true},
   } as const;
-  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch, ...xmas};
+  // the pencil sketches' look, over each one's own (sketches.ts)
+  const sk = {...(d.sketchSmudges && d.sketchSmudges !== 'as drawn' ? {smudges: d.sketchSmudges} : {}), ...(d.sketchCreased && d.sketchCreased !== 'as drawn' ? {creased: d.sketchCreased === 'creased'} : {})};
+  const sketches = Object.keys(sk).length ? {'sketch-cup': sk, 'sketch-chair': sk, 'sketch-sparrow': sk} : {};
+  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch, ...xmas, ...sketches};
   const xmasLook = xmas['candy-cane'].stripes !== 'red' || xmas.present.paper !== 'red' || xmas.present.ribbon !== 'gold' || !xmas['pine-sprig'].cone || xmas.bauble.colour !== 'red' ||
     xmas['fairy-lights'].bulbs !== 'multicolour' || !xmas['fairy-lights'].on || !xmas['fairy-lights'].twinkle;
   // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee, wax, the watch's look and the Christmas objects' do
-  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan' || xmasLook;
+  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan' || xmasLook || Object.keys(sk).length > 0;
   const o = d.objects;
   const props: PropsSpec = o.layout === 'shuffled'
     ? {propSeed: o.seed, ...(o.alwaysOn.length ? {propsOn: o.alwaysOn as PropId[]} : {}), ...(o.neverOn.length ? {propsOff: o.neverOn as PropId[]} : {})}

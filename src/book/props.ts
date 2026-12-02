@@ -18,6 +18,7 @@ import type {Reach} from './surface';
 import {WATCH_DEFS, pocketWatch, wristwatch, type WatchLook} from './watch';
 import {XMAS_BOX, XMAS_DEFS, candyCane, fairyLights, glassBauble, pineSprig, wrappedPresent, type BaubleLook, type CaneLook, type LightsLook, type PresentLook, type SprigLook} from './xmas';
 import {sleepingScreen} from './phone';
+import {SKETCH, SKETCH_TINT, sketchSVG, type SketchId, type SketchLook} from './sketches';
 
 const f4 = (v: number) => v.toFixed(4);
 const seeded = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -381,7 +382,9 @@ export type PropKind = 'sheet' | 'big' | 'round' | 'medium' | 'long' | 'small';
  *  pine sprig has its cone, the bauble's colour, the fairy lights' bulbs and whether they are on and
  *  twinkle (ambient.ts `lights` changes the last two on a step) */
 export type PropOptions = {badge?: BadgePhoto; coffee?: boolean; wax?: boolean | number; watch?: WatchLook;
-  'candy-cane'?: CaneLook; present?: PresentLook; 'pine-sprig'?: SprigLook; bauble?: BaubleLook; 'fairy-lights'?: LightsLook};
+  'candy-cane'?: CaneLook; present?: PresentLook; 'pine-sprig'?: SprigLook; bauble?: BaubleLook; 'fairy-lights'?: LightsLook} &
+  /** the grown-up pencil sketches (sketches.ts): smudges and creases, each over its own defaults */
+  Partial<Record<SketchId, SketchLook>>;
 type Item = {
   id: string; label: string;
   /** the desks it is dealt on by the shuffle (any object can be asked for on any desk) */
@@ -460,6 +463,11 @@ export const PROP_LIBRARY: Item[] = [
   item('stickers', 'sticker sheet', [], 'sheet', [190, 250], [-10, 10], [0, 0, 380, 500], fixed(stickerSheet)),
   item('drawing', "child's drawing", [], 'sheet', [320, 420], [-10, 10], [0, 0, 640, 840],
     () => looseSheet(0, 0, 640, 840, 0, {tint: '#f6f2e8'}) + kidDrawing, {...own, under: true}),
+  // grown-up pencil sketches on sketch paper (sketches.ts): a study of a cup, a ruined chair, sparrows;
+  // never dealt by a shuffle, laid by hand or asked for by name
+  ...(([['sketch-cup', 'pencil study: a cup'], ['sketch-chair', 'ruined pencil sketch: a chair'], ['sketch-sparrow', 'pencil studies: sparrows']]) as [SketchId, string][])
+    .map(([id, label]) => item(id, label, [], 'sheet', [SKETCH.w / 2, SKETCH.h / 2], [-10, 10], [0, 0, SKETCH.w, SKETCH.h],
+      (o) => looseSheet(0, 0, SKETCH.w, SKETCH.h, 0, {tint: SKETCH_TINT}) + sketchSVG(id, o[id]), {...own, under: true})),
   // the desks' loose sheets: they lie partly under the main object, as on the desks' own layouts
   ...(Object.entries(SHEETS) as [SheetId, (typeof SHEETS)[SheetId]][]).map(([id, d]) =>
     item(id, d.label, [], 'sheet', [d.w / 2, d.h / 2], [-12, 12], [0, 0, d.w, d.h], () => looseSheet(0, 0, d.w, d.h, 0, d.o), {...own, under: true})),
@@ -467,7 +475,7 @@ export const PROP_LIBRARY: Item[] = [
 export type PropId = 'mug' | 'ball' | 'pencil' | 'eraser' | 'clip' | 'shavings' | 'crayon-red' | 'crayon-blue' | 'crayon-yellow' | 'crayon-green' |
   'note-yellow' | 'note-pink' | 'badge' | 'keyboard' | 'phone' | 'pen' | 'mouse' | 'phone-teen' | 'pencil-pink' | 'pencil-blue' | 'pencil-green' |
   'ruler' | 'photo' | 'scrunchie' | 'earbuds' | 'heart-note' | 'bracelet' | 'stickers' | 'drawing' | 'candle' | 'watch' | 'pocket-watch' |
-  'candy-cane' | 'present' | 'pine-sprig' | 'bauble' | 'fairy-lights' | SheetId;
+  'candy-cane' | 'present' | 'pine-sprig' | 'bauble' | 'fairy-lights' | SketchId | SheetId;
 const BY_ID = new Map(PROP_LIBRARY.map((i) => [i.id, i]));
 const itemOf = (id: string) => {
   const it = BY_ID.get(id);

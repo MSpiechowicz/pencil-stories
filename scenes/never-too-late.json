@@ -1,6 +1,6 @@
 {
   "name": "never-too-late",
-  "savedAt": "2026-12-02T09:30:29.930Z",
+  "savedAt": "2026-12-02T10:19:44.036Z",
   "layout": "wide",
   "atmosphere": true,
   "proposedBy": "agent",
@@ -167,6 +167,12 @@
         "layout": "by hand",
         "placed": [
           {
+            "object": "sketch-chair",
+            "x": -1150,
+            "y": 880,
+            "turnDegrees": -8
+          },
+          {
             "object": "mug",
             "x": -1290,
             "y": 1180,
@@ -179,7 +185,7 @@
             "turnDegrees": -12
           },
           {
-            "object": "drawing",
+            "object": "sketch-cup",
             "x": 1060,
             "y": 330,
             "turnDegrees": 6
@@ -200,6 +206,9 @@
         "named": [],
         "seed": 1
       },
+      "tallObjects": "above and below",
+      "sketchSmudges": "as drawn",
+      "sketchCreased": "as drawn",
       "badgePhoto": "man",
       "coffeeSpill": false,
       "waxSpill": false,
