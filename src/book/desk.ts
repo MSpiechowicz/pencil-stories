@@ -402,15 +402,14 @@ function eraser(x: number, y: number, rot: number): string {
     <path d="${bare}" fill="url(#dk-eraserTop)"/>
     <path d="M-122 38 L-60 38 L-60 49 L-101 49 Q-116 49 -122 38Z" fill="#000" opacity=".07"/>
     <path d="${bare}" fill="#fff" filter="url(#dk-grain)"/>
-    <path d="M-125 23 L-125 -37 Q-125 -49 -113 -49 L-66 -49" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M-68 -48 L-68 48" stroke="#000" stroke-opacity=".12" stroke-width="3"/>
+    <path d="M-66 -49 L-113 -49 Q-125 -49 -125 -37 L-125 25 Q-125 49 -101 49 L-66 49" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-72 -46 L-66 -46 L-66 46 L-72 46Z" fill="#000" opacity=".06"/>
     <rect x="-66" y="-51" width="191" height="102" rx="4" fill="#e03a1f"/>
     <rect x="-66" y="-31" width="191" height="3" fill="#f4f2ee"/><rect x="-66" y="28" width="191" height="3" fill="#f4f2ee"/>
     <rect x="-66" y="-25" width="191" height="50" fill="#2c2b2e"/>
     <text x="30" y="12" font-size="34" font-weight="800" letter-spacing="2" text-anchor="middle" ${label}>ERASER</text>
     <path d="M-66 -51 L121 -51 Q125 -51 125 -47 L125 -40 L-66 -40Z" fill="#fff" opacity=".2"/>
     <path d="M-66 40 L125 40 L125 47 Q125 51 121 51 L-66 51Z" fill="#000" opacity=".16"/>
-    <path d="M-65 -50 L-65 50" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
     <path d="M125 -45 L125 47 Q125 51 121 51 L-64 51" fill="none" stroke="#7a1a0c" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
   </g>`;
 }
