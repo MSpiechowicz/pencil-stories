@@ -21,6 +21,7 @@ import type {Ambient, Moments} from './ambient';
 import type {PropId, PropSpot, PropsSpec} from './props';
 import type {SceneSettings} from './theme';
 import {sandboxSchema, type SandboxProps} from './sandboxSchema';
+import {CONTENT_X0, CONTENT_X1, keepInside} from './contentArea';
 
 type P = SandboxProps;
 
@@ -56,7 +57,8 @@ const figure = (who: Who, x: number, o: StickO, s: number, y = 1100) =>
   who === 'man' ? man(x, y, {...o, s})
     : who === 'woman' ? mom(x, y, {...o, s})
     // the daughter at the size the stories draw her beside her mother (s 1.3)
-    : girl(x, y, {...o, s: 1.3 * s});
+    // (her hands smaller than the figure's scale gives, so they match a grown-up's beside her)
+    : girl(x, y, {hands: 0.7, ...o, s: 1.3 * s});
 /** where the figures on one page stand: one in the middle (x 500), more spread across it */
 const figureX = (i: number, n: number) => 500 + (i - (n - 1) / 2) * Math.min(300, 700 / Math.max(1, n - 1));
 type Companion = P['drawing']['companions'][number];
@@ -89,12 +91,13 @@ const characterItems = (d: P['drawing'], one = false): {here: DrawItem[]; others
   if (d.character !== 'none') {
     const o: StickO = {mood: d.expression, pose: d.pose, flip: d.mirror, color, speed: undefined, ...stickOptions(d), ...mainOptions(d)};
     const auto = n > 1 ? figureX(k++, n) : 500;
-    main = figure(d.character, d.characterX || auto, o, d.size, d.characterY || 1100).map((it, j) => (j ? it : {...it, mark: 'character'}));
+    // every figure kept inside the page's content area (contentArea.ts), whatever its x or size
+    main = keepInside(figure(d.character, d.characterX || auto, o, d.size, d.characterY || 1100)).map((it, j) => (j ? it : {...it, mark: 'character'}));
     here.push(...main);
   }
-  const companion = (c: Companion, auto: number) => figure(c.character, c.x || auto,
+  const companion = (c: Companion, auto: number) => keepInside(figure(c.character, c.x || auto,
     {mood: c.expression, pose: c.pose, flip: c.mirror, color: !c.inkColour || c.inkColour === 'as the main character' ? color : colourOf(c.inkColour),
-      speed: undefined, ...stickOptions(c)}, c.size || d.size, c.y || 1100);
+      speed: undefined, ...stickOptions(c)}, c.size || d.size, c.y || 1100));
   for (const c of same) here.push(...companion(c, figureX(k++, n)));
   const others = other.flatMap((c, i) => companion(c, figureX(i, other.length)));
   return {here, others, main};
@@ -112,14 +115,9 @@ const moreLineItems = (d: P['drawing']) => (d.moreLines ?? []).filter((l) => l.t
 /* ---------------- the page decides where writing may go ---------------- */
 
 const PW = 1000;
-/** the part of a page writing may take (page units, across): from the spine to the red margin on
- *  ruled and margin paper (Book.tsx draws it 99 in from the outer edge), else to a plain edge margin;
- *  a one-page object has no spine side */
-const writable = (side: Side, paper: BookFilm['paper'], one: boolean): [number, number] => {
-  const red = paper === 'ruled' || paper === 'margin' || paper === undefined;
-  const outer = red ? 99 + 28 : 60, spine = one ? 60 : 50;
-  return side === 'left' ? [outer, PW - spine] : [spine, PW - outer];
-};
+/** the part of a page writing may take (page units, across): the shared content area (contentArea.ts),
+ *  the same on both pages so a spread is symmetric about the spine and its red margins */
+const writable = (_side: Side, _paper: BookFilm['paper'], _one: boolean): [number, number] => [CONTENT_X0, CONTENT_X1];
 /**
  * A line of handwriting kept inside its page's writable part: moved in if it starts outside it,
  * moved back if it runs past the margin, and if it is longer than the room, wrapped onto the next

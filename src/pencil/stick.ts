@@ -107,6 +107,9 @@ export const stick = (o: {
   coat?: boolean;
   /** only the head (face + hair), e.g. for the channel avatar */
   headOnly?: boolean;
+  /** size of the hands (mittens) against the figure's own scale; 1 = as always. A child drawn
+   *  bigger (s 1.3) beside grown-ups needs smaller ones, so they match a grown-up's hands. */
+  hands?: number;
 }): DrawItem[] => {
   const pose: Pose = STICK_POSES[o.pose ?? 'stand'];
   const child = !!o.child;
@@ -187,7 +190,7 @@ export const stick = (o: {
       }
     }
     out.push(line(a));
-    out.push({d: at(mitten(a[2], a[1], 1)), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45});
+    out.push({d: at(mitten(a[2], a[1], o.hands ?? 1)), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45});
   }
   // legs + shoes
   for (const [leg, back] of [[pose.legB, true], [pose.legF, false]] as const) {
