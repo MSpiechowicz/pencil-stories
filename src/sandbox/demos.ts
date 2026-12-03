@@ -49,6 +49,21 @@ const ensure = (d: SandboxProps, id: string, x: number, y: number, rot = 0) => {
   d.desk = q.desk;
 };
 const ambientOff = (d: SandboxProps) => { d.ambient = DEF().ambient; };
+/** a page that stays long enough for an effect that takes its time */
+const holdFor = (d: SandboxProps, frames: number) => { d.pageMoves.holdAfterDrawing = Math.min(300, Math.max(d.pageMoves.holdAfterDrawing, frames)); };
+/** the desk by hand, with one object put where the demo needs it (any other of its kind taken off) */
+const putAside = (d: SandboxProps, id: string, x: number, y: number, rot = 0) => {
+  const q = toByHand(d, infoOf(d));
+  const o = q.desk.objects as Extract<SandboxProps['desk']['objects'], {layout: 'by hand'}>;
+  o.placed = o.placed.filter((p) => p.object !== id);
+  o.placed.push({object: id as never, x, y, turnDegrees: rot});
+  d.desk = q.desk;
+};
+/** a stained sheet turned so its top right corner lies free beside the book, in the picture (the desks' own
+ *  sheets all reach under the book or out of the frame) */
+const sheetAside = (d: SandboxProps) => putAside(d, 'sheet-stained', -1560, 1117, 25);
+/** the mug to the right of the book, where the whole cup is in the picture */
+const mugAside = (d: SandboxProps) => putAside(d, 'mug', 1262, 1050);
 const tricksOff = (d: SandboxProps) => { d.pencilTricks = DEF().pencilTricks; };
 /** the planned camera only pushes in on a page held long enough */
 const planned = (d: SandboxProps, c: Record<string, unknown> = {}) => {
@@ -189,6 +204,21 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
         ensure(d, 'pine-sprig', -1190, 84, 9); ensure(d, 'fairy-lights', -1176, 492, -5); ensure(d, 'candy-cane', -1190, 752, 24);
         ensure(d, 'present', -1180, 992, -9); ensure(d, 'bauble', -1196, 1146, 150);
         Object.assign(d.desk, {caneStripes: 'red', presentPaper: 'red', presentRibbon: 'gold', sprigCone: true, baubleColour: 'red', lightBulbs: 'multicolour', lightsOn: true, lightsTwinkle: true});
+      }},
+    // (new, after the lab's section 5e to 5g: a cloud and the lamp, a draught, the coffee)
+    {id: 'ambient-cloud', label: 'A cloud passes', note: 'By day a soft, slightly cool shade slides across the desk, the book and the page and away again; it has no edge you could point at, and starts and ends outside the picture.',
+      apply: (d) => { ambientOff(d); story(d); mood(d, 'day'); holdFor(d, 480); d.ambient.cloud = {...d.ambient.cloud, on: true}; }},
+    {id: 'ambient-lamp-dip', label: 'The lamp dips', note: 'By the lamp the light dims and warms for a moment, three quick dips and a small one later (a sag and a brown-out are the other kinds); nothing moves, so every shadow stays where it was.',
+      apply: (d) => { ambientOff(d); story(d); mood(d, 'lamp'); holdFor(d, 150); d.ambient.flicker = {...d.ambient.flicker, on: true}; }},
+    {id: 'ambient-draught-sheet', label: 'A draught lifts a sheet\'s corner', note: 'A loose sheet lies with one corner free beside the book. A breath of air lifts it, curling more towards the tip, its face catching the light and its shadow growing under it; it settles back with a small second lift.',
+      apply: (d) => { ambientOff(d); story(d); mood(d, 'lamp'); holdFor(d, 240); sheetAside(d); d.ambient.draught = {...d.ambient.draught, on: true, what: 'a loose sheet'}; }},
+    {id: 'ambient-draught-page', label: 'A draught lifts the page corner', note: 'The outer bottom corner of the page being drawn on lifts, with what is drawn there; under it the next page. It lifts less readily than a loose sheet: keep it for a beat that wants it (it never runs across a page turn).',
+      apply: (d) => { ambientOff(d); story(d); mood(d, 'lamp'); holdFor(d, 300); d.pageMoves.moves = []; d.ambient.draught = {...d.ambient.draught, on: true, what: 'the page corner'}; }},
+    {id: 'ambient-coffee', label: 'Coffee going down', note: 'The mug beside the book is drunk from as the story goes on: its level follows the story\'s time (the watch\'s), the steam thins as it cools, the inside of the cup keeps a mottled film where the coffee stood, and at the end only the dregs are left.',
+      apply: (d) => {
+        ambientOff(d); story(d); mood(d, 'lamp'); holdFor(d, 450); mugAside(d);
+        d.ambient.coffee = {...d.ambient.coffee, on: true, ring: false};
+        d.ambient.watch = {time: '21:40', seconds: 'tick'};
       }},
     {id: 'ambient-dust-lamp', label: 'Dust in the lamp\'s light', note: 'Specks of dust float in the lamp\'s pool of light, glinting as they turn; outside the light they fade away.',
       apply: (d) => { ambientOff(d); story(d); mood(d, 'lamp'); d.ambient.dust = {...d.ambient.dust, on: true}; }},

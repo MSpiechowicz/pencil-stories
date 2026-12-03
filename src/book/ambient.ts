@@ -6,7 +6,9 @@
 // the desk, keeping the story's time (watch.ts), a phone that lights up on a story beat (phone.ts),
 // and a beam of light from a window with dust motes in the light (dust.ts), and the lit bulbs of a
 // string of fairy lights on the desk (xmas.ts): lights, so drawn over the mood light, each bulb on its
-// own slow rhythm.
+// own slow rhythm; and four quiet changes of the light and the desk: a cloud's shadow passing by day
+// and a lamp that dips by night (cloud.ts), a draught lifting a corner of a loose sheet or of the page
+// (draught.ts), and the coffee in the mug going down (coffee.ts).
 // - Every effect follows its object: the steam rises from wherever the mug lies on this desk, the
 //   shavings fall from wherever the desk pencil's tip is, the flame burns in the tea light, all
 //   read from the same layout the desk is drawn from (theme.ts deskLayout). An effect whose object
@@ -20,8 +22,9 @@
 // Book units as Book.tsx: the spine at x = 0, the pages y = 0..1300, the cover's edge 1056 out.
 import {shadowAt, shaving} from './desk';
 import {lightAt, mixLight, type LightAt} from './mood';
-import {PICTURE, pencilTip, type Placed} from './props';
-import {deskLayout, type SceneSettings} from './theme';
+import {PICTURE, isLooseSheet, itemSVG, pencilTip, type Placed} from './props';
+import {deskLayout, sceneSVG, type SceneSettings} from './theme';
+import {surfaceOf} from './surface';
 import type {Schedule} from './timeline';
 import {minutesOf, watchHands, type WatchOnDesk} from './watch';
 import {PHONE_C, PHONE_IDS, PHONE_TINT, beatAt, beatFrames, lightIn, litScreen, type PhoneBeat, type PhoneMessage} from './phone';
@@ -29,6 +32,9 @@ import {drawSpotLit, type PropId} from './props';
 import {LIGHTS, XMAS_LIVE_DEFS, fairyLit, fairySwitch, type FairyBulbs} from './xmas';
 import {BEAM, DUST_DEFS, beamGeom, beamSVG, dustSVG, makeMotes, type Beam, type BeamGeom, type Dust, type Mote} from './dust';
 import {SNOW_DEFS, ridgeTrack, snowAmountOf, snowPlan, snowSVG, type Snow, type SnowPlan} from './snow';
+import {CLOUD, CLOUD_DEFS, CLOUD_FRAMES, DIP_FRAMES, FLICKER, cloudGrain, cloudSVG, daylight, dimLight, dipAt, type CloudPass, type CloudSize, type CloudSpeed, type FlickerKind} from './cloud';
+import {DRAUGHT, GUST_FRAMES, flapAt, gustTheta, liftable, onBook, pageFlap, sheetFlap, type Corner, type FlapSpec, type Gust} from './draught';
+import {COFFEE, COFFEE_DEFS, RING, coffeeSVG, coffeeTracks, type Coffee, type CoffeePlan} from './coffee';
 
 /* ---------------- settings ---------------- */
 
@@ -43,6 +49,9 @@ export type WindowPreset = 'top left' | 'top' | 'top center' | 'top right' | 'le
 export type WindowPlace = {x: number; y: number; angle?: number; size?: number; skew?: number; mirror?: boolean};
 export type RainName = 'light' | 'medium' | 'heavy';
 export type {Snow, SnowAmountName, SnowSize, SnowWind} from './snow';
+export type {Coffee, CoffeeCools, CoffeeDrain} from './coffee';
+export type {CloudSize, CloudSpeed, FlickerKind} from './cloud';
+export type {Corner, Gust} from './draught';
 
 export type Ambient = {
   /** frames a level change on a step takes (at least 24; the tea light's, at least 150). Default 60. */
@@ -114,6 +123,56 @@ export type Ambient = {
    *  from its start, easing over `fade` (default 24 frames, at least 24); over the film's own, so a
    *  film may start them dark and a step switch them on. */
   lights?: {on?: boolean; twinkle?: boolean};
+  /** a cloud's shadow by day: a soft, slightly cool shade slides across the desk, the book and the
+   *  page and away again (over everything, the mood included; no edge you could point at; it starts
+   *  and ends outside every frame). On story `marks` (it enters as the item starts) or `count` times
+   *  (default 1) from `seed` (default 3, which also shapes the cloud), each pass `speed` long ('slow',
+   *  the default, 14 seconds; 'drifting', 8); `size` 'big' (default) or 'small', `strength` (default
+   *  0.24; 0.14 faint, 0.36 deep), `from` 'left' (default) or 'right'. It needs a daylight mood (or no
+   *  mood): by a dark one it is left out (eased across, so a mood fading never switches it on in a
+   *  frame). Passes never overlap. A step may set its own, within that step. While one is under way a
+   *  fine grain (a static noise picture, public/dither-noise.png) keeps its soft edge from banding. */
+  cloud?: Moments & {size?: CloudSize; strength?: number; speed?: CloudSpeed; from?: 'left' | 'right'};
+  /** a lamp that dips (needs a dark mood: lamp, night, low, or a burning tea light; left out by day):
+   *  the mood light itself dims and warms for a moment (its pool, its glow, its colour; the light stays
+   *  where it is, so every shadow does too). `kind`: 'flicker' (default: three quick dips and a small
+   *  one later, 3 seconds), 'sag' (one slow dip) or 'brown-out' (down, held a little, back slowly);
+   *  `depth` (default 0.6; 0.35 slight, 0.9 deep). On story `marks` or `count` times (default 1) from
+   *  `seed` (default 1). Every dip goes down and up over at least eight frames, easing at both ends;
+   *  dips never overlap. A step may set its own, within that step. */
+  flicker?: Moments & {kind?: FlickerKind; depth?: number};
+  /** a draught lifts a corner: the free corner of a loose sheet on the desk (`what` 'sheet', the
+   *  default) or the outer bottom corner of the right page (`what` 'page': what is drawn there lifts
+   *  with it, the next page under it; kept for a beat that wants it, and never across a page turn or a
+   *  tear). It curls more towards its tip, its face catching the light as it turns, its shadow growing
+   *  under it as it rises and falling the scene's way. `sheet`: the id of the loose sheet (a 'sheet-...'
+   *  object listed on the desk, 'drawing' or a sketch) and `corner` ('top right' by default; 'top left',
+   *  'bottom right', 'bottom left'); by default the first loose sheet whose corner lies in the picture
+   *  and off the book (none: it is left out; the desks' own sheets all reach under the book or out of the
+   *  frame, so a sheet must be placed in `props`). `lift` (default 0.5: 0.3 slight, 0.7 high), `size`
+   *  (default 1: how far along each edge the bend starts, 110 units), `gust` ('one lift', the default: a
+   *  rise, a waver, a settle and a small second lift as it lands; 'flutter'). On story `marks` or `count`
+   *  times (default 1) from `seed` (default 1); a gust lasts about three and a half seconds and never
+   *  overlaps another. A step may set its own, within that step. */
+  draught?: Moments & {what?: 'sheet' | 'page'; sheet?: string; corner?: Corner; lift?: number; size?: number; gust?: Gust};
+  /** the coffee in the mug on the desk goes down (needs the 'mug' on the desk: it is drawn live every
+   *  frame, left out of the desk drawing). `from` how full as the film begins (default 0.92; 1 is the
+   *  rim) and `to` how full at the end (default 0: drunk to the dregs). `drain`: 'time' (the default
+   *  unless `marks` are given: like the watch, full at the film's start time and gone at `empty`, e.g.
+   *  '23:30', by default the story's time at the film's last frame; a step's watch `time` that jumps the
+   *  clock forward drops the level with it) or 'marks' (a sip on each story mark in `marks`, each easing
+   *  down over about two seconds). `steam`: the mug's steam, its strength while hot (true = 1, the
+   *  default; false or 0 = none), driven by the coffee's heat: it thins as the coffee `cools` ('slow',
+   *  the default: still warm near the end; 'fast': cold halfway) and as the level falls, and stops when
+   *  the cup is empty; given here it replaces the plain `steam` level for the mug, otherwise that level
+   *  (or 1) is the strength. `tide` (default true): the marks the coffee leaves inside the cup (a mottled
+   *  brown film over the glaze it covered, a soft uneven band at its old top line), and the dregs at the
+   *  bottom. `ring` (default off; true = one): on story marks or `count` times (default 1) from `seed`
+   *  the mug is set down a little way off (`move`, default up 240 units: another way if that one would
+   *  lie on the book, an object or outside the picture; left out if none fits) and leaves a fresh ring
+   *  where it stood, wet at first, drying lighter; with no hand in the picture, best across a page turn.
+   *  Film-wide (the first given); a step may set its own `steam` and `ring`. */
+  coffee?: Coffee;
 };
 
 const LEVEL = {fade: 60, window: 0.16, rain: {light: 0.34, medium: 0.6, heavy: 1} as Record<RainName, number>};
@@ -187,7 +246,17 @@ export type AmbientPlan = {
   /** per frame: the beam's strength and how far it is on (0..1), the dust's strength; the beam's
    *  place, the dust's settings and its specks */
   beamK: number[]; beamOn: number[]; dustK: number[]; beam: BeamGeom | null; dust: {set: Dust; motes: Mote[]} | null;
+  /** the cloud's passes; per frame how far the lamp dips (scaled by its depth) and how much grain the dips
+   *  want over the frame (0..1: in before a dip, out after it) */
+  clouds: CloudPass[]; dips: {a: number; kind: FlickerKind; depth: number}[]; flick: number[]; flickEnv: number[];
+  /** each draught's gust: a loose sheet's corner or the page's, and the corner's spec */
+  draughts: Draught[];
+  /** the coffee in the live mug (null without coffee, or without a mug on the desk) */
+  coffee: CoffeePlan | null;
 };
+/** a draught: a gust from frame `a`, over `frames`, lifting a loose sheet's corner (drawn on the desk) or
+ *  the page's (drawn over the pages by Book.tsx), `lift` of the angle the corner can reach */
+export type Draught = {a: number; frames: number; gust: Gust; lift: number; page: boolean; spec: FlapSpec};
 type FilmLike = SceneSettings & {S: Schedule; total: number; ambient?: Ambient};
 /** is an object that is drawn every frame asked for on this desk: a watch (its hands), fairy lights
  *  (their bulbs)? (neither is ever dealt by a shuffle: only by name) */
@@ -375,6 +444,107 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
   const dustSet = F.dust ?? steps.find((s) => s.ambient.dust)?.ambient.dust;
   const dustK = track(F.dust ? (F.dust.strength ?? 1) : 0, (x) => (x.dust ? (x.dust.strength ?? 1) : undefined));
 
+  // a cloud's shadow: passes film-wide and each step's own, never two at once
+  const clouds: CloudPass[] = [];
+  const cloudSets = [...(F.cloud ? [{m: F.cloud, a: 0, b: total}] : []), ...steps.filter((s) => s.ambient.cloud).map((s) => ({m: s.ambient.cloud!, a: s.start, b: s.end}))];
+  cloudSets.forEach(({m, a, b}, si) => {
+    const speed = m.speed ?? CLOUD.speed, frames = CLOUD_FRAMES[speed], seed = m.seed ?? CLOUD.seed;
+    for (const t0 of momentsOf(S, {...m, seed}, a, Math.max(a, b - frames), 1, 401 + si, b)) {
+      if (clouds.some((q) => t0 < q.a + q.frames && q.a < t0 + frames)) continue;
+      clouds.push({a: t0, frames, size: m.size ?? CLOUD.size, strength: m.strength ?? CLOUD.strength, from: m.from ?? CLOUD.from, seed});
+    }
+  });
+  clouds.sort((p, q) => p.a - q.a);
+
+  // a lamp that dips: each dip goes down and up over its own frames; the track is the sum of the dips
+  // under way (they never overlap), scaled by each one's depth
+  const dips: {a: number; kind: FlickerKind; depth: number}[] = [];
+  const flickSets = [...(F.flicker ? [{m: F.flicker, a: 0, b: total}] : []), ...steps.filter((s) => s.ambient.flicker).map((s) => ({m: s.ambient.flicker!, a: s.start, b: s.end}))];
+  flickSets.forEach(({m, a, b}, si) => {
+    const kind = m.kind ?? FLICKER.kind, frames = DIP_FRAMES[kind];
+    for (const t0 of momentsOf(S, m, a, Math.max(a, b - frames), 1, 601 + si, b)) {
+      if (dips.some((q) => t0 < q.a + DIP_FRAMES[q.kind] && q.a < t0 + frames)) continue;
+      dips.push({a: t0, kind, depth: clamp(m.depth ?? FLICKER.depth, 0, 1)});
+    }
+  });
+  // (and the grain's own profile: in over the 24 frames before a dip, out over the 24 after it)
+  const flick: number[] = [], flickEnv: number[] = [];
+  if (dips.length) for (let f = 0; f < total; f++) {
+    let scaled = 0, env = 0;
+    for (const d of dips) {
+      const n = DIP_FRAMES[d.kind];
+      if (f >= d.a && f - d.a < n) scaled += d.depth * dipAt(d.kind, (f - d.a) / 30);
+      env = Math.max(env, ease((f - d.a + MIN_FADE) / MIN_FADE) * (1 - ease((f - d.a - n) / MIN_FADE)));
+    }
+    flickEnv.push(clamp(env, 0, 1)); flick.push(clamp(scaled, 0, 1));
+  }
+
+  // a draught lifting a corner: the sheet's (the first loose sheet whose corner lies in the picture and off
+  // the book, or the one asked for) or the page's; a page's never across a turn or a tear
+  const draughts: Draught[] = [];
+  const draughtSets = [...(F.draught ? [{m: F.draught, a: 0, b: total}] : []), ...steps.filter((s) => s.ambient.draught).map((s) => ({m: s.ambient.draught!, a: s.start, b: s.end}))];
+  const sheetFlapFor = (m: NonNullable<Ambient['draught']>, size: number): FlapSpec | null => {
+    const corner = m.corner ?? DRAUGHT.corner;
+    for (const o of objects.filter((q) => isLooseSheet(q.id) && (!m.sheet || q.id === m.sheet))) {
+      const k = o.scale ?? 1;
+      const {spec, points} = sheetFlap('dr-s', {x: o.x, y: o.y, rot: o.rot, scale: o.scale, w: o.box[2] / k, h: o.box[3] / k}, corner, size,
+        liftable(itemSVG(o.id, film.propOptions)), sceneSVG(film, 0).top);
+      if (points[0].x < PICTURE.x0 || points[0].x > PICTURE.x1 || points[0].y < PICTURE.y0 || points[0].y > PICTURE.y1) continue;
+      if (points.some((q) => onBook(q.x, q.y))) continue;
+      if (objects.some((q) => q !== o && !isLooseSheet(q.id) && points.some((q2) => inside(q, q2.x, q2.y, 24)))) continue;
+      return spec;
+    }
+    return null;
+  };
+  draughtSets.forEach(({m, a, b}, si) => {
+    const gust = m.gust ?? DRAUGHT.gust, frames = GUST_FRAMES[gust], size = clamp(m.size ?? DRAUGHT.size, 0.3, 3), page = (m.what ?? DRAUGHT.what) === 'page';
+    const spec = page ? (surfaceOf(film.surface) ? null : pageFlap(size)) : sheetFlapFor(m, size);
+    if (!spec) return;
+    for (const t0 of momentsOf(S, m, a, Math.max(a, b - frames), 1, 701 + si, b)) {
+      if (draughts.some((q) => t0 < q.a + q.frames && q.a < t0 + frames)) continue;
+      if (page && [...S.turns, ...S.tears].some((t) => t.start < t0 + frames + 30 && t.end > t0 - 30)) continue;
+      draughts.push({a: t0, frames, gust, lift: clamp(m.lift ?? DRAUGHT.lift, 0.1, 1), page, spec});
+    }
+  });
+  draughts.sort((p, q) => p.a - q.a);
+
+  // the coffee in the mug: its level by the story's time or by sips, its heat, the marks it leaves, and the
+  // rings (the mug set down a little way off); the mug's steam follows its heat
+  const coffeeSet = F.coffee ?? steps.find((s) => s.ambient.coffee)?.ambient.coffee;
+  let coffee: CoffeePlan | null = null;
+  if (coffeeSet && mugO) {
+    const k = mugO.scale ?? 1;
+    const ringSets = [...(F.coffee?.ring ? [{r: F.coffee.ring, a: 0, b: total}] : []), ...steps.filter((s) => s.ambient.coffee?.ring).map((s) => ({r: s.ambient.coffee!.ring!, a: s.start, b: s.end}))];
+    const starts: {a: number; move?: {x: number; y: number}}[] = [];
+    ringSets.forEach(({r, a, b}, si) => {
+      const m = r === true ? {count: 1} : r === false ? null : r;
+      if (m) for (const t0 of momentsOf(S, m, a, Math.max(a, b - RING.apart), 1, 503 + si, b)) starts.push({a: t0, move: m.move});
+    });
+    starts.sort((x, y) => x.a - y.a);
+    // each ring moves the mug from where it stands to the first place that is in the picture, off the book
+    // and clear of everything else
+    const fits = (x: number, y: number) => x >= PICTURE.x0 && x <= PICTURE.x1 && y >= PICTURE.y0 && y <= PICTURE.y1 && Math.abs(x) - 190 * k >= 1056 &&
+      !objects.some((q) => q.id !== 'mug' && !isLooseSheet(q.id) && inside(q, x, y, 150 * k));
+    const side = Math.sign(mugO.x) || 1;
+    const rings: {a: number; x: number; y: number}[] = [];
+    let cur = {x: mugO.x, y: mugO.y};
+    for (const r of starts) {
+      if (rings.length && r.a < rings[rings.length - 1].a + RING.apart) continue;
+      const to = (r.move ? [r.move] : [COFFEE.move, {x: 0, y: -COFFEE.move.y}, {x: side * -COFFEE.move.y, y: 0}]).map((d) => ({x: cur.x + d.x, y: cur.y + d.y})).find((q) => fits(q.x, q.y));
+      if (!to) continue;
+      rings.push({a: r.a, ...to});
+      cur = to;
+    }
+    const minutes = Array.from({length: total}, (_, f) => minutesAt({start, jumps}, f));
+    coffee = coffeeTracks({total, from: clamp(coffeeSet.from ?? COFFEE.from, 0, 1), to: clamp(coffeeSet.to ?? COFFEE.to, 0, 1), cools: coffeeSet.cools ?? COFFEE.cools,
+      drain: coffeeSet.drain ?? (coffeeSet.marks?.length ? 'marks' : 'time'), minutes, empty: coffeeSet.empty ? minutesOf(coffeeSet.empty) : null,
+      sips: markFrames(S, coffeeSet.marks ?? []).filter((f) => f < total), rings, tide: coffeeSet.tide ?? COFFEE.tide, sip: COFFEE.sip,
+      mug: {x: mugO.x, y: mugO.y, rot: mugO.rot, scale: k}});
+    // the steam's strength while hot (the coffee's own, else the plain steam level, else full) times its heat
+    const given = coffeeSet.steam !== undefined, plain = F.steam !== undefined || steps.some((s) => s.ambient.steam !== undefined);
+    for (let f = 0; f < total; f++) steam[f] = (given ? num(coffeeSet.steam) : plain ? steam[f] : 1) * coffee.heat[f];
+  }
+
   // the window's weather is film-wide (the first given): snow takes the rain's place
   const windows = [F.window, ...steps.map((s) => s.ambient.window)];
   const snowOf = <K extends keyof Snow>(k: K) => windows.map((w) => w?.snow?.[k]).find((v) => v !== undefined);
@@ -391,6 +561,7 @@ export const ambientPlan = (film: FilmLike): AmbientPlan | null => {
       plan: snowPlan(SHAPES[winSet.shape ?? 'four panes'], {wind: snowOf('wind'), size: snowOf('size'), settle: snowOf('settle'), seed: snowOf('seed')})}} : {}),
     watches, time: {start, jumps}, lights, lightsOn, twinkle, phones, beats,
     beamK, beamOn, dustK, beam: beamSet ? beamGeom(beamSet) : null, dust: dustSet ? {set: dustSet, motes: makeMotes(dustSet)} : null,
+    clouds, dips, flick, flickEnv, draughts, coffee,
   };
 };
 
@@ -421,16 +592,37 @@ const candleLights = new Map<string, LightAt>();
  */
 export const ambientLight = (p: AmbientPlan, frame: number, light: LightAt | null): LightAt | null => {
   const b = p.candle ? at(p.burn, frame) : 0;
-  if (b <= 0) return light;
-  const key = `${p.candle!.x}|${p.candle!.y}`;
-  if (!candleLights.has(key)) candleLights.set(key, lightAt({mood: CANDLE_LOOK, from: {x: p.candle!.x, y: p.candle!.y}, angle: 'auto'}));
-  const c = candleLights.get(key)!;
-  const w = waver(frame / 30);
-  return mixLight(light ?? lightAt({}), {...c, ga: c.ga + 0.04 * w}, Math.min(1, b));
+  let L = light;
+  if (b > 0) {
+    const key = `${p.candle!.x}|${p.candle!.y}`;
+    if (!candleLights.has(key)) candleLights.set(key, lightAt({mood: CANDLE_LOOK, from: {x: p.candle!.x, y: p.candle!.y}, angle: 'auto'}));
+    const c = candleLights.get(key)!;
+    const w = waver(frame / 30);
+    L = mixLight(light ?? lightAt({}), {...c, ga: c.ga + 0.04 * w}, Math.min(1, b));
+  }
+  // the lamp dips (cloud.ts): the light's look eased towards a dimmer, warmer one, its place and shadows
+  // as they are; only by a dark mood, so no change in a daylight one
+  const dip = at(p.flick, frame);
+  if (dip > 0) {
+    const base = L ?? lightAt({}), k = dip * (1 - daylight(darkness(base.c1)));
+    if (k > 0) return dimLight(base, clamp(k, 0, 1));
+  }
+  return L;
+};
+
+/** how much of the grain (the static noise picture over the frame, Book.tsx) is wanted at a frame
+ *  (0..1): while a cloud is crossing in a daylight mood, or the lamp is dipping in a dark one, fading in
+ *  and out with the effect; 0 otherwise (the frame is left exactly as it is) */
+export const ambientDither = (p: AmbientPlan, frame: number, light: LightAt | null): number => {
+  if (!p.clouds.length && !p.flick.length) return 0;
+  const day = daylight(light ? darkness(light.c1) : 0);
+  const cloud = p.clouds.reduce((m, c) => Math.max(m, cloudGrain(c, frame)), 0) * day;
+  const lamp = at(p.flickEnv, frame) * (1 - day);
+  return Math.max(cloud, lamp);
 };
 
 /** filters of the ambient layers (defined once: the book is drawn once per frame) */
-export const AMBIENT_DEFS = DUST_DEFS + XMAS_LIVE_DEFS + SNOW_DEFS + `
+export const AMBIENT_DEFS = DUST_DEFS + XMAS_LIVE_DEFS + SNOW_DEFS + CLOUD_DEFS + COFFEE_DEFS + `
   <filter id="amb-steam" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="amb-win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
   <filter id="amb-halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
@@ -465,8 +657,9 @@ const curlAt = (c: Curl, tip: {x: number; y: number}, k: number, turn: number) =
 };
 
 /** the story's time at a frame: minutes past midnight (real time running, each swing eased in) */
-export const watchTime = (p: AmbientPlan, frame: number) =>
-  p.time.start + frame / 1800 + p.time.jumps.reduce((v, j) => v + j.by * ease((frame - j.a) / j.frames), 0);
+const minutesAt = (t: AmbientPlan['time'], frame: number) =>
+  t.start + frame / 1800 + t.jumps.reduce((v, j) => v + j.by * ease((frame - j.a) / j.frames), 0);
+export const watchTime = (p: AmbientPlan, frame: number) => minutesAt(p.time, frame);
 
 /** the beat under way at a frame (or null) */
 const beatNow = (p: AmbientPlan, frame: number) => p.beats.find((b) => frame >= b.f && frame < b.f + beatFrames(b)) ?? null;
@@ -476,11 +669,31 @@ const clockAt = (p: AmbientPlan, frame: number) => { const m = Math.floor(watchT
 /** where an object lies on the desk: its drawing's origin, turned and sized */
 const placeOf = (o: {x: number; y: number; rot: number; scale: number}) => `translate(${f4(o.x)} ${f4(o.y)}) rotate(${f4(o.rot)})${o.scale !== 1 ? ` scale(${f4(o.scale)})` : ''}`;
 
-/** on the desk, under the pages: the shavings, the tea light's flame, the watch's hands, the fairy
- *  lights' switch and a phone that has beats (drawn here every frame, left out of the desk drawing:
- *  it buzzes) */
+/** the draught under way at a frame, and the angle at the corner's tip (radians): null outside every gust */
+const draughtNow = (p: AmbientPlan, frame: number) => {
+  const ev = p.draughts.find((d) => frame >= d.a && frame < d.a + d.frames);
+  return ev ? {ev, theta: gustTheta(ev.gust, ev.lift, frame, ev.a)} : null;
+};
+/** is the page's corner lifting at a frame? (Book.tsx then gives the right page's drawing and paper the
+ *  ids `pageFlap` copies) */
+export const pageFlapOn = (p: AmbientPlan, frame: number): boolean => {
+  const d = draughtNow(p, frame);
+  return !!d && d.ev.page && d.theta >= 1e-4;
+};
+/** the page's lifted corner at a frame, to lie over the open book's pages (in book units); empty when it
+ *  is not lifting */
+export const pageFlapSVG = (p: AmbientPlan, frame: number, turn: number): string => {
+  const d = draughtNow(p, frame);
+  return d && d.ev.page ? flapAt(d.ev.spec, d.theta, turn) : '';
+};
+
+/** on the desk, under the pages: the mug with its coffee, the shavings, the tea light's flame, the
+ *  watch's hands, the fairy lights' switch, the lifted corner of a loose sheet and a phone that has
+ *  beats (drawn here every frame, left out of the desk drawing: it buzzes) */
 export const ambientDesk = (p: AmbientPlan, frame: number, turn: number, options: Parameters<typeof drawSpotLit>[1] = {}): string => {
   let s = '';
+  // the mug with its coffee, rings and inside (drawn here every frame, left out of the desk drawing)
+  if (p.coffee) s += coffeeSVG(p.coffee, frame, turn, options);
   if (p.beats.length) {
     const b = beatNow(p, frame), shake = b ? beatAt(b, frame).shake : 0;
     for (const ph of p.phones) {
@@ -498,6 +711,9 @@ export const ambientDesk = (p: AmbientPlan, frame: number, turn: number, options
     const k = (frame - c.t0) / FALL;
     if (k > 0) s += curlAt(c, p.tip, Math.min(1, k), turn);
   }
+  // a draught lifting the free corner of a loose sheet, over the desk it lies on
+  const dr = draughtNow(p, frame);
+  if (dr && !dr.ev.page) s += flapAt(dr.ev.spec, dr.theta, turn);
   const b = p.candle ? clamp(at(p.burn, frame), 0, 1) : 0;
   if (b > 0) {
     const u = frame / 30, w = waver(u), {x, y} = p.candle!;
@@ -559,19 +775,23 @@ export const ambientAir = (p: AmbientPlan, frame: number, turn: number): string 
     const rs = seeded(9);
     const [dx, dy] = shadowAt(34, 46, turn);
     let sh = '', wi = '';
-    // it drifts in over the desk, away from the frame's edge the mug stands by
+    // it drifts in over the desk, away from the frame's edge the mug stands by; the mug may be set down
+    // a little way off (coffee.ts), and the steam goes with it
+    const mug = p.coffee ? {x: at(p.coffee.px, frame), y: at(p.coffee.py, frame)} : p.mug!;
     const dir = p.mug!.x < 0 ? 1 : -1;
     for (let i = 0; i < 8; i++) {
-      const x0 = p.mug!.x + dir * (30 + rs() * 90), sway = rs() * 6.28, sp = 0.8 + rs() * 0.4;
+      const x0 = mug.x + dir * (30 + rs() * 90), sway = rs() * 6.28, sp = 0.8 + rs() * 0.4;
       const ph = (((u / 5.5) * sp + i / 8) % 1 + 1) % 1, a = Math.sin(Math.PI * ph) ** 1.5;
-      const x = x0 + dir * 120 * ph + 26 * Math.sin(sway + ph * 5), y = p.mug!.y - 40 - 260 * ph, rx = 24 + 60 * ph, ry = 30 + 76 * ph;
+      const x = x0 + dir * 120 * ph + 26 * Math.sin(sway + ph * 5), y = mug.y - 40 - 260 * ph, rx = 24 + 60 * ph, ry = 30 + 76 * ph;
       sh += `<ellipse cx="${f4(x + dx)}" cy="${f4(y + dy)}" rx="${f4(rx)}" ry="${f4(ry)}" fill="#3a2a1a" opacity="${f4(Math.min(1, 0.2 * a * st))}"/>`;
       wi += `<ellipse cx="${f4(x)}" cy="${f4(y)}" rx="${f4(rx)}" ry="${f4(ry)}" fill="#fff" opacity="${f4(Math.min(1, 0.5 * a * st))}"/>`;
     }
     // an unseen frame round where the wisps can go keeps the blur's region the same every frame
     // (a region that changes with its content makes the browser redraw the whole frame a shade
     // differently now and then: a flicker over the picture)
-    const fr = `<rect x="${f4(p.mug!.x - 460)}" y="${f4(p.mug!.y - 520)}" width="920" height="720" fill="none"/>`;
+    // (over every place the mug may stand)
+    const [x0, x1, y0, y1] = p.coffee ? p.coffee.reach : [p.mug!.x, p.mug!.x, p.mug!.y, p.mug!.y];
+    const fr = `<rect x="${f4(x0 - 460)}" y="${f4(y0 - 520)}" width="${p.coffee ? f4(x1 - x0 + 920) : 920}" height="${p.coffee ? f4(y1 - y0 + 720) : 720}" fill="none"/>`;
     s += `<g filter="url(#amb-steam)">${fr}${sh}</g><g filter="url(#amb-steam)">${fr}${wi}</g>`;
   }
   const m = mothPos(p, frame);
@@ -716,6 +936,9 @@ export const ambientTop = (p: AmbientPlan, frame: number, light: LightAt | null,
     const L = light ?? lightAt({});
     s += dustSVG(p.dust!.motes, p.dust!.set, frame, {x: L.x, y: L.y, r: L.r}, p.beam, p.beam ? clamp(at(p.beamOn, frame), 0, 1) : 0, dK);
   }
+  // a cloud's shadow over the daylight (a window's light and the beam are daylight too, so under it; the
+  // lamps, a phone's screen and the fairy lights are not, so over it)
+  for (const c of p.clouds) s += cloudSVG(c, frame, daylight(light ? darkness(light.c1) : 0));
   // a phone's lit screen: a light, so over the mood; its pool of light on the desk round it
   const beat = beatNow(p, frame);
   if (beat) {

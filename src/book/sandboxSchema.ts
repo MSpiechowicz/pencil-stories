@@ -13,7 +13,7 @@ import {zColor} from '@remotion/zod-types';
 import {COVERS, COVER_TYPES, DESKS} from './desk';
 import {SPOTS} from './mood';
 import {WINDOWS} from './ambient';
-import {PROP_LIBRARY, type PropId} from './props';
+import {PROP_LIBRARY, isLooseSheet, type PropId} from './props';
 import {LIBRARY_IDS} from '../pencil/library';
 import {DESK_TOPS} from './deskTops';
 import {SURFACE_COLORS} from './surface';
@@ -452,6 +452,14 @@ const when = (count: number, max: number) => z.discriminatedUnion('timing', [
   z.object({timing: z.literal('when the character is drawn')}),
   z.object({timing: z.literal('when the handwriting is drawn')}),
 ]).describe('when it happens').default({timing: 'spread over the film', count, seed: 1});
+/** when, with its seed a setting of its own (the effect's shape or where it falls): `count` times spread
+ *  over the film, or each time the character / the handwriting starts being drawn */
+const whenOnly = (count: number, max: number) => z.discriminatedUnion('timing', [
+  z.object({timing: z.literal('spread over the film'), count: num(1, max, 1, count, 'how many times')}),
+  z.object({timing: z.literal('when the character is drawn')}),
+  z.object({timing: z.literal('when the handwriting is drawn')}),
+]).describe('when it happens').default({timing: 'spread over the film', count});
+const SHEET_CHOICES = ['first one that fits', ...PROP_LIBRARY.filter((i) => isLooseSheet(i.id)).map((i) => i.id)] as [string, ...string[]];
 const ambientChange = {
   atMove: num(1, 20, 1, 1, 'as this page move (1 = the first) begins'),
   steam: choice(['keep', 'off', 'on'], 'keep', "the mug's steam from then on"),
@@ -477,6 +485,10 @@ const ambientChange = {
   phoneBeats: numOpt(0, 10, 1, 0, "(new) times the phone lights up during this step (needs the office or teen desk's phone); 0 = none"),
   fairyLights: choiceOpt(['keep', 'off', 'on'], 'keep', "(new) the fairy lights from then on (needs the 'fairy-lights' object on the desk): the bulbs ease on or out, the pack's switch slides"),
   fairyTwinkle: choiceOpt(['keep', 'off', 'on'], 'keep', '(new) the fairy lights twinkling from then on (off: steady)'),
+  clouds: numOpt(0, 10, 1, 0, "(new) cloud shadows passing during this step (the cloud's settings; a daylight mood); 0 = none"),
+  flickers: numOpt(0, 10, 1, 0, "(new) times the lamp dips during this step (the flicker's settings; a dark mood); 0 = none"),
+  draughts: numOpt(0, 10, 1, 0, "(new) draughts lifting a corner during this step (the draught's settings); 0 = none"),
+  coffeeRings: numOpt(0, 5, 1, 0, "(new) times the mug is set down and leaves a fresh ring during this step (needs the coffee); 0 = none"),
 };
 export const ambientSchema = z.object({
   steam: group(z.object({on: on('steam rising from the mug (if one is on the desk)'), strength: num(0.1, 2, 0.05, 1, '1 = the mockup\'s look')})),
@@ -535,6 +547,47 @@ export const ambientSchema = z.object({
     glow: num(0, 1, 0.05, 0.35, 'the pool of its light on the desk round it; 0 = none'),
     litFrames: num(30, 600, 1, 96, 'frames the screen stays lit before it dims'),
     clock: flag(true, "its lock screen shows the story's time (the watch's)"),
+  })),
+  cloud: group(z.object({
+    on: on("a cloud's shadow crosses the desk, the book and the page by day (needs a daylight mood, or none: a dark mood leaves it out)"),
+    when: whenOnly(1, 10),
+    size: choice(['small', 'big'], 'big', 'a small cloud or a big one'),
+    strength: num(0.05, 0.6, 0.01, 0.24, 'how dark its shade: 0.14 faint, 0.24 soft, 0.36 deep'),
+    speed: choice(['slow', 'drifting'], 'slow', 'slow (14 seconds across) or drifting (8)'),
+    from: choice(['left', 'right'], 'left', 'the side it comes in from'),
+    seed: num(1, 99, 1, 3, 'its shape (and, spread over the film, where it falls)'),
+  })),
+  flicker: group(z.object({
+    on: on('the lamp dips for a moment: the light dims and warms, every shadow where it was (needs a dark mood: lamp, night, low or the tea light)'),
+    when: whenOnly(1, 10),
+    kind: choice(['flicker', 'sag', 'brown-out'], 'flicker', 'a flicker (three quick dips and a small one), a slow sag, or a brown-out that holds before it recovers'),
+    depth: num(0.1, 1, 0.05, 0.6, 'how far it dips: 0.35 slight, 0.6 noticeable, 0.9 deep'),
+    seed: num(1, 99, 1, 1, 'where in the film (spread over the film)'),
+  })),
+  draught: group(z.object({
+    on: on('a draught lifts the free corner of a loose sheet, or the page corner: it curls, wavers and settles back, its shadow growing under it'),
+    when: whenOnly(1, 10),
+    what: choice(['a loose sheet', 'the page corner'], 'a loose sheet', "a loose sheet's free corner (the sheet must lie so one corner is in the picture and off the book: desk > by hand), or the right page's outer bottom corner (never across a page turn)"),
+    sheet: choice(SHEET_CHOICES, 'first one that fits', 'which loose sheet (a loose sheet)'),
+    corner: choice(['top right', 'top left', 'bottom right', 'bottom left'], 'top right', "the sheet's corner that lifts"),
+    lift: num(0.1, 1, 0.05, 0.5, 'how high: 0.3 slight, 0.5 noticeable, 0.7 high'),
+    size: num(0.3, 2, 0.05, 1, 'how large the corner is: 0.75 small, 1 medium, 1.35 large'),
+    gust: choice(['one lift', 'flutter'], 'one lift', 'one lift (a rise, a waver, a settle, a small second lift) or a flutter'),
+    seed: num(1, 99, 1, 1, 'where in the film (spread over the film)'),
+  })),
+  coffee: group(z.object({
+    on: on("the coffee in the mug goes down, with the inside of the cup showing what it leaves (needs the mug on the desk; it is drawn live: desk > by hand puts it where you like)"),
+    from: num(0, 1, 0.01, 0.92, 'how full as the film begins (1: to the rim)'),
+    to: num(0, 1, 0.01, 0, 'how full at the end (0: drunk to the dregs)'),
+    drain: choice(["with the story's time", 'a sip on each story mark'], "with the story's time", "with the story's time (like the watch: full at the film's start time, gone at the time below; a move that jumps the watch forward drops the level with it) or a sip each time the character or the handwriting starts being drawn"),
+    emptyAt: z.string().regex(TIME_OR_KEEP).describe("with the story's time: when it is gone, HH:MM ('keep': the story's time at the film's last frame)").default('keep'),
+    sipOn: choice(['the character is drawn', 'the handwriting is drawn', 'both'], 'both', 'a sip on each story mark: on which'),
+    steam: flag(true, "steam while it is hot: strong at first, thinning as it cools and as the level falls, none once the cup is empty (replaces the plain steam setting for the mug)"),
+    cools: choice(['slow', 'fast'], 'slow', 'slowly (warm to the end) or fast (cold halfway)'),
+    tide: flag(true, 'the marks the coffee leaves inside the cup (a mottled film, a soft band at its old top line), and the dregs at the bottom'),
+    ring: flag(true, 'the mug is set down a little way off and leaves a fresh ring where it stood, wet at first, drying (needs room in the picture, off the book; with no hand in the picture, best across a page turn)'),
+    ringWhen: whenOnly(1, 5),
+    ringSeed: num(1, 99, 1, 1, 'where in the film the ring comes (spread over the film)'),
   })),
   change: z.discriminatedUnion('change', [
     z.object({change: z.literal('none')}),

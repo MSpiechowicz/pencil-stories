@@ -663,6 +663,13 @@ const waxSpots = (cx: number, cy: number, seed0: number, k = 1): string => {
   </g>`;
 };
 
+/** is this a loose sheet (lying by its top left corner, under everything: a desk's own sheet, a
+ *  child's drawing, a pencil sketch)? ambient.ts lifts the corner of one in a draught */
+export const isLooseSheet = (id: string) => id in SHEETS || id === 'drawing' || id.startsWith('sketch-');
+/** an object's own drawing, in its own frame (its drawing's origin at 0, 0) without any shadow of
+ *  its own on the desk: what ambient.ts copies when a corner of a sheet lifts */
+export const itemSVG = (id: string, o: PropOptions = {}): string => itemOf(id).svg(o);
+
 /** one object drawn on its own, with its shadows from a light turned `turn` (for an object
  *  ambient.ts draws every frame: liveProps) */
 export const drawSpotLit = (s: PropSpot, o: PropOptions, turn: number): string => lit(turn, () => drawSpot(s, o));

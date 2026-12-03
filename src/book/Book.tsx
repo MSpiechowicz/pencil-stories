@@ -23,7 +23,9 @@ import {fanSheet, polyD, riffleProgress, stackProgress, swingEase, turnEase, tur
 import {VIGNETTE, shadowAt} from './desk';
 import {deskTone, sceneSVG, type SceneSettings} from './theme';
 import {SHADOW0, moodTrackFor, type Light, type LightAt} from './mood';
-import {AMBIENT_DEFS, ambientAir, ambientDesk, ambientFor, ambientLight, ambientTop, type Ambient} from './ambient';
+import {AMBIENT_DEFS, ambientAir, ambientDesk, ambientDither, ambientFor, ambientLight, ambientTop, pageFlapOn, pageFlapSVG, type Ambient} from './ambient';
+import {DITHER} from './cloud';
+import {PAGE_FLAP_IDS} from './draught';
 import {awayTransform, lean, piecePath, stubPath, tearLine, tearState, tearX} from './tear';
 import {STACK, pagesOf, surfaceOf, type Pages} from './surface';
 import {SURFACE_DEFS, SurfaceScene} from './Surfaces';
@@ -167,11 +169,12 @@ const ToolLayer: React.FC<{c: {pts: {x: number; y: number}[]}; tool?: Tool; turn
 
 /** One page with everything drawn on it up to `frame`, placed at its slot in the open book.
  *  `stub`: a page torn out before it left its stub lying on this page. */
-const Page: React.FC<{side: Side; slots: Slot[]; frame: number; id: string; pencil?: boolean; stub?: boolean}> = ({side, slots, frame, id, pencil, stub}) => {
+const Page: React.FC<{side: Side; slots: Slot[]; frame: number; id: string; pencil?: boolean; stub?: boolean; gid?: string}> = ({side, slots, frame, id, pencil, stub, gid}) => {
   const pt = pencil && slots.length ? pencilAt(slots, frame, {x: PW + 420 - pageX(side), y: PH + 260}, fxTip(slots)) : null;
   return (
     <>
-      <g transform={`translate(${pageX(side)} 0)`}>
+      {/* (`gid`: a name for the page's paper and drawing, for a draught's lifted corner to copy) */}
+      <g id={gid} transform={`translate(${pageX(side)} 0)`}>
         <Paper side={side} />
         <Strokes frame={frame} slots={slots} idPrefix={id} turn={React.useContext(ShadowCtx)} />
       </g>
@@ -647,9 +650,12 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   const light0 = moods ? moods[Math.min(frame, moods.length - 1)] : null;
   const light = amb ? ambientLight(amb, frame, light0) : light0;
   const turn = light ? light.turn : 0;
+  const dither = amb ? ambientDither(amb, frame, light) : 0;
   // the desk, its props, the cover, band and ribbon for this film, with their shadows from the light
-  // (a phone with story beats is drawn every frame by ambient.ts, so it is left out of the desk)
-  const scene = sceneSVG(amb?.beats.length ? {...sceneFilm, liveProps: amb.phones.map((p) => p.id)} : sceneFilm, turn);
+  // (a phone with story beats and a mug with coffee are drawn every frame by ambient.ts, so they are left out
+  // of the desk)
+  const live = amb ? [...(amb.beats.length ? amb.phones.map((p) => p.id) : []), ...(amb.coffee ? ['mug'] : [])] : [];
+  const scene = sceneSVG(live.length ? {...sceneFilm, liveProps: live} : sceneFilm, turn);
   const placeTf = isPlaced(film.place) ? placeTransform(film.place) : undefined;
   // where the pages put the drawing tool this frame (collected as they render, drawn after them)
   const tools: {pts: {x: number; y: number}[]} = {pts: []};
@@ -666,6 +672,8 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   // what lies where
   const a = st.spread;
   const tearing = tr ? null : S.tears.find((t) => t.spread === a && f >= t.start && f < t.end) ?? null;
+  // a draught lifting the right page's outer corner (never over a turn, a tear or another surface)
+  const pageLift = !!amb && !tr && !tearing && !surf && pageFlapOn(amb, f);
   let base: React.ReactNode;
   if (tearing) {
     base = <TearUnder tear={tearing} frame={f} S={S} get={get} stub={stub} />;
@@ -680,7 +688,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
           const ho = handOff([{slots: get(a, 'left'), map: (p) => ({x: p.x + pageX('left'), y: p.y})}, {slots: get(a, 'right'), map: (p) => ({x: p.x + pageX('right'), y: p.y})}], f);
           return <>
             <Page side="left" slots={get(a, 'left')} frame={f} id={`s${a}l`} pencil={!ho} stub={stub(a, 'left')} />
-            <Page side="right" slots={get(a, 'right')} frame={f} id={`s${a}r`} pencil={!ho} stub={stub(a, 'right')} />
+            <Page side="right" slots={get(a, 'right')} frame={f} id={`s${a}r`} pencil={!ho} stub={stub(a, 'right')} gid={pageLift ? PAGE_FLAP_IDS.page : undefined} />
             {ho && <ToolPoint x={ho.x} y={ho.y} />}
           </>;
         })()}
@@ -817,6 +825,8 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         <Block side="right" t={tR} />
         {base}
         {!tr && <SpineShade />}
+        {/* a draught lifts the page's outer corner: its drawing and paper copied, the next page under it */}
+        {pageLift && <><defs><g id={PAGE_FLAP_IDS.under}><Paper side="right" /></g></defs><Raw svg={pageFlapSVG(amb!, f, turn)} /></>}
         {/* the eraser and the marker of the pencil's tricks, over both pages */}
         {!tr && <Tools pages={[{slots: get(a, 'left'), dx: -PW}, {slots: get(a, 'right'), dx: 0}]} frame={f} turn={turn} offY={PH + 560} />}
         {tearing && <TearPiece tear={tearing} frame={f} S={S} />}
@@ -842,6 +852,10 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         {amb && <Raw svg={ambientTop(amb, frame, light, viewBox(vx, cy, VW, VH, roll))} />}
         </g>
       </svg>
+      {/* a cloud's shade or the lamp's dip is soft and wide: a fine grain (a static noise picture, one pixel
+          to a pixel, never a filter's noise) breaks up the steps of colour that would show as rings */}
+      {dither > 0 && <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', background: `url(${staticFile(DITHER.file)}) repeat`,
+        backgroundSize: `${DITHER.size}px ${DITHER.size}px`, imageRendering: 'pixelated', mixBlendMode: 'overlay', opacity: DITHER.opacity * dither}} />}
       {outroText && (
         <>
           <AbsoluteFill style={{background: `rgba(20,18,17,${0.75 * outroIn})`}} />

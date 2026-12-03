@@ -8,9 +8,16 @@
 // the string clear of the book; and the window's snow (snow.ts): the rain's plans left as they were,
 // each pane's lower edge worked out from its outline, the levels and the ridge easing without a snap,
 // every flake entering above the box and leaving below it (never appearing or vanishing inside), and
-// every frame a pure function.
+// every frame a pure function; and the four quiet changes (cloud.ts, draught.ts, coffee.ts): a cloud
+// starting and ending outside every frame, the grain and the lamp's dip easing with no snap and every dip
+// down and up over eight frames at least, a draught's corner rising and settling at rest with no jump in
+// its angle or in the picture of it, never across a page turn, and the coffee's level, heat, marks and
+// the mug's moves easing, the mug and its inside drawn the same every time.
 // Run: npx tsx scripts/check-book-ambient.ts
-import {SHAPES, ambientFor, ambientLight, flashAt, mothPos, type AmbientPlan, type WindowShape} from '../src/book/ambient';
+import {SHAPES, ambientDither, ambientFor, ambientLight, ambientDesk, flashAt, mothPos, pageFlapSVG, type AmbientPlan, type WindowShape} from '../src/book/ambient';
+import {cloudBounds} from '../src/book/cloud';
+import {gustTheta} from '../src/book/draught';
+import {coffeeSVG} from '../src/book/coffee';
 import {snowAt, snowSVG} from '../src/book/snow';
 import {schedule} from '../src/book/timeline';
 import {VH0, VW0, CY, wideCameraFor} from '../src/book/camera';
@@ -202,4 +209,93 @@ for (const shape of ['four panes', 'round', 'blinds'] as WindowShape[]) for (con
   snowSVG(pl, 50, 1, 0.9);
   const again = snowSVG(pl, 321, 0.55, 0.6);
   console.log(`  amount rising 0 to 1 over 100 frames: no flake's strength changes by more than ${worst.toFixed(4)} (of at most 0.34) in a frame; none shown at amount 0: ${none}; same frame drawn twice, another between: ${first === again ? 'identical' : 'DIFFERENT'} (${first.length} characters)`);
+}
+
+/* ---------------- a cloud, the lamp's dips, a draught, the coffee ---------------- */
+
+const lab = (name: string, layout: BookLayout = 'wide') => ambientLab(layout).find((x) => x.name === name)!;
+/** the longest run of frames a track stays above zero, and the shortest */
+const runs = (a: number[]) => {
+  const out: number[] = [];
+  let n = 0;
+  for (const v of [...a, 0]) { if (v > 1e-9) n++; else if (n) { out.push(n); n = 0; } }
+  return out;
+};
+/** the mean change of a rendering between two frames, for strings: how many characters differ in a row is
+ *  too crude, so the checks below compare the numbers behind them */
+const MOODS_USED = {day: moodTrackFor(lab('cloud').film.S, lab('cloud').film.total, lab('cloud').film.light), lamp: moodTrackFor(lab('lamp dips').film.S, lab('lamp dips').film.total, lab('lamp dips').film.light)};
+
+console.log('\ncloud');
+for (const layout of ['wide', 'tall'] as const) {
+  const {film} = lab('cloud', layout), p = ambientFor(film) as AmbientPlan, view = viewsOf(film, layout);
+  const half = Math.max(...Array.from({length: film.total}, (_, f) => { const v = view(f); return (Math.abs(v.w * Math.cos((v.roll * Math.PI) / 180)) + Math.abs(v.h * Math.sin((v.roll * Math.PI) / 180))) / 2 + Math.abs(v.cx); }));
+  for (const c of p.clouds) {
+    const a = cloudBounds(c, c.a)!, b = cloudBounds(c, c.a + c.frames)!;
+    const xs = Array.from({length: c.frames + 1}, (_, i) => (cloudBounds(c, c.a + i)!.x0 + cloudBounds(c, c.a + i)!.x1) / 2);
+    console.log(`  ${layout}: pass ${c.a}-${c.a + c.frames}: reach at its start ${a.x0.toFixed(0)}..${a.x1.toFixed(0)}, at its end ${b.x0.toFixed(0)}..${b.x1.toFixed(0)}; the widest view reaches +-${half.toFixed(0)}: ` +
+      `${a.x1 < -half && b.x0 > half ? 'outside every frame at both ends' : 'VISIBLE AT AN END'}; across ${stepJerk(xs)}`);
+  }
+  const grain = Array.from({length: film.total}, (_, f) => ambientDither(p, f, MOODS_USED.day![f]));
+  console.log(`  ${layout}: grain ${stepJerk(grain)}; ${grain[0]} at the first frame, ${grain[film.total - 1]} at the last, most ${Math.max(...grain).toFixed(3)}`);
+}
+{
+  // by a dark mood the cloud is left out (and its grain): the same film in the lamp's light
+  const {film} = lab('cloud'), dark = {...film, light: {mood: 'lamp' as const}}, p = ambientFor(dark) as AmbientPlan;
+  const L = moodTrackFor(dark.S, dark.total, dark.light)!;
+  console.log(`  in a lamp mood: grain most ${Math.max(...L.map((l, f) => ambientDither(p, f, l))).toFixed(3)} (expected 0)`);
+}
+
+console.log('\nlamp dips');
+{
+  const {film} = lab('lamp dips'), p = ambientFor(film) as AmbientPlan;
+  const L = moodTrackFor(film.S, film.total, film.light)!;
+  console.log(`  dip ${stepJerk(p.flick)}; most ${Math.max(...p.flick).toFixed(3)}; runs of frames down and up: ${runs(p.flick).join(', ')} (every one at least 8: ${runs(p.flick).every((n) => n >= 8)})`);
+  const dim = Array.from({length: film.total}, (_, f) => ambientLight(p, f, L[f])!);
+  const same = dim.every((l, f) => l.x === L[f].x && l.y === L[f].y && l.a === L[f].a && l.turn === L[f].turn);
+  console.log(`  the light's place, aim and shadows exactly as they were on every frame: ${same}; pool radius ${stepJerk(dim.map((l) => l.r))}, glow ${stepJerk(dim.map((l) => l.ga))}, centre colour ${stepJerk(dim.map((l) => +l.c0.slice(4, -1).split(',')[0]))}`);
+  const grain = Array.from({length: film.total}, (_, f) => ambientDither(p, f, dim[f]));
+  console.log(`  grain ${stepJerk(grain)}; ${grain[0]} at the first frame, most ${Math.max(...grain).toFixed(3)}`);
+  // by day (no change) a dip is left out: the same film under the day's light
+  const day = {...film, light: {mood: 'day' as const}}, pd = ambientFor(day) as AmbientPlan, Ld = moodTrackFor(day.S, day.total, day.light)!;
+  console.log(`  by day: lights changed ${Array.from({length: day.total}, (_, f) => ambientLight(pd, f, Ld[f])).filter((l, f) => l !== Ld[f]).length} frames (expected 0), grain most ${Math.max(...Ld.map((l, f) => ambientDither(pd, f, l))).toFixed(3)}`);
+}
+
+console.log('\ndraught');
+for (const name of ['draught: sheet', 'draught: sheet, flutter', 'draught: page']) {
+  const {film} = lab(name), p = ambientFor(film) as AmbientPlan;
+  for (const d of p.draughts) {
+    const th = Array.from({length: d.frames + 8}, (_, i) => gustTheta(d.gust, d.lift, d.a + i - 4, d.a));
+    const peak = Math.max(...th);
+    console.log(`  ${name}: gust ${d.a}-${d.a + d.frames}; angle at the tip ${stepJerk(th)}; first/last frame ${th[4].toExponential(1)} / ${th[d.frames + 3].toExponential(1)}; peak ${((peak * 180) / Math.PI).toFixed(1)} degrees`);
+    // the picture of the corner: no frame of it differs from the next by more than its angle does
+    const svgs = Array.from({length: d.frames + 1}, (_, i) => (d.page ? pageFlapSVG(p, d.a + i, 0) : ambientDesk(p, d.a + i, 0)));
+    const len = svgs.map((v) => v.length);
+    console.log(`    drawn from frame ${svgs.findIndex((v) => v.includes('clip-path'))} to ${svgs.length - 1 - [...svgs].reverse().findIndex((v) => v.includes('clip-path'))}; same frame twice: ${svgs[40] === (d.page ? pageFlapSVG(p, d.a + 40, 0) : ambientDesk(p, d.a + 40, 0)) ? 'identical' : 'DIFFERENT'}; ${len[40]} characters`);
+    if (d.page) {
+      const clash = [...film.S.turns, ...film.S.tears].filter((t) => t.start < d.a + d.frames + 30 && t.end > d.a - 30).length;
+      console.log(`    page corner: ${clash} turns or tears within 30 frames of the gust (expected 0)`);
+    }
+  }
+}
+{
+  // a film without the sheet where it needs it: left out, not an error
+  const {film} = lab('draught: sheet'), none = {...film, props: undefined, sheetsListed: undefined}, p = ambientFor(none) as AmbientPlan;
+  console.log(`  no loose sheet on the desk: ${p.draughts.length} gusts (expected 0)`);
+}
+
+console.log('\ncoffee');
+for (const name of ['coffee: with the time', 'coffee: sips', 'coffee: a ring']) {
+  const {film} = lab(name), p = ambientFor(film) as AmbientPlan, c = p.coffee!;
+  const last = film.total - 1;
+  console.log(`  ${name} (${film.total} frames): level ${c.level[0].toFixed(3)} -> ${c.level[last].toFixed(3)}, ${stepJerk(c.level)}; heat ${c.heat[0].toFixed(3)} -> ${c.heat[last].toFixed(3)}, ${stepJerk(c.heat)}`);
+  console.log(`    steam ${stepJerk(p.steam)}; steam at the end ${p.steam[last].toFixed(3)}${c.level[last] < 0.01 ? ' (the cup is empty: expected 0)' : ''}`);
+  for (const [i, t] of c.tides.entries()) console.log(`    mark ${i} at level ${t.level.toFixed(2)}: ${stepJerk(t.alpha)}`);
+  console.log(`    mug at ${c.px[0].toFixed(0)},${c.py[0].toFixed(0)} -> ${c.px[last].toFixed(0)},${c.py[last].toFixed(0)}; x ${stepJerk(c.px)}, y ${stepJerk(c.py)}; rings ${c.stains.map((s) => `at ${s.a} where it stood ${s.x},${s.y}`).join('; ') || 'none'}`);
+  const f = Math.min(last, 200);
+  console.log(`    the same frame drawn twice: ${coffeeSVG(c, f, 0) === coffeeSVG(c, f, 0) ? 'identical' : 'DIFFERENT'} (${coffeeSVG(c, f, 0).length} characters)`);
+}
+{
+  // no mug on the desk: left out
+  const {film} = lab('coffee: sips'), none = {...film, props: [] as never[]}, p = ambientFor(none) as AmbientPlan;
+  console.log(`  no mug on the desk: coffee ${p.coffee ? 'PLANNED' : 'left out'}`);
 }

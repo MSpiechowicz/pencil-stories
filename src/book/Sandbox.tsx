@@ -325,6 +325,12 @@ const ambientChangeOf = (a: P['ambient'], c: AmbientChange, win: number): Ambien
   if (c.phoneBeats) { const ph = a.phone ?? {message: 'message', buzz: true, glow: 0.35, litFrames: 96, clock: true};
     out.phone = {count: c.phoneBeats, seed: c.seed ?? 1, message: ph.message, buzz: ph.buzz, glow: ph.glow, lit: ph.litFrames, clock: ph.clock}; }
   if (c.watchTime && c.watchTime !== 'keep') out.watch = {time: c.watchTime, ...(c.watchSwingFrames ? {jump: c.watchSwingFrames} : {})};
+  // clouds, lamp dips, draughts and rings of the step's own, spread over it from the seed (the settings of the
+  // effect as set for the film, else its defaults)
+  if (c.clouds) out.cloud = {count: c.clouds, seed: c.seed ?? 1, ...(a.cloud ? {size: a.cloud.size, strength: a.cloud.strength, speed: a.cloud.speed, from: a.cloud.from} : {})};
+  if (c.flickers) out.flicker = {count: c.flickers, seed: c.seed ?? 1, ...(a.flicker ? {kind: a.flicker.kind, depth: a.flicker.depth} : {})};
+  if (c.draughts) out.draught = {count: c.draughts, seed: c.seed ?? 1, ...(a.draught ? draughtLook(a.draught) : {})};
+  if (c.coffeeRings) out.coffee = {ring: {count: c.coffeeRings, seed: c.seed ?? 1}};
   if ((c.fairyLights && c.fairyLights !== 'keep') || (c.fairyTwinkle && c.fairyTwinkle !== 'keep')) out.lights = {
     ...(c.fairyLights && c.fairyLights !== 'keep' ? {on: c.fairyLights === 'on'} : {}), ...(c.fairyTwinkle && c.fairyTwinkle !== 'keep' ? {twinkle: c.fairyTwinkle === 'on'} : {})};
   return out;
@@ -373,6 +379,14 @@ const deskOf = (d: P['desk']): SceneSettings => {
 type When = P['ambient']['moth']['when'];
 const momentsOf = (w: When): Moments =>
   w.timing === 'spread over the film' ? {count: w.count, seed: w.seed} : {marks: [w.timing === 'when the character is drawn' ? 'character' : 'handwriting']};
+/** the same for a `when` whose seed is a setting of its own (the cloud's, the lamp's, the draught's, the ring's) */
+const momentsWith = (w: P['ambient']['cloud']['when'], seed: number): Moments =>
+  w.timing === 'spread over the film' ? {count: w.count, seed} : {marks: [w.timing === 'when the character is drawn' ? 'character' : 'handwriting']};
+/** a draught's look (what lifts, how) from its settings */
+const draughtLook = (d: P['ambient']['draught']) => ({
+  what: d.what === 'the page corner' ? 'page' as const : 'sheet' as const, ...(d.sheet !== 'first one that fits' ? {sheet: d.sheet} : {}),
+  corner: d.corner, lift: d.lift, size: d.size, gust: d.gust,
+});
 
 /** `timed`: with the animation too (shavings falling, the moth); without, only the atmosphere
  *  (steam, the window light with its rain, lightning, the tea light burning) */
@@ -395,6 +409,15 @@ const ambientOf = (a: P['ambient'], timed = true): Ambient | undefined => {
   if (a.beam?.on) out.beam = {from: a.beam.from, angle: a.beam.angle, width: a.beam.width, strength: a.beam.strength, color: a.beam.colour};
   if (a.dust?.on) out.dust = {count: a.dust.count, size: a.dust.size, drift: a.dust.drift, near: a.dust.nearMotes, seed: a.dust.seed};
   if (timed && a.phone?.on) out.phone = {...momentsOf(a.phone.when), message: a.phone.message, buzz: a.phone.buzz, glow: a.phone.glow, lit: a.phone.litFrames, clock: a.phone.clock};
+  // a cloud's shadow, the lamp dipping, a draught lifting a corner, the coffee going down: all happen over time
+  if (timed && a.cloud?.on) out.cloud = {...momentsWith(a.cloud.when, a.cloud.seed), size: a.cloud.size, strength: a.cloud.strength, speed: a.cloud.speed, from: a.cloud.from};
+  if (timed && a.flicker?.on) out.flicker = {...momentsWith(a.flicker.when, a.flicker.seed), kind: a.flicker.kind, depth: a.flicker.depth};
+  if (timed && a.draught?.on) out.draught = {...momentsWith(a.draught.when, a.draught.seed), ...draughtLook(a.draught)};
+  if (timed && a.coffee?.on) {
+    const c = a.coffee, marks = c.sipOn === 'both' ? ['character', 'handwriting'] : [c.sipOn === 'the character is drawn' ? 'character' : 'handwriting'];
+    out.coffee = {from: c.from, to: c.to, cools: c.cools, tide: c.tide, steam: c.steam, ...(c.drain === 'a sip on each story mark' ? {drain: 'marks' as const, marks} : {drain: 'time' as const, ...(c.emptyAt !== 'keep' ? {empty: c.emptyAt} : {})}),
+      ...(c.ring ? {ring: momentsWith(c.ringWhen, c.ringSeed)} : {})};
+  }
   // the watch's time is part of the look (its hands are drawn whenever it is on the desk)
   const w = a.watch ?? {time: '21:40', seconds: 'tick'};
   if (w.time !== '21:40' || w.seconds !== 'tick') out.watch = {time: w.time, seconds: w.seconds};

@@ -68,11 +68,12 @@ const STACKS = `<g transform="translate(8 12)" opacity="0.55" filter="url(#dk-ca
 /** a real scene (theme.ts sceneSVG: desk, props, the book's shadow, boards, band; the ribbon) with
  *  the page stacks, as the film draws everything under the pages */
 const bookOf = (sc) => `${sc.desk}${sc.book ?? ""}${STACKS}${sc.ribbon}${block('left', 13)}${block('right', 26)}`;
-/** draw SVG content at the film's 16:9 framing and save it as a picture */
-const picture = (name, content, {width = 3840, alpha = false} = {}) => {
+/** draw SVG content at the film's 16:9 framing (`ext`: that much more of the desk round it, for a
+ *  close look at something at the picture's edge) and save it as a picture */
+const picture = (name, content, {width = 3840, alpha = false, ext = 1} = {}) => {
   const height = Math.round(width * 9 / 16);
   const html = join(CACHE, `${name}.html`), png = join(CACHE, `${name}.png`);
-  writeFileSync(html, `<!doctype html><html><body style="margin:0;background:${alpha ? 'transparent' : '#000'}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${-VW / 2} ${CY - VH / 2} ${VW} ${VH}" width="${width}" height="${height}"><defs>${R.DESK_DEFS}</defs>${content}</svg></body></html>`);
+  writeFileSync(html, `<!doctype html><html><body style="margin:0;background:${alpha ? 'transparent' : '#000'}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${-VW * ext / 2} ${CY - VH * ext / 2} ${VW * ext} ${VH * ext}" width="${width}" height="${height}"><defs>${R.DESK_DEFS}</defs>${content}</svg></body></html>`);
   execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', ...(alpha ? ['--default-background-color=00000000'] : []),
     `--window-size=${width},${height}`, `--screenshot=${png}`, pathToFileURL(html).href], {stdio: 'ignore'});
   if (alpha) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, join(OUT, `${name}.png`)]); return `${name}.png`; }
@@ -130,6 +131,32 @@ for (const desk of ['office', 'teen']) {
     svg: R.propsSVG(desk, {props: [ph], sheetsListed: true})};
 }
 
+// sections 5f and 5g: today's walnut desk laid out by hand (theme.ts sceneSVG with `props`), with
+// the object that moves left out of the picture and drawn live by the page from the same code:
+// - 5f: the stained sheet turned so one corner lies free in the picture (the desk's own sheets all
+//   reach under the book or out of the frame), for that corner to lift in a draught;
+// - 5g: the mug moved to the right of the book, on the ruled notes (the shavings, eraser and pencil
+//   that lie there today left out), for its coffee to go down and leave a ring.
+{
+  const W = R.spotsOf('walnut', null), cover = {color: 'brown', type: 'leather'};
+  const at = (props, id) => R.placedProps('walnut', {props, sheetsListed: true}).find((p) => p.id === id);
+  log('draught: walnut desk, a sheet with a free corner');
+  const sheet = {id: 'sheet-stained', x: -1560, y: 1117, rot: 25};
+  const dProps = W.map((s) => (s.id === 'sheet-stained' ? sheet : s));
+  const sp = at(dProps, 'sheet-stained');
+  scene.draught = {bg: picture('bg-draught', bookOf(R.sceneSVG({desk: 'walnut', cover, props: dProps, sheetsListed: true}, 0))),
+    // the sheet's top left corner, its turn and size (props.ts placedProps), and its drawing
+    at: {x: sp.x, y: sp.y, rot: sp.rot, w: sp.box[2], h: sp.box[3]}, svg: R.propsSVG('walnut', {props: [sheet], sheetsListed: true})};
+  log('coffee: walnut desk, the mug on the notes');
+  const mug = {id: 'mug', x: 1262, y: 1050, rot: 0};
+  const rest = W.filter((s) => !['mug', 'shavings', 'eraser', 'pencil'].includes(s.id));
+  const m = at([...rest, mug], 'mug');
+  // (the mug lies at the 16:9 picture's right edge: the picture takes in 1.4 times as much desk, so
+  // the close-up can show the whole mug as a 9:16 film would)
+  scene.coffee = {ext: 1.4, bg: picture('bg-coffee', bookOf(R.sceneSVG({desk: 'walnut', cover, props: rest, sheetsListed: true}, 0)), {ext: 1.4, width: 5376}),
+    at: {x: m.x, y: m.y}, svg: R.propsSVG('walnut', {props: [mug], sheetsListed: true})};
+}
+
 const font = join(CACHE, 'caveat.woff2');
 if (!existsSync(font)) {
   log('handwriting font');
@@ -146,9 +173,17 @@ if (!ARGS.has('--no-clips') && (ARGS.has('--clips') || !existsSync(clip))) {
 }
 scene.clip = existsSync(clip) ? 'book-lab.mp4' : null;
 
+// a tile of plain random noise for the stages' dither (uniform per pixel, no pattern: a filter's
+// noise drawn by the GPU can come out in stripes)
+const noise = join(CACHE, 'noise.png');
+if (!existsSync(noise)) {
+  const raw = join(CACHE, 'noise.raw');
+  writeFileSync(raw, Buffer.from(Array.from({length: 256 * 256}, () => Math.floor(Math.random() * 256))));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '256x256', '-i', raw, noise]);
+}
 const b64 = (f) => readFileSync(f).toString('base64');
 let html = readFileSync(join(HERE, 'template.html'), 'utf8');
-for (const [k, v] of Object.entries({FONT: b64(font), GRAIN: b64(join(ROOT, 'public', 'paper-grain.png')), STORY: readFileSync(join(CACHE, 'story.json'), 'utf8'), SCENE: JSON.stringify(scene), REAL: readFileSync(realPage, 'utf8')})) html = html.split(`{{${k}}}`).join(v);
+for (const [k, v] of Object.entries({FONT: b64(font), NOISE: b64(noise), GRAIN: b64(join(ROOT, 'public', 'paper-grain.png')), STORY: readFileSync(join(CACHE, 'story.json'), 'utf8'), SCENE: JSON.stringify(scene), REAL: readFileSync(realPage, 'utf8')})) html = html.split(`{{${k}}}`).join(v);
 const page = join(OUT, 'index.html');
 writeFileSync(page, html);
 log(`built ${page}`);

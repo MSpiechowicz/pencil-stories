@@ -8,6 +8,8 @@ import type {BookFilm} from '../book/Book';
 import {deskLayout, deskSpots} from '../book/theme';
 import {ambientFor} from '../book/ambient';
 import {beatFrames} from '../book/phone';
+import {DIP_FRAMES} from '../book/cloud';
+import {RING} from '../book/coffee';
 import {VW0, VH0, CY, frameView, placeView, wideCameraFor} from '../book/camera';
 import {pagesOf, surfaceOf} from '../book/surface';
 import {PROP_LIBRARY, type PropId} from '../book/props';
@@ -125,6 +127,10 @@ export const infoOf = (p: P): Info => {
     amb.flights.forEach((fl, i) => out.push({id: `ambient:moth:${i}`, label: 'Moth', group: 'ambient', start: fl.start, end: fl.start + fl.frames}));
     amb.curls.forEach((c, i) => out.push({id: `ambient:shavings:${i}`, label: 'Shaving', group: 'ambient', start: c.t0, end: c.t0 + 40}));
     amb.beats.forEach((b, i) => out.push({id: `ambient:phone:${i}`, label: 'Phone lights up', group: 'ambient', start: b.f, end: b.f + Math.round(beatFrames(b))}));
+    amb.clouds.forEach((c, i) => out.push({id: `ambient:cloud:${i}`, label: 'Cloud passes', group: 'ambient', start: c.a, end: c.a + c.frames}));
+    amb.dips.forEach((d, i) => out.push({id: `ambient:flicker:${i}`, label: 'Lamp dips', group: 'ambient', start: d.a, end: d.a + DIP_FRAMES[d.kind]}));
+    amb.draughts.forEach((d, i) => out.push({id: `ambient:draught:${i}`, label: 'Draught lifts a corner', group: 'ambient', start: d.a, end: d.a + d.frames}));
+    amb.coffee?.stains.forEach((st, i) => out.push({id: `ambient:ring:${i}`, label: 'Mug set down, a fresh ring', group: 'ambient', start: st.a, end: st.a + RING.dryFrom + RING.dryOver}));
     if (amb.watches.length) amb.time.jumps.forEach((j, i) => out.push({id: `ambient:watch:${i}`, label: 'Watch: time moves on', group: 'ambient', start: j.a, end: j.a + j.frames}));
   }
   out.sort((a, b) => a.start - b.start);

@@ -67,11 +67,15 @@ const wideLookOf = (s: SceneSettings): Look => {
   const props: PropsSpec = {props: s.props, propSeed: s.propSeed, propsOn: s.propsOn, propsOff: s.propsOff, propOptions: s.propOptions, ...(s.sheetsListed ? {sheetsListed: true} : {}),
     ...(s.liveProps?.length ? {liveProps: s.liveProps} : {})};
   const any = s.props !== undefined || s.propSeed !== undefined || s.propsOn !== undefined || s.propsOff !== undefined;
+  // an object drawn live (ambient.ts: the mug with its coffee) has to be left out of the desk drawing, which
+  // the walnut desk's own layout cannot do: it is laid out as the list of the same objects instead (only
+  // when asked for, so no other film changes)
+  const live = !!s.liveProps?.length && (s.desk ?? 'walnut') === 'walnut' && !any;
   return {
     desk: s.desk ?? 'walnut',
     cover: {color: s.cover?.color ?? 'brown', type: s.cover?.type ?? 'leather', band: s.cover?.band ?? true, ribbon: s.cover?.ribbon ?? true, ribbonX: s.cover?.ribbonX ?? 0, scuffs: s.cover?.scuffs ?? false},
     // the badge photo alone changes nothing unless a badge lies on the desk: keep it with the props
-    props: any || s.propOptions ? props : null,
+    props: live ? {...props, props: spotsOf('walnut', null), sheetsListed: true} : any || s.propOptions ? props : null,
     // only a surface other than the notebook changes the scene
     ...(surfaceOf(s.surface) ? {surface: s.surface} : {}),
     // only a main object moved or resized changes the scene

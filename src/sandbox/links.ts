@@ -2,6 +2,7 @@
 // light, steam from the mug, shavings from the pencil...). One table, used by the object's settings
 // in the panel, its right-click menu and nowhere else, so they always say the same thing.
 import type {P} from './model';
+import {PROP_LIBRARY, isLooseSheet} from '../book/props';
 
 export type Link = {label: string; get: (p: P) => boolean; set: (d: P, on: boolean) => void; hint?: string};
 export const LINKS: Record<string, Link[]> = {
@@ -13,6 +14,7 @@ export const LINKS: Record<string, Link[]> = {
   mug: [
     {label: 'Steam rising', get: (p) => p.ambient.steam.on, set: (d, v) => { d.ambient.steam.on = v; }},
     {label: 'Coffee spilt beside it', get: (p) => p.desk.coffeeSpill, set: (d, v) => { d.desk.coffeeSpill = v; }},
+    {label: 'Coffee going down', get: (p) => p.ambient.coffee.on, set: (d, v) => { d.ambient.coffee.on = v; }, hint: "with the story's time; its steam follows its heat"},
   ],
   pencil: [
     {label: 'Shavings from its tip', get: (p) => p.ambient.shavings.on, set: (d, v) => { d.ambient.shavings.on = v; }},
@@ -44,3 +46,8 @@ export const LINKS: Record<string, Link[]> = {
     {label: "Photo: the woman (off: the man)", get: (p) => p.desk.badgePhoto === 'woman', set: (d, v) => { d.desk.badgePhoto = v ? 'woman' : 'man'; }},
   ],
 };
+// each loose sheet: a draught may lift its free corner (it needs the corner in the picture and off the book)
+for (const i of PROP_LIBRARY) if (isLooseSheet(i.id)) LINKS[i.id] = [
+  {label: "A draught lifts its corner", get: (p) => p.ambient.draught.on && p.ambient.draught.sheet === i.id,
+    set: (d, v) => { d.ambient.draught.on = v; if (v) { d.ambient.draught.what = 'a loose sheet'; d.ambient.draught.sheet = i.id; } }, hint: 'a free corner, in the picture and off the book'},
+];
