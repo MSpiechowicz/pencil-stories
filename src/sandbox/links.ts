@@ -34,6 +34,43 @@ export const LINKS: Record<string, Link[]> = {
   'pine-sprig': [
     {label: 'A pine cone on it', get: (p) => p.desk.sprigCone, set: (d, v) => { d.desk.sprigCone = v; }},
   ],
+  glasses: [
+    {label: 'Folded (off: open)', get: (p) => p.desk.glassesPose === 'folded', set: (d, v) => { d.desk.glassesPose = v ? 'folded' : 'open'; }},
+  ],
+  envelope: [
+    {label: 'Torn open (off: sealed)', get: (p) => p.desk.envelopeSeal === 'torn', set: (d, v) => { d.desk.envelopeSeal = v ? 'torn' : 'sealed'; }},
+    {label: 'Airmail stamp (off: domestic)', get: (p) => p.desk.envelopeStamp === 'airmail', set: (d, v) => { d.desk.envelopeStamp = v ? 'airmail' : 'domestic'; }},
+  ],
+  postcard: [
+    {label: 'Written side (off: the picture)', get: (p) => p.desk.postcardSide === 'written', set: (d, v) => { d.desk.postcardSide = v ? 'written' : 'picture'; }},
+  ],
+  money: [
+    {label: 'A banknote with the coins', get: (p) => p.desk.moneyNote !== 'none', set: (d, v) => { d.desk.moneyNote = v ? '20' : 'none'; }},
+    {label: 'Invented currency (off: euro)', get: (p) => p.desk.moneyCurrency === 'invented', set: (d, v) => { d.desk.moneyCurrency = v ? 'invented' : 'euro'; }},
+  ],
+  calculator: [
+    {label: 'A receipt beside it', get: (p) => p.desk.calculatorReceipt !== 'none', set: (d, v) => { d.desk.calculatorReceipt = v ? 'short' : 'none'; }},
+  ],
+  'exercise-book': [
+    {label: 'Lying open (off: closed)', get: (p) => p.desk.exerciseOpen, set: (d, v) => { d.desk.exerciseOpen = v; }},
+  ],
+  matchbox: [
+    {label: 'Tray open (off: closed)', get: (p) => p.desk.matchboxBox === 'open', set: (d, v) => { d.desk.matchboxBox = v ? 'open' : 'closed'; }},
+    {label: 'A burnt match beside it', get: (p) => p.desk.matchboxBurnt, set: (d, v) => { d.desk.matchboxBurnt = v; }},
+  ],
+  ultrasound: [
+    {label: 'Three frames (off: one)', get: (p) => p.desk.ultrasoundFrames === '3', set: (d, v) => { d.desk.ultrasoundFrames = v ? '3' : '1'; }},
+    {label: 'The baby curled up', get: (p) => p.desk.ultrasoundCurl, set: (d, v) => { d.desk.ultrasoundCurl = v; }},
+  ],
+  'pregnancy-test': [
+    {label: 'Two lines (off: one)', get: (p) => p.desk.testLines === 'two', set: (d, v) => { d.desk.testLines = v ? 'two' : 'one'; }},
+  ],
+  'baby-socks': [
+    {label: 'Booties (off: socks)', get: (p) => p.desk.sockKind === 'booties', set: (d, v) => { d.desk.sockKind = v ? 'booties' : 'socks'; }},
+  ],
+  'soft-toy': [
+    {label: 'A bear (off: a bunny)', get: (p) => p.desk.toyKind === 'bear', set: (d, v) => { d.desk.toyKind = v ? 'bear' : 'bunny'; }},
+  ],
   phone: [
     {label: 'Lights up on a story beat', get: (p) => p.ambient.phone.on, set: (d, v) => { d.ambient.phone.on = v; }},
     {label: 'Buzzes', get: (p) => p.ambient.phone.buzz, set: (d, v) => { d.ambient.phone.buzz = v; }, hint: 'when it lights up'},

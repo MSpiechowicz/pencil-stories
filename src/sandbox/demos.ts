@@ -62,6 +62,12 @@ const putAside = (d: SandboxProps, id: string, x: number, y: number, rot = 0) =>
 /** a stained sheet turned so its top right corner lies free beside the book, in the picture (the desks' own
  *  sheets all reach under the book or out of the frame) */
 const sheetAside = (d: SandboxProps) => putAside(d, 'sheet-stained', -1560, 1117, 25);
+/** the desk by hand with just these objects (id, x, y, turn, and its size when not 1), the walnut desk's own pieces taken off:
+ *  for a demo that is about the objects laid round the book */
+const layOut = (d: SandboxProps, spots: [string, number, number, number, number?][]) => {
+  d.desk = {...d.desk, objects: {layout: 'by hand', seed: 1, named: [],
+    placed: spots.map(([id, x, y, turnDegrees, size]) => ({object: id as never, x, y, turnDegrees, ...(size ? {size} : {})}))}};
+};
 /** the mug to the right of the book, where the whole cup is in the picture */
 const mugAside = (d: SandboxProps) => putAside(d, 'mug', 1262, 1050);
 const tricksOff = (d: SandboxProps) => { d.pencilTricks = DEF().pencilTricks; };
@@ -151,6 +157,19 @@ export const DEMOS: Partial<Record<Sec, Demo[]>> = {
       apply: (d) => { d.desk.objects = parse({desk: {objects: {layout: 'shuffled', seed: 7}}}).desk.objects; }},
     {id: 'desk-coffee', label: 'Coffee spots by the mug', note: '3b: the mug has left a dried ring and a few drops on the desk beside it.',
       apply: (d) => { ensure(d, 'mug', -1330, 1430); d.desk.coffeeSpill = true; }},
+    // (new, after the lab's sections 3d and 3e: ten desk things, a baby on the way)
+    {id: 'desk-things', label: 'Ten desk things', note: "Reading glasses, an envelope, a ring of keys, a potted plant, coins and a banknote, a postcard, a calculator with its receipt, a school exercise book, a matchbox and an hourglass lie in the two strips beside the book, each turned its own way, every shadow falling down and to the right.",
+      apply: (d) => {
+        story(d);
+        layOut(d, [['glasses', -1180, 100, 90, 0.85], ['envelope', -1180, 400, 90, 0.88], ['keys', -1180, 700, -10], ['potted-plant', -1180, 925, 0, 0.85], ['money', -1180, 1215, 90],
+          ['postcard', 1180, 90, 90, 0.95], ['calculator', 1180, 370, 0, 0.8], ['exercise-book', 1180, 650, 0, 0.72], ['matchbox', 1180, 925, 90], ['hourglass', 1180, 1215, 90]]);
+      }},
+    {id: 'desk-baby', label: 'A baby on the way', note: 'An ultrasound scan, a pregnancy test, knitted socks, a pacifier, a rattle, a baby bottle, a hospital wristband, a onesie, a little knitted hat and a soft bunny lie in the two strips beside the book, each turned its own way, every shadow falling down and to the right.',
+      apply: (d) => {
+        story(d);
+        layOut(d, [['ultrasound', -1180, 215, -3, 0.92], ['hospital-band', -1185, 640, 82], ['baby-hat', -1185, 905, 12], ['rattle', -1185, 1125, -20], ['pacifier', -1185, 1295, 25],
+          ['pregnancy-test', 1185, 110, 92, 0.85], ['baby-bottle', 1185, 440, 88, 0.85], ['baby-socks', 1185, 750, 84, 0.85], ['onesie', 1185, 1035, 92, 0.9], ['soft-toy', 1185, 1270, -10, 0.85]]);
+      }},
   ],
 
   /* 4. More things the pencil can do */

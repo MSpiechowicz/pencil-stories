@@ -17,6 +17,10 @@ import {WALNUT_THINGS, coffeeStain, crumpled, eraser, lit, looseSheet, mug, pape
 import type {Reach} from './surface';
 import {WATCH_DEFS, pocketWatch, wristwatch, type WatchLook} from './watch';
 import {XMAS_BOX, XMAS_DEFS, candyCane, fairyLights, glassBauble, pineSprig, wrappedPresent, type BaubleLook, type CaneLook, type LightsLook, type PresentLook, type SprigLook} from './xmas';
+import {THINGS_DEFS, calculator, envelope, exerciseBook, hourglass, keyRing, matchbox, money, pottedPlant, postcard, readingGlasses, thingBox,
+  type CalculatorLook, type EnvelopeLook, type ExerciseLook, type GlassesLook, type HourglassLook, type KeysLook, type MatchboxLook, type MoneyLook, type PlantLook, type PostcardLook, type ThingBox, type ThingId} from './things';
+import {BABY_BOX, BABY_DEFS, babyBottle, babySocks, hospitalBand, knittedHat, onesie, pacifier, pregnancyTest, rattle, softToy, ultrasound,
+  type BandLook, type BottleLook, type HatLook, type OnesieLook, type PacifierLook, type PregnancyTestLook, type RattleLook, type SocksLook, type ToyLook, type UltrasoundLook} from './baby';
 import {sleepingScreen} from './phone';
 import {SKETCH, SKETCH_TINT, sketchSVG, type SketchId, type SketchLook} from './sketches';
 
@@ -50,7 +54,7 @@ export const PROP_DEFS = `<defs>
   <linearGradient id="pr-noteY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe98a"/><stop offset="1" stop-color="#e9cf54"/></linearGradient>
   <linearGradient id="pr-noteP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbc6d0"/><stop offset="1" stop-color="#ee9fb0"/></linearGradient>
   <linearGradient id="pr-pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6aa3"/><stop offset=".45" stop-color="#234a7d"/><stop offset="1" stop-color="#14305a"/></linearGradient>
-  <linearGradient id="pr-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ecdf"/><stop offset="1" stop-color="#86cdb9"/></linearGradient>${WATCH_DEFS}${XMAS_DEFS}</defs>`;
+  <linearGradient id="pr-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ecdf"/><stop offset="1" stop-color="#86cdb9"/></linearGradient>${WATCH_DEFS}${XMAS_DEFS}${THINGS_DEFS}${BABY_DEFS}</defs>`;
 
 /* ---------------- the new objects, each in its own coordinates ---------------- */
 
@@ -380,9 +384,14 @@ export type PropKind = 'sheet' | 'big' | 'round' | 'medium' | 'long' | 'small';
  *  round it (true, or a number: the seed of how it lies); the watch's dial and strap (watch.ts); the
  *  Christmas objects' looks (xmas.ts): the cane's stripes, the present's paper and ribbon, whether the
  *  pine sprig has its cone, the bauble's colour, the fairy lights' bulbs and whether they are on and
- *  twinkle (ambient.ts `lights` changes the last two on a step) */
+ *  twinkle (ambient.ts `lights` changes the last two on a step); the ten desk things' looks
+ *  (things.ts) and the ten baby things' (baby.ts), each over its own defaults */
 export type PropOptions = {badge?: BadgePhoto; coffee?: boolean; wax?: boolean | number; watch?: WatchLook;
   'candy-cane'?: CaneLook; present?: PresentLook; 'pine-sprig'?: SprigLook; bauble?: BaubleLook; 'fairy-lights'?: LightsLook} &
+  {glasses?: GlassesLook; envelope?: EnvelopeLook; keys?: KeysLook; 'potted-plant'?: PlantLook; money?: MoneyLook; postcard?: PostcardLook; calculator?: CalculatorLook;
+    'exercise-book'?: ExerciseLook; matchbox?: MatchboxLook; hourglass?: HourglassLook} &
+  {ultrasound?: UltrasoundLook; 'pregnancy-test'?: PregnancyTestLook; 'baby-socks'?: SocksLook; pacifier?: PacifierLook; rattle?: RattleLook; 'baby-bottle'?: BottleLook;
+    'hospital-band'?: BandLook; onesie?: OnesieLook; 'baby-hat'?: HatLook; 'soft-toy'?: ToyLook} &
   /** the grown-up pencil sketches (sketches.ts): smudges and creases, each over its own defaults */
   Partial<Record<SketchId, SketchLook>>;
 type Item = {
@@ -413,6 +422,17 @@ const item = (id: string, label: string, desks: DeskName[], kind: PropKind, c: [
   ({id, label, desks, kind, c, rot, box, svg, ...more});
 const fixed = (s: string) => () => s;
 const own = {own: true};
+
+/** a desk thing's extent over all its looks, the widest of each side (an item has one box, whatever look it is asked for) */
+const thingsBox = (id: ThingId): Item['box'] => {
+  const looks: Record<ThingId, object[]> = {
+    glasses: [{pose: 'open'}, {pose: 'folded'}], envelope: [{seal: 'sealed'}, {seal: 'torn'}], keys: [{keys: 2}, {keys: 5, fob: 'car fob'}, {keys: 5, fob: 'house tag'}],
+    'potted-plant': [{plant: 'succulent'}, {plant: 'trailing'}], money: [{note: 20}, {note: 20, currency: 'invented'}, {note: false}, {note: false, currency: 'invented'}],
+    postcard: [{}], calculator: [{receipt: 'none'}, {receipt: 'long'}], 'exercise-book': [{open: false}, {open: true}], matchbox: [{box: 'open', burnt: true}, {box: 'closed'}], hourglass: [{}],
+  };
+  const boxes = looks[id].map((l) => thingBox(id, l) as ThingBox);
+  return [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+};
 
 export const PROP_LIBRARY: Item[] = [
   item('mug', 'coffee mug', ALL, 'round', [0, 0], [0, 0], [-190, -190, 283, 190], () => mug(0, 0), {...own, tall: true}),
@@ -459,6 +479,30 @@ export const PROP_LIBRARY: Item[] = [
   item('pine-sprig', 'pine sprig', [], 'medium', [0, 0], [-20, 20], [...XMAS_BOX.sprig], (o) => pineSprig(o['pine-sprig']), own),
   item('bauble', 'glass bauble', [], 'small', [0, 0], [-180, 180], [...XMAS_BOX.bauble], (o) => glassBauble(o.bauble), own),
   item('fairy-lights', 'fairy lights', [], 'medium', [0, 0], [-10, 10], [...XMAS_BOX.lights], (o) => fairyLights(o['fairy-lights']), own),
+  // ten desk things (things.ts), also only when asked for: each lies beside the book, turned a little. The
+  // box is the union of the object's looks (the glasses open or folded, the envelope torn, five keys...),
+  // so it clears the book whatever look it has
+  item('glasses', 'reading glasses', [], 'small', [0, 0], [-30, 30], thingsBox('glasses'), (o) => readingGlasses(o.glasses), own),
+  item('envelope', 'envelope', [], 'medium', [0, 0], [-15, 15], thingsBox('envelope'), (o) => envelope(o.envelope), own),
+  item('keys', 'ring of keys', [], 'small', [0, 0], [-180, 180], thingsBox('keys'), (o) => keyRing(o.keys), own),
+  item('potted-plant', 'potted plant', [], 'medium', [0, 0], [0, 0], thingsBox('potted-plant'), (o) => pottedPlant(o['potted-plant']), own),
+  item('money', 'coins and a banknote', [], 'small', [0, 0], [-25, 25], thingsBox('money'), (o) => money(o.money), own),
+  item('postcard', 'postcard', [], 'medium', [0, 0], [-15, 15], thingsBox('postcard'), (o) => postcard(o.postcard), own),
+  item('calculator', 'calculator with its receipt', [], 'medium', [0, 0], [-15, 15], thingsBox('calculator'), (o) => calculator(o.calculator), own),
+  item('exercise-book', 'school exercise book', [], 'medium', [0, 0], [-15, 15], thingsBox('exercise-book'), (o) => exerciseBook(o['exercise-book']), own),
+  item('matchbox', 'matchbox', [], 'small', [0, 0], [-25, 25], thingsBox('matchbox'), (o) => matchbox(o.matchbox), own),
+  item('hourglass', 'hourglass', [], 'small', [0, 0], [-25, 25], thingsBox('hourglass'), (o) => hourglass(o.hourglass), own),
+  // a baby on the way (baby.ts), the same way
+  item('ultrasound', 'ultrasound scan', [], 'long', [0, 0], [-20, 20], [...BABY_BOX.ultrasound], (o) => ultrasound(o.ultrasound), own),
+  item('pregnancy-test', 'pregnancy test', [], 'small', [0, 0], [-40, 40], [...BABY_BOX['pregnancy-test']], (o) => pregnancyTest(o['pregnancy-test']), own),
+  item('baby-socks', 'baby socks', [], 'small', [0, 0], [-25, 25], [...BABY_BOX['baby-socks']], (o) => babySocks(o['baby-socks']), own),
+  item('pacifier', 'pacifier', [], 'small', [0, 0], [-180, 180], [...BABY_BOX.pacifier], (o) => pacifier(o.pacifier), own),
+  item('rattle', 'rattle', [], 'small', [0, 0], [-180, 180], [...BABY_BOX.rattle], (o) => rattle(o.rattle), own),
+  item('baby-bottle', 'baby bottle', [], 'medium', [0, 0], [-40, 40], [...BABY_BOX['baby-bottle']], (o) => babyBottle(o['baby-bottle']), own),
+  item('hospital-band', 'hospital wristband', [], 'small', [0, 0], [-30, 30], [...BABY_BOX['hospital-band']], (o) => hospitalBand(o['hospital-band']), own),
+  item('onesie', 'onesie', [], 'medium', [0, 0], [-20, 20], [...BABY_BOX.onesie], (o) => onesie(o.onesie), own),
+  item('baby-hat', 'knitted baby hat', [], 'small', [0, 0], [-30, 30], [...BABY_BOX['baby-hat']], (o) => knittedHat(o['baby-hat']), own),
+  item('soft-toy', 'soft toy', [], 'medium', [0, 0], [-30, 30], [...BABY_BOX['soft-toy']], (o) => softToy(o['soft-toy']), own),
   // flat sheets: under everything, placed by hand only (the teen desk's stickers, the kitchen's drawing)
   item('stickers', 'sticker sheet', [], 'sheet', [190, 250], [-10, 10], [0, 0, 380, 500], fixed(stickerSheet)),
   item('drawing', "child's drawing", [], 'sheet', [320, 420], [-10, 10], [0, 0, 640, 840],
@@ -475,7 +519,9 @@ export const PROP_LIBRARY: Item[] = [
 export type PropId = 'mug' | 'ball' | 'pencil' | 'eraser' | 'clip' | 'shavings' | 'crayon-red' | 'crayon-blue' | 'crayon-yellow' | 'crayon-green' |
   'note-yellow' | 'note-pink' | 'badge' | 'keyboard' | 'phone' | 'pen' | 'mouse' | 'phone-teen' | 'pencil-pink' | 'pencil-blue' | 'pencil-green' |
   'ruler' | 'photo' | 'scrunchie' | 'earbuds' | 'heart-note' | 'bracelet' | 'stickers' | 'drawing' | 'candle' | 'watch' | 'pocket-watch' |
-  'candy-cane' | 'present' | 'pine-sprig' | 'bauble' | 'fairy-lights' | SketchId | SheetId;
+  'candy-cane' | 'present' | 'pine-sprig' | 'bauble' | 'fairy-lights' |
+  'glasses' | 'envelope' | 'keys' | 'potted-plant' | 'money' | 'postcard' | 'calculator' | 'exercise-book' | 'matchbox' | 'hourglass' |
+  'ultrasound' | 'pregnancy-test' | 'baby-socks' | 'pacifier' | 'rattle' | 'baby-bottle' | 'hospital-band' | 'onesie' | 'baby-hat' | 'soft-toy' | SketchId | SheetId;
 const BY_ID = new Map(PROP_LIBRARY.map((i) => [i.id, i]));
 const itemOf = (id: string) => {
   const it = BY_ID.get(id);

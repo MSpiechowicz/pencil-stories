@@ -345,6 +345,29 @@ const lookOf = (l: Look): Light => ({
   angle: l.aim.aim === 'auto' ? 'auto' : l.aim.degrees,
 });
 
+/** the ten desk things' looks (things.ts): the choices that are numbers or a yes/no there are turned into them here */
+const thingsOf = (d: P['desk']) => ({
+  glasses: {frame: d.glassesFrame ?? 'tortoiseshell', pose: d.glassesPose ?? 'open'},
+  envelope: {stamp: d.envelopeStamp ?? 'domestic', address: d.envelopeAddress ?? 'handwritten', seal: d.envelopeSeal ?? 'sealed'},
+  keys: {keys: Number(d.keysCount ?? '3') as 2 | 3 | 5, fob: d.keysFob ?? 'house tag'},
+  'potted-plant': {plant: d.plantKind ?? 'succulent', pot: d.plantPot ?? 'terracotta'},
+  money: {coins: Number(d.moneyCoins ?? '6') as 3 | 6, note: (d.moneyNote ?? '20') === 'none' ? false : (Number(d.moneyNote ?? '20') as 10 | 20 | 50), currency: d.moneyCurrency ?? 'euro'},
+  postcard: {side: d.postcardSide ?? 'picture', picture: d.postcardPicture ?? 'sea'},
+  calculator: {receipt: d.calculatorReceipt ?? 'short', display: d.calculatorDisplay ?? '128.50'},
+  'exercise-book': {cover: d.exerciseCover ?? 'blue', open: d.exerciseOpen ?? false, paper: d.exercisePaper ?? 'squared', grade: d.exerciseGrade ?? '5', scale: d.exerciseScale ?? 'polish'},
+  matchbox: {box: d.matchboxBox ?? 'open', burnt: d.matchboxBurnt ?? true},
+  hourglass: {sand: d.hourglassSand ?? 'gold', amount: d.hourglassAmount ?? 'even'},
+}) as const;
+/** a baby on the way's looks (baby.ts) */
+const babyOf = (d: P['desk']) => ({
+  ultrasound: {frames: d.ultrasoundFrames ?? '3', curl: d.ultrasoundCurl ?? true}, 'pregnancy-test': {lines: d.testLines ?? 'two'},
+  'baby-socks': {kind: d.sockKind ?? 'socks', colour: d.sockColour ?? 'mint'}, pacifier: {colour: d.pacifierColour ?? 'mint'}, rattle: {kind: d.rattleKind ?? 'ring'},
+  'baby-bottle': {milk: d.bottleMilk ?? 'half'}, 'hospital-band': {colour: d.bandColour ?? 'pink'}, onesie: {colour: d.onesieColour ?? 'white', print: d.onesiePrint ?? 'star'},
+  'baby-hat': {colour: d.hatColour ?? 'yellow'}, 'soft-toy': {kind: d.toyKind ?? 'bunny'},
+}) as const;
+/** whether any option differs from the defaults (the settings left out give them) */
+const changed = (a: object, b: object) => JSON.stringify(a) !== JSON.stringify(b);
+
 const deskOf = (d: P['desk']): SceneSettings => {
   const watch = {dial: d.watchDial ?? 'cream', strap: d.watchStrap ?? 'tan'} as const;
   // the Christmas objects' looks (xmas.ts); the lights' `on` and `twinkle` are how they begin
@@ -352,14 +375,15 @@ const deskOf = (d: P['desk']): SceneSettings => {
     'candy-cane': {stripes: d.caneStripes ?? 'red'}, present: {paper: d.presentPaper ?? 'red', ribbon: d.presentRibbon ?? 'gold'}, 'pine-sprig': {cone: d.sprigCone ?? true},
     bauble: {colour: d.baubleColour ?? 'red'}, 'fairy-lights': {bulbs: d.lightBulbs ?? 'multicolour', on: d.lightsOn ?? true, twinkle: d.lightsTwinkle ?? true},
   } as const;
+  const things = thingsOf(d), baby = babyOf(d);
   // the pencil sketches' look, over each one's own (sketches.ts)
   const sk = {...(d.sketchSmudges && d.sketchSmudges !== 'as drawn' ? {smudges: d.sketchSmudges} : {}), ...(d.sketchCreased && d.sketchCreased !== 'as drawn' ? {creased: d.sketchCreased === 'creased'} : {})};
   const sketches = Object.keys(sk).length ? {'sketch-cup': sk, 'sketch-chair': sk, 'sketch-sparrow': sk} : {};
-  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch, ...xmas, ...sketches};
+  const options: PropsSpec['propOptions'] = {badge: d.badgePhoto, coffee: d.coffeeSpill, wax: d.waxSpill ? d.waxSeed : false, watch, ...xmas, ...things, ...baby, ...sketches};
   const xmasLook = xmas['candy-cane'].stripes !== 'red' || xmas.present.paper !== 'red' || xmas.present.ribbon !== 'gold' || !xmas['pine-sprig'].cone || xmas.bauble.colour !== 'red' ||
     xmas['fairy-lights'].bulbs !== 'multicolour' || !xmas['fairy-lights'].on || !xmas['fairy-lights'].twinkle;
-  // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee, wax, the watch's look and the Christmas objects' do
-  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan' || xmasLook || Object.keys(sk).length > 0;
+  // the badge alone changes nothing (theme.ts keeps the desk's own layout); coffee, wax, the watch's look, the Christmas objects', the desk things' and the baby things' do
+  const anyOption = d.coffeeSpill || d.waxSpill || d.badgePhoto !== 'man' || watch.dial !== 'cream' || watch.strap !== 'tan' || xmasLook || changed(things, thingsOf({} as P['desk'])) || changed(baby, babyOf({} as P['desk'])) || Object.keys(sk).length > 0;
   const o = d.objects;
   const props: PropsSpec = o.layout === 'shuffled'
     ? {propSeed: o.seed, ...(o.alwaysOn.length ? {propsOn: o.alwaysOn as PropId[]} : {}), ...(o.neverOn.length ? {propsOff: o.neverOn as PropId[]} : {})}

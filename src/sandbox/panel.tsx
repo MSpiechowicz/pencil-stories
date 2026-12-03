@@ -85,7 +85,10 @@ const GROUPS: Partial<Record<SecId, [string, string[]][]>> = {
   pageMoves: [['Moves', ['moves']], ['Timing', ['firstPage', 'holdAfterDrawing', 'pauseBeforeDrawing', 'endFrames']], ['End card', ['endCard']]],
   pencilTricks: [['Tricks', ['eraser', 'highlighter', 'wash', 'scribble']], ['Where', ['onPage']]],
   ambient: [['Effects', ['steam', 'shavings', 'window', 'storm', 'teaLight', 'moth']], ['Changes during the film', ['change', 'moreChanges']]],
-  desk: [['Desk', ['desk']], ['Top surface', ['top']], ['9:16 picture', ['tallObjects']], ['Sketches', ['sketchSmudges', 'sketchCreased']], ['Spills', ['coffeeSpill', 'waxSpill', 'waxSeed']]],
+  desk: [['Desk', ['desk']], ['Top surface', ['top']], ['9:16 picture', ['tallObjects']], ['Sketches', ['sketchSmudges', 'sketchCreased']], ['Spills', ['coffeeSpill', 'waxSpill', 'waxSeed']],
+    ['Desk things', ['glassesFrame', 'glassesPose', 'envelopeStamp', 'envelopeAddress', 'envelopeSeal', 'keysCount', 'keysFob', 'plantKind', 'plantPot', 'moneyCoins', 'moneyNote', 'moneyCurrency',
+      'postcardSide', 'postcardPicture', 'calculatorReceipt', 'calculatorDisplay', 'exerciseCover', 'exerciseOpen', 'exercisePaper', 'exerciseGrade', 'exerciseScale', 'matchboxBox', 'matchboxBurnt', 'hourglassSand', 'hourglassAmount']],
+    ['Baby', ['ultrasoundFrames', 'ultrasoundCurl', 'testLines', 'sockKind', 'sockColour', 'pacifierColour', 'rattleKind', 'bottleMilk', 'bandColour', 'onesieColour', 'onesiePrint', 'hatColour', 'toyKind']]],
 };
 /** each section's own line icon (24 units, drawn in the text colour): one clear shape per section */
 const SEC_ICON: Partial<Record<SecId, string>> = {
