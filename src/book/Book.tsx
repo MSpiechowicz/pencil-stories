@@ -79,9 +79,13 @@ const Raw: React.FC<{svg: string}> = ({svg}) => <g dangerouslySetInnerHTML={{__h
  * vignette): a multiply colour pool from the light, stretched along its aim (1.7 x 0.8), a screen
  * glow, and a desaturation layer. The outro card stays above it, on the screen.
  */
-const MoodLayers: React.FC<{l: LightAt}> = ({l}) => {
+const MoodLayers: React.FC<{l: LightAt; view?: {x0: number; y0: number; x1: number; y1: number}}> = ({l, view}) => {
   const aim = `rotate(${l.a.toFixed(4)} ${l.x.toFixed(4)} ${l.y.toFixed(4)}) translate(${l.x.toFixed(4)} ${l.y.toFixed(4)}) scale(1.7 0.8) translate(${(-l.x).toFixed(4)} ${(-l.y).toFixed(4)})`;
-  const big = {x: -2400, y: -1000, width: 4800, height: 3400};
+  // the desk's whole area, and further wherever the picture sees past it (a tall frame pulled back):
+  // the light must lie over everything in view, or the desk beyond stays lit at night
+  const x0 = Math.min(-2400, view?.x0 ?? 0), y0 = Math.min(-1000, view?.y0 ?? 0);
+  const x1 = Math.max(2400, view?.x1 ?? 0), y1 = Math.max(2400, view?.y1 ?? 0);
+  const big = {x: x0, y: y0, width: x1 - x0, height: y1 - y0};
   return (
     <g pointerEvents="none">
       <defs>
@@ -847,7 +851,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
           const y0 = Math.min(DESK_Y0, cy - VH / 2), y1 = Math.max(DESK_Y1, cy + VH / 2);
           return <rect x={-2400} y={y0} width={4800} height={y1 - y0} fill="url(#dk-vignette)" pointerEvents="none" />;
         })()}
-        {light && <MoodLayers l={light} />}
+        {light && <MoodLayers l={light} view={{x0: vx - VW, y0: cy - VH, x1: vx + VW, y1: cy + VH}} />}
         {/* the window's light, the rain on its glass, lightning, and the grain under a tea light */}
         {amb && <Raw svg={ambientTop(amb, frame, light, viewBox(vx, cy, VW, VH, roll))} />}
         </g>

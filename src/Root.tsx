@@ -21,6 +21,9 @@ import {MissingPieceCover, MissingPieceThumb} from './stories/missing-piece/Rele
 import {DayOneCover, DayOneThumb} from './stories/day-one/ReleaseArt';
 import {TwelveNotesCover, TwelveNotesThumb} from './stories/twelve-notes/ReleaseArt';
 import {NeverTooLateCover, NeverTooLateThumb} from './stories/never-too-late/ReleaseArt';
+import {StillMeCover, StillMeThumb} from './stories/still-me/ReleaseArt';
+import {STILL_ME, STILL_ME_KOKORO, STILL_ME_SHORT_KOKORO, STILL_ME_SHORT_LAURA, STILL_ME_YOUTUBE} from './stories/still-me/film';
+import {STILL_ME_MOCKUPS} from './stories/still-me/mockup';
 import {Sandbox, SandboxTall, sandboxMetadata} from './book/Sandbox';
 import {SANDBOX_DEFAULTS, sandboxSchema} from './book/sandboxSchema';
 
@@ -74,6 +77,25 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="TwelveNotesWide" component={Book}
       defaultProps={{film: TWELVE_NOTES, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
       width={2560} height={1440} fps={30} durationInFrames={TWELVE_NOTES.total} />
+    {Object.entries(STILL_ME_MOCKUPS).map(([k, f]) => (
+      <Composition key={k} id={`StillMeMockup-${k}`} component={Book} defaultProps={{film: f}}
+        width={2560} height={1440} fps={30} durationInFrames={f.total} />
+    ))}
+    <Composition id="StillMe" component={Book}
+      defaultProps={{film: STILL_ME, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={STILL_ME.total} />
+    <Composition id="StillMeKokoro" component={Book}
+      defaultProps={{film: STILL_ME_KOKORO, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={STILL_ME_KOKORO.total} />
+    <Composition id="StillMeShortKokoro" component={Book}
+      defaultProps={{film: STILL_ME_SHORT_KOKORO, layout: 'tall' as const, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={1440} height={2560} fps={30} durationInFrames={STILL_ME_SHORT_KOKORO.total} />
+    <Composition id="StillMeYouTube" component={Book}
+      defaultProps={{film: STILL_ME_YOUTUBE, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={STILL_ME_YOUTUBE.total} />
+    <Composition id="StillMeShortsLaura" component={Book}
+      defaultProps={{film: STILL_ME_SHORT_LAURA, layout: 'tall' as const, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={1440} height={2560} fps={30} durationInFrames={STILL_ME_SHORT_LAURA.total} />
     <Composition id="NeverTooLate" component={Book}
       defaultProps={{film: NEVER_TOO_LATE, outroText: {title: 'Keep going.', sub: 'Follow for one reason a day to keep going.'}}}
       width={2560} height={1440} fps={30} durationInFrames={NEVER_TOO_LATE.total} />
@@ -140,6 +162,8 @@ export const RemotionRoot: React.FC = () => (
     <Still id="TwelveNotesCover" component={TwelveNotesCover} width={1080} height={1920} />
     <Still id="NeverTooLateThumb" component={NeverTooLateThumb} width={1280} height={720} />
     <Still id="NeverTooLateCover" component={NeverTooLateCover} width={1080} height={1920} />
+    <Still id="StillMeThumb" component={StillMeThumb} width={1280} height={720} />
+    <Still id="StillMeCover" component={StillMeCover} width={1080} height={1920} />
     <Still id="NoteLab" component={NoteLab} width={NOTE_LAB.w} height={NOTE_LAB.h} />
     <Still id="CoverVertical" component={CoverVertical} defaultProps={{hook: LONG.hook}} width={1080} height={1920} />
     <Still id="BrandAvatarFace" component={AvatarFace} width={800} height={800} />

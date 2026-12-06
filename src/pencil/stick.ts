@@ -47,6 +47,10 @@ export const STICK_POSES = {
   // one arm reaching straight out to the side at shoulder height (taking something off a shelf), the other hanging
   reachOut: mk(N, H, [P(-60, -224), P(-112, -232)], [P(36, -172), P(48, -122)], ...LEGS),
   hug: mk(N, H, [P(-56, -214), P(-96, -206)], [P(56, -214), P(96, -206)], ...LEGS),
+  // holding a baby across the chest (people.ts babyInArms draws the bundle and the front forearm
+  // over it): one hand under the bundle's middle, the other cradling the head end
+  // holding a baby on both forearms: elbows out at the sides, the hands meeting under it
+  cradle: mk(N, H, [P(-62, -152), P(-10, -128)], [P(62, -152), P(10, -128)], ...LEGS),
   // seated at a table (furniture.ts kitchenTable): elbows out, the hands resting on the table top in front
   atTable: mk(N, P(0, -140), [P(-60, -176), P(-36, -186)], [P(60, -176), P(36, -186)]),
   // the same seat for a child drawn with small hands (o.hands < 1): arms straight from the shoulders
@@ -109,13 +113,19 @@ export const stick = (o: {
   /** line weight factor; by default lines grow with `s` (bigger figure, bolder pen). Pass 1 to
    *  draw with the same pen whatever the size, so figures of different sizes match. */
   ink?: number;
+  /** leave the arms out (a caller draws its own, e.g. babyInArms: behind and in front of the baby) */
+  noArms?: boolean;
+  /** the colour of the side-parted hair's parting line (default the paper's; 'none' leaves it out) */
+  partColor?: string;
   /** pigtail buns filled with paper, so a coloured background (e.g. a sticky note) does not show
    *  through them; off by default so existing films and brand art are unchanged */
-  solidBuns?: boolean; badge?: boolean; skirt?: boolean; child?: boolean; speed?: number;
+  solidBuns?: boolean; badge?: boolean; skirt?: boolean; skirtFill?: string; child?: boolean; speed?: number;
   /** a knee-length white medical coat (doctor, dentist), with a red stethoscope */
   coat?: boolean;
   /** a buttoned cardigan in this colour, under the arms */
   cardigan?: string;
+  /** a tracksuit in this colour: a zipped top, sleeves round the arms, trousers round the legs */
+  tracksuit?: string;
   /** only the head (face + hair), e.g. for the channel avatar */
   headOnly?: boolean;
   /** size of the hands (mittens) against the figure's own scale; 1 = as always. A child drawn
@@ -146,6 +156,12 @@ export const stick = (o: {
   const line = (pts: Pt[], extra: Partial<DrawItem> = {}): DrawItem => ({
     d: at(pts.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ')), color: c, w: W, speed: o.speed, ...extra,
   });
+  // a sleeve or trouser leg: a thick outlined band along the limb, `t` of the way to its end
+  const tube = (l: Pt[], t: number): DrawItem[] => {
+    const end = P(l[1].x + (l[2].x - l[1].x) * t, l[1].y + (l[2].y - l[1].y) * t);
+    const d = at(`M${l[0].x} ${l[0].y} L${l[1].x} ${l[1].y} L${end.x} ${end.y}`);
+    return [{d, color: c, w: W + 11, speed: o.speed}, {d, color: o.tracksuit, w: W + 2, speed: o.speed}];
+  };
   const out: DrawItem[] = [];
 
   // head and face
@@ -155,7 +171,7 @@ export const stick = (o: {
   if (face.eyes) out.push(hd(face.eyes, {fill: c, w: 3}));
   out.push(hd(face.lines, {w: 5, fill: o.mood === 'grin' && !pose.side ? PAPER : undefined}));
   if ((o.hair ?? 'tufts') === 'tufts') out.push(hd(HAIR, {w: 5}));
-  if (o.hair === 'side') out.push(hd(HAIR_SIDE, {w: 5, fill: c}), hd(HAIR_SIDE_PART, {w: 3.5, color: PAPER}));
+  if (o.hair === 'side') { out.push(hd(HAIR_SIDE, {w: 5, fill: c})); if (o.partColor !== 'none') out.push(hd(HAIR_SIDE_PART, {w: 3, color: o.partColor ?? PAPER})); }
   if (o.glasses && !pose.side) out.push(hd(GLASSES, {w: 4}));
   if (o.hair === 'pigtails') {
     out.push(hd(PIGTAILS, {w: 5}), hd(`${circ(-56, -10, 12)} ${circ(56, -10, 12)}`, {w: 5, fill: o.solidBuns ? PAPER : undefined}));
@@ -186,6 +202,7 @@ export const stick = (o: {
   }
   // a buttoned cardigan (its colour), shoulders to just below the hips, open at the neck: under the
   // arms, so hands on hips or crossed arms stay in front of it (Grandpa, people.ts)
+  const cardAt = out.length; // where the cardigan goes: a side view's far arm is drawn behind it
   if (o.cardigan) {
     const nx = neck.x, ny = neck.y + 12, hx = hip.x, hy = hip.y + 12;
     if (pose.side) out.push({d: at(`M${nx - 20} ${ny} L${nx + 20} ${ny} L${hx + 26} ${hy} L${hx - 26} ${hy} Z`), color: c, w: 5, fill: o.cardigan});
@@ -195,10 +212,20 @@ export const stick = (o: {
       {d: at([0.35, 0.58, 0.81].map((t) => `M${(nx + (hx - nx) * t - 9).toFixed(1)} ${(ny + (hy - ny) * t).toFixed(1)} a4 4 0 1 0 0.1 0`).join(' ')), color: c, w: 3, fill: '#5a4630'},
     );
   }
-  if (o.skirt) out.push({d: at(`M${neck.x - 12} ${neck.y + 52 * k} L${hip.x - 42 * k} ${hip.y + 26 * k} L${hip.x + 42 * k} ${hip.y + 26 * k} L${neck.x + 12} ${neck.y + 52 * k} Z`), color: c, w: 5, fill: PAPER});
+  // the tracksuit top: shoulders to just below the hips, a zip down the middle, a ribbed hem; seen
+  // from the front the sleeves and trouser legs go in under it (spliced in at suitAt)
+  const suitAt = out.length;
+  if (o.tracksuit) {
+    const nx = neck.x, ny = neck.y + 8, hx = hip.x, hy = hip.y + 14, w0 = pose.side ? 20 : 30, w1 = pose.side ? 22 : 32;
+    out.push(
+      {d: at(`M${nx - w0} ${ny + 10} L${nx} ${ny + 2} L${nx + w0} ${ny + 10} L${hx + w1} ${hy} L${hx - w1} ${hy} Z`), color: c, w: 5, fill: o.tracksuit},
+      {d: at(`${pose.side ? '' : `M${nx} ${ny + 2} L${hx} ${hy} `}M${hx - w1 + 2} ${hy - 8} L${hx + w1 - 2} ${hy - 8}`), color: c, w: 3},
+    );
+  }
+  if (o.skirt) out.push({d: at(`M${neck.x - 12} ${neck.y + 52 * k} L${hip.x - 42 * k} ${hip.y + 26 * k} L${hip.x + 42 * k} ${hip.y + 26 * k} L${neck.x + 12} ${neck.y + 52 * k} Z`), color: c, w: 5, fill: o.skirtFill ?? PAPER});
 
   // arms + mitten hands
-  for (const arm of [pose.armB, pose.armF]) {
+  for (const arm of o.noArms ? [] : [pose.armB, pose.armF]) {
     const a = arm.map(sc);
     // in a coat the arms come out of the coat's shoulders (its outer corners), not from the neck
     if (o.coat && !pose.side) {
@@ -211,12 +238,16 @@ export const stick = (o: {
         a[2] = P(neck.x + sg * 76, a[2].y);
       }
     }
+    // seen from the side in a cardigan, the arms come out of its shoulder, below the collar (not the neck)
+    // (its top is at ny + 12, so the arm starts well inside it, under the shoulder line)
+    if (o.cardigan && !o.coat && pose.side) a[0] = P(neck.x, neck.y + 34 * k);
     // in a cardigan the same: out of its shoulder corners (x 30, ny + 12), clear of its sides (36 at the hips)
     if (o.cardigan && !o.coat && !pose.side) {
       const sg = a[1].x < neck.x ? -1 : 1;
       a[0] = P(neck.x + sg * 30, neck.y + 14);
       if (Math.abs(a[1].x - neck.x) < 44) a[1] = P(neck.x + sg * 46, a[1].y);
-      if (Math.abs(a[2].x - neck.x) < 52) {
+      // (not when cradling a baby: that hand stays hidden under the baby, the hand over it is drawn by babyInArms)
+      if (Math.abs(a[2].x - neck.x) < 52 && o.pose !== 'cradle') {
         const raised = a[2].y <= a[1].y; // resting on a table in front, above the elbow
         a[2] = P(neck.x + sg * 54, a[2].y);
         // a raised hand pushed out would leave the elbow's corner poking out under it like a second
@@ -224,16 +255,38 @@ export const stick = (o: {
         if (raised) a[1] = P((a[0].x + a[2].x) / 2, (a[0].y + a[2].y) / 2);
       }
     }
-    out.push(line(a));
-    out.push({d: at(mitten(a[2], a[1], o.hands ?? 1)), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45});
+    if (o.tracksuit && !pose.side) {
+      const sg = a[1].x < neck.x ? -1 : 1;
+      a[0] = P(neck.x + sg * 26, neck.y + 24);
+      if (Math.abs(a[1].x - neck.x) < 46) a[1] = P(neck.x + sg * 48, a[1].y);
+      if (Math.abs(a[2].x - neck.x) < 54) a[2] = P(neck.x + sg * 56, a[2].y);
+    }
+    if (o.tracksuit && pose.side) a[0] = P(neck.x, neck.y + 26);
+    const drawn = [line(a), ...(o.tracksuit ? tube(a, 0.8) : []), {d: at(mitten(a[2], a[1], o.hands ?? 1)), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45}];
+    // seen from the side, the far arm swings behind the cardigan: only the near one crosses it
+    // in the tracksuit both sleeves go in under the top from the front; from the side only the far one
+    if (o.tracksuit && (!pose.side || arm === pose.armB)) out.splice(suitAt, 0, ...drawn);
+    else if (o.cardigan && !o.coat && pose.side && arm === pose.armB) out.splice(cardAt, 0, ...drawn);
+    else out.push(...drawn);
   }
   // legs + shoes
   for (const [leg, back] of [[pose.legB, true], [pose.legF, false]] as const) {
     if (!leg) continue;
     const l = leg.map(sc);
-    out.push(line(l));
+    if (o.tracksuit && !pose.side) {
+      // each leg from its own side of the hips (not both from the middle), its top under the top's hem
+      const sg = l[2].x < hip.x ? -1 : 1;
+      l[0] = P(hip.x + sg * 15, hip.y);
+      if (Math.abs(l[1].x - hip.x) < 17) l[1] = P(hip.x + sg * 17, l[1].y);
+      out.splice(suitAt, 0, line(l), ...tube(l, 0.82));
+    } else if (o.tracksuit) {
+      // seen from the side: the trouser legs go in under the top's hem too
+      out.splice(suitAt, 0, line(l), ...tube(l, 0.82));
+    } else out.push(line(l));
     const dir = pose.side ? 1 : back ? -1 : 1;
-    out.push({d: at(place(SHOE, {x: l[2].x, y: l[2].y, flip: dir < 0, s: child ? 0.8 : 1})), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45});
+    // a foot kicked up behind (the run's back leg) points its toe down, as a foot pushing off does
+    const rot = pose.side && back && leg[2].y < -30 ? 90 : 0;
+    out.push({d: at(place(SHOE, {x: l[2].x, y: l[2].y, flip: dir < 0, rot, s: child ? 0.8 : 1})), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45});
   }
   return out;
 };

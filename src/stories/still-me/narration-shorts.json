@@ -1,0 +1,224 @@
+[
+ {
+  "id": "hook",
+  "mark": "open",
+  "text": "[softly] When people asked how she was, she told them how the baby slept.",
+  "gap": 0.42
+ },
+ {
+  "id": "hook2",
+  "mark": "hook2",
+  "text": "[quietly] She hadn't said a word about herself in months.",
+  "gap": 1.4
+ },
+ {
+  "id": "came",
+  "mark": "came",
+  "text": "[warmly] Then he came.",
+  "gap": 0.35
+ },
+ {
+  "id": "love",
+  "mark": "love",
+  "text": "[tenderly] She loved him more than she knew a person could love.",
+  "gap": 1.12
+ },
+ {
+  "id": "nights",
+  "mark": "nights",
+  "text": "[tired] And the nights stopped being nights.",
+  "gap": 0.28
+ },
+ {
+  "id": "times",
+  "mark": "times",
+  "text": "[weary] Two ten. Three forty. Five fifteen.",
+  "gap": 0.35
+ },
+ {
+  "id": "log",
+  "mark": "log",
+  "text": "[tired] Her notebook filled with feeding times.",
+  "gap": 0.21
+ },
+ {
+  "id": "coffee",
+  "mark": "coffee",
+  "text": "[wryly] Coffee, made hot, drunk cold.",
+  "gap": 0.35
+ },
+ {
+  "id": "friend",
+  "mark": "friend",
+  "text": "[warmly] One afternoon, a friend came over.",
+  "gap": 0.21
+ },
+ {
+  "id": "lisbon",
+  "mark": "lisbon",
+  "text": "[brightly] She talked about her new job. A trip to Lisbon.",
+  "gap": 0.35
+ },
+ {
+  "id": "turn",
+  "mark": "turn",
+  "text": "[hesitant] And when it was her turn... she talked about naps.",
+  "gap": 0.21
+ },
+ {
+  "id": "naps",
+  "mark": "naps",
+  "text": "[wryly] Naps, rashes, and the color of diapers.",
+  "gap": 0.35
+ },
+ {
+  "id": "drift",
+  "mark": "drift",
+  "text": "[quietly] She saw her friend's eyes drift to the window.",
+  "gap": 0.98
+ },
+ {
+  "id": "nothing",
+  "mark": "nothing",
+  "text": "[sadly] There was nothing.",
+  "gap": 0.98
+ },
+ {
+  "id": "mirror",
+  "mark": "mirror",
+  "text": "[quietly] That night, the mirror showed a woman she didn't know.",
+  "gap": 0.28
+ },
+ {
+  "id": "mirror2",
+  "mark": "mirror2",
+  "text": "[tired] Tired eyes. Hair unwashed for three days. Somebody's mom.",
+  "gap": 0.93
+ },
+ {
+  "id": "voice",
+  "mark": "voice",
+  "text": "[hushed] And a voice in her head said:",
+  "gap": 0.21
+ },
+ {
+  "id": "voice2",
+  "mark": "voice2",
+  "text": "[cold] You have a healthy baby. What else could you want?",
+  "gap": 0.7
+ },
+ {
+  "id": "back",
+  "mark": "back",
+  "text": "[softly] One night at three, feeding him in the dark, she turned to the back of the notebook.",
+  "gap": 0.42
+ },
+ {
+  "id": "list",
+  "mark": "list",
+  "text": "[tenderly] Things I love.",
+  "gap": 0.28
+ },
+ {
+  "id": "items",
+  "mark": "items",
+  "text": "[warmly] Running in the rain. Bad karaoke. The smell of new books.",
+  "gap": 0.42
+ },
+ {
+  "id": "forgot2",
+  "mark": "forgot2",
+  "text": "[softly] She'd almost forgotten she was that woman.",
+  "gap": 1.26
+ },
+ {
+  "id": "said",
+  "mark": "said",
+  "text": "[steady] In the morning, she said it out loud.",
+  "gap": 0.28
+ },
+ {
+  "id": "miss",
+  "mark": "miss",
+  "text": "[vulnerable] I love him. But I miss me.",
+  "gap": 0.65
+ },
+ {
+  "id": "wrong",
+  "mark": "wrong",
+  "text": "[gently] He didn't tell her she was wrong.",
+  "gap": 0.28
+ },
+ {
+  "id": "saturday",
+  "mark": "saturday",
+  "text": "[warmly] I'll take the baby. Saturday mornings are yours.",
+  "gap": 0.6
+ },
+ {
+  "id": "ran",
+  "mark": "ran",
+  "text": "[amused] The next week, she ran. Badly. Out of breath at the corner.",
+  "gap": 0.28
+ },
+ {
+  "id": "hot",
+  "mark": "hot",
+  "text": "[delighted] And she drank a whole coffee... while it was still hot.",
+  "gap": 0.98
+ },
+ {
+  "id": "hers2",
+  "mark": "hers2",
+  "text": "[proudly] Hers.",
+  "gap": 0.35
+ },
+ {
+  "id": "notquite",
+  "mark": "notquite",
+  "text": "[thoughtful] She didn't get her old self back. Not quite.",
+  "gap": 0.28
+ },
+ {
+  "id": "patient",
+  "mark": "patient",
+  "text": "[warmly] The new one was more patient. Braver at three in the morning.",
+  "gap": 0.42
+ },
+ {
+  "id": "rain",
+  "mark": "rain",
+  "text": "[tenderly] But underneath... the girl who loved the rain was still there.",
+  "gap": 1.12
+ },
+ {
+  "id": "him",
+  "mark": "him",
+  "text": "[warmly] At the top of her list, she wrote him in too. Right next to the rain.",
+  "gap": 1.12
+ },
+ {
+  "id": "world",
+  "mark": "world",
+  "text": "[gently] Being someone's whole world... doesn't mean you have to lose your own.",
+  "gap": 0.56
+ },
+ {
+  "id": "still",
+  "mark": "still",
+  "text": "[softly] You're still in there.",
+  "gap": 0.56
+ },
+ {
+  "id": "find",
+  "mark": "find",
+  "text": "[hopeful] Find yourself again. One small page at a time.",
+  "gap": 0.7
+ },
+ {
+  "id": "keep",
+  "mark": "keep",
+  "text": "[warmly] Keep going.",
+  "speed": 0.85
+ }
+]

@@ -204,3 +204,34 @@ export const stepStool = (x: number, top: number, s = 1): DrawItem[] => {
     {d: P('M-50 16 L-58 120 M50 16 L58 120 M-54 70 L54 70'), w: 6},
   ];
 };
+
+/** the crib's pale wood */
+export const CRIB_WOOD = '#ead7b8';
+/**
+ * A baby's crib seen from the front, standing on the floor at g (centre x, scale s): four posts, the
+ * top and bottom rails with the bars between them, the mattress line; `inside` is drawn after the
+ * back rail and before the bars (a sleeping baby lies at about y g - 150 s).
+ */
+export const crib = (x: number, g: number, s = 1, inside: DrawItem[] = []): DrawItem[] => {
+  const P = (d: string) => place(d, {x, y: g, s});
+  const bars = Array.from({length: 9}, (_, i) => -150 + 37.5 * (i + 0.5)).map((bx) => `M${bx} -232 L${bx} -112`).join(' ');
+  return [
+    {d: P('M-170 -250 L170 -250 L170 -236 L-170 -236 Z'), fill: CRIB_WOOD, w: 4.5},
+    {d: P('M-150 -150 L150 -150 L150 -112 L-150 -112 Z'), fill: PAPER, w: 4},
+    ...inside,
+    {d: P(bars), w: 4.5},
+    {d: P('M-170 -236 L170 -236 M-170 -112 L170 -112 L170 -96 L-170 -96 Z'), fill: CRIB_WOOD, w: 4.5},
+    {d: P('M-170 -270 L-150 -270 L-150 0 L-170 0 Z M150 -270 L170 -270 L170 0 L150 0 Z'), fill: CRIB_WOOD, w: 5},
+  ];
+};
+/**
+ * An oval wall mirror (centre x, y, half-width rx, half-height ry): a wooden frame, the pale glass,
+ * two soft glints; `inside` (what it shows) is drawn on the glass before the glints.
+ */
+export const mirror = (x: number, y: number, rx: number, ry: number, inside: DrawItem[] = []): DrawItem[] => [
+  {d: `M${x - rx} ${y} A${rx} ${ry} 0 1 0 ${x + rx} ${y} A${rx} ${ry} 0 1 0 ${x - rx} ${y} Z`, fill: '#c99a66', w: 6},
+  {d: `M${x - rx + 22} ${y} A${rx - 22} ${ry - 22} 0 1 0 ${x + rx - 22} ${y} A${rx - 22} ${ry - 22} 0 1 0 ${x - rx + 22} ${y} Z`, fill: '#eef3f6', w: 4},
+  // the glass's glints: small, by the rim, under the reflection (never across the face)
+  {d: `M${x - rx * 0.7} ${y - ry * 0.3} L${x - rx * 0.52} ${y - ry * 0.58} M${x - rx * 0.72} ${y - ry * 0.08} L${x - rx * 0.6} ${y - ry * 0.28}`, w: 3.5, color: '#ffffff', opacity: 0.9},
+  ...inside,
+];

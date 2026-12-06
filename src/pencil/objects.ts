@@ -435,6 +435,27 @@ export const openBook = (x: number, y: number, w = 150): DrawItem[] => {
     {d: [y - h + 1, y - h / 2 - 1, y - 4].map((yy) => rr(x - 5, yy - 2.5, 10, 5, 2.5)).join(' '), fill: '#b8bec6', color: '#4a4540', w: 2},
   ];
 };
+/**
+ * An open book lying on a surface, seen from the front and a little above (its bottom middle at x, y;
+ * w wide): the hard cover under it, the two page blocks curving up from the cover to the spine, a few
+ * lines of print on each page and, if given, the page number in the left page's lower corner.
+ */
+export const openNovel = (x: number, y: number, w = 200, o: {page?: string; cover?: string} = {}): DrawItem[] => {
+  const h = w * 0.3, f = (n: number) => n.toFixed(1);
+  const L = x - w / 2, R = x + w / 2;
+  const P = (dx: number, dy: number) => `${f(x + dx * w)} ${f(y - dy * h)}`;
+  const print = [0.3, 0.45, 0.6].map((t) => `M${P(-0.42, t + 0.06)} Q${P(-0.25, t + 0.16)} ${P(-0.08, t + 0.1)} M${P(0.08, t + 0.1)} Q${P(0.25, t + 0.16)} ${P(0.42, t + 0.06)}`).join(' ');
+  return [
+    // the cover: a thin board, a little wider than the pages
+    {d: `M${f(L - 6)} ${f(y)} L${f(R + 6)} ${f(y)} L${f(R + 2)} ${f(y - 8)} L${f(L - 2)} ${f(y - 8)} Z`, fill: o.cover ?? '#8a5a44', w: 3.5},
+    // the two page blocks: flat at the outer edges, rising in a curve to the spine
+    {d: `M${f(L)} ${f(y - 8)} L${f(L)} ${f(y - 8 - h * 0.35)} C${P(-0.35, 1.05)} ${P(-0.12, 1.0)} ${P(0, 0.72)} L${P(0, 0.2)} C${P(-0.12, 0.42)} ${P(-0.32, 0.36)} ${f(L)} ${f(y - 8)} Z`, fill: '#fbf7ee', w: 3.5},
+    {d: `M${f(R)} ${f(y - 8)} L${f(R)} ${f(y - 8 - h * 0.35)} C${P(0.35, 1.05)} ${P(0.12, 1.0)} ${P(0, 0.72)} L${P(0, 0.2)} C${P(0.12, 0.42)} ${P(0.32, 0.36)} ${f(R)} ${f(y - 8)} Z`, fill: '#fbf7ee', w: 3.5},
+    // print
+    {d: print, w: 2, opacity: 0.55},
+    ...(o.page ? [{text: o.page, x: x - w * 0.4, y: y - h * 0.32, size: Math.max(24, w * 0.17), color: RED}] : []),
+  ];
+};
 /** a round arrow: the same day again (an open ring going round clockwise, its head where it begins again) */
 export const loop = (cx: number, cy: number, r: number): DrawItem[] => {
   const ry = r * 0.42, a0 = -Math.PI * 0.42, a1 = Math.PI * 1.42; // from just right of the top, round, to just left of it

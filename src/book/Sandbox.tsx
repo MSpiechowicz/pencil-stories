@@ -14,7 +14,7 @@ import {INK, RED} from '../pencil/art';
 import {circ, ellipse} from '../pencil/geo';
 import {man} from '../stories/day-one/story';
 import {girl, mom} from '../stories/missing-piece/story';
-import {grandma, grandpa, teacher} from '../pencil/people';
+import {baby, babyInArms, friend, grandma, grandpa, husband, mother, teacher} from '../pencil/people';
 import {headTop, wordsOver} from '../pencil/bubbles';
 import {placeObject} from '../pencil/library';
 import {schedule, type Camera, type Side, type Step} from './timeline';
@@ -54,7 +54,7 @@ const onePage = (s?: Surface) => !!s && (s.kind === 'sheets' || s.kind === 'pad'
 
 const colourOf = (c: 'ink' | 'red') => (c === 'red' ? RED : INK);
 
-type Who = 'man' | 'woman' | 'daughter' | 'grandpa' | 'grandma' | 'teacher';
+type Who = 'man' | 'woman' | 'daughter' | 'grandpa' | 'grandma' | 'teacher' | 'young mother' | 'baby' | 'friend' | 'husband';
 type StickO = Record<string, unknown>;
 /** one of the stories' characters exactly as the stories draw it (their own helpers), feet at (x, y) */
 const figure = (who: Who, x: number, o: StickO, s: number, y = 1100) =>
@@ -64,6 +64,12 @@ const figure = (who: Who, x: number, o: StickO, s: number, y = 1100) =>
     // Grandma at the size Twelve Notes draws her (0.92), her bun above her head
     : who === 'grandma' ? grandma(x, y, {...o, s: 0.92 * s})
     : who === 'teacher' ? teacher(x, y, {...o, s})
+    // Still Me: in the 'cradle' pose the young mother holds the baby
+    : who === 'young mother' ? (o.pose === 'cradle' ? babyInArms(x, y, {...o, s}) : mother(x, y, {...o, s}))
+    // the baby swaddled, lying on the floor line, a little bigger than in her arms
+    : who === 'baby' ? baby(x, y - 34 * 1.6 * s, {s: 1.6 * s, awake: true, flip: o.flip as boolean | undefined})
+    : who === 'friend' ? friend(x, y, {...o, s})
+    : who === 'husband' ? husband(x, y, {...o, s})
     // the daughter at the size the stories draw her beside her mother (s 1.3)
     // (her hands smaller than the figure's scale gives, so they match a grown-up's beside her)
     : girl(x, y, {hands: 0.7, ...o, s: 1.3 * s});
@@ -72,7 +78,9 @@ const topOf = (who: Who, y: number, s: number, o: StickO) => {
   const child = who === 'daughter' || o.child === true;
   const k = who === 'daughter' ? 1.3 * s : who === 'grandma' ? 0.92 * s : s;
   const hair = (o.hair as string | undefined) ?? (who === 'man' ? 'tufts' : who === 'daughter' ? 'pigtails' : 'none');
-  return headTop(y, k, child, hair === 'tufts') - (who === 'grandma' ? 26 * k : 0);
+  if (who === 'baby') return y - 110 * s;
+  // the young mother's bun stands about as high as tufts
+  return headTop(y, k, child, hair === 'tufts' || who === 'young mother') - (who === 'grandma' ? 26 * k : 0);
 };
 /** where the figures on one page stand: one in the middle (x 500), more spread across it */
 const figureX = (i: number, n: number) => 500 + (i - (n - 1) / 2) * Math.min(300, 700 / Math.max(1, n - 1));

@@ -276,7 +276,8 @@ export const box = (at: At) => parts([
 export const door = (at: At, glow = false) => parts([
   [rr(-80, -300, 160, 300, 6), glow ? {fill: LIGHT} : {}],
   [rr(-62, -280, 124, 120, 4), {w: 4}], [rr(-62, -140, 124, 120, 4), {w: 4}],
-  circ(54, -150, 7),
+  // the knob between the panels' edge (62) and the door's (80), at the gap between the panels: clear of both outlines
+  circ(68, -150, 6),
 ], at);
 
 export const sign = (at: At) => parts([rr(-110, -64, 220, 64, 8), [rr(-100, -56, 200, 48, 5), {w: 3.5}]], at);

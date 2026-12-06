@@ -176,7 +176,7 @@ export const pageMovesSchema = z.object({
 
 const MOODS_STICK = ['neutral', 'smile', 'grin', 'sad', 'crushed', 'determined', 'worried', 'closed'] as const;
 export const drawingSchema = z.object({
-  character: choice(['man', 'woman', 'daughter', 'grandpa', 'grandma', 'teacher', 'none'], 'man', "the stories' characters: the man (Day One), the woman and her daughter (Missing Piece), Grandma and the teacher (Twelve Notes), Grandpa (Never Too Late)"),
+  character: choice(['man', 'woman', 'daughter', 'grandpa', 'grandma', 'teacher', 'young mother', 'baby', 'friend', 'husband', 'none'], 'man', "the stories' characters: the man (Day One), the woman and her daughter (Missing Piece), Grandma and the teacher (Twelve Notes), Grandpa (Never Too Late), the young mother, her baby, her friend and her husband (Still Me; the young mother in the 'cradle' pose holds the baby)"),
   expression: choice(MOODS_STICK, 'neutral', 'the face'),
   pose: choice(keysOf(STICK_POSES), 'stand', 'the body (stick.ts poses)'),
   size: num(0.4, 2.5, 0.05, 1, "1 = as the stories draw them (the daughter at the stories' 1.3)"),
@@ -214,7 +214,7 @@ export const drawingSchema = z.object({
     lastLineRed: flag(false, 'the last line in red (as the stories mark the line that matters)'),
   })).describe('(new) words over a character: a speech bubble or a thought cloud'),
   companions: z.array(z.object({
-    character: choice(['man', 'woman', 'daughter', 'grandpa', 'grandma', 'teacher'], 'woman', 'who'),
+    character: choice(['man', 'woman', 'daughter', 'grandpa', 'grandma', 'teacher', 'young mother', 'baby', 'friend', 'husband'], 'woman', 'who'),
     page: choice(['same page', 'other page'], 'same page', 'two-page objects: beside the main character, or on the facing page'),
     expression: choice(MOODS_STICK, 'neutral', 'the face'),
     pose: choice(keysOf(STICK_POSES), 'stand', 'the body'),

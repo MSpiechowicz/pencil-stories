@@ -11,7 +11,7 @@ import type {DrawItem} from './draw';
 import {place} from './geo';
 import {books, box, calendar, cloud, clock, desk, door, envelope, heart, house, lamp, laptop, monitor, moon, mug, officeChair, photoFrame, plant, sun, windowFrame} from './art';
 import {armchair, cupboardOpen, fridge, frame, kitchenTable, shelfWithBooks, table} from './furniture';
-import {bakery, bench, bridge, cottage, days, dog, feederWindow, kidPicture, loop, newspaper, pencil, present, sketchbookClosed, sketchbookOpen, sparrow, teacup, television, windowView} from './objects';
+import {bakery, bench, bridge, cottage, days, dog, feederWindow, kidPicture, loop, newspaper, openNovel, pencil, present, sketchbookClosed, sketchbookOpen, sparrow, teacup, television, windowView} from './objects';
 import {bed, glass, nightWindow as nightWindowDayOne, phone as phoneDayOne, scoreboard, stairs, storm, tally, wallCalendar} from '../stories/day-one/story';
 import {nightWindow as nightWindowMP, alarm, basket, bookPile, dinnerTable, loosePiece, puzzle, stopSign, stove, tooth, towels, washer} from '../stories/missing-piece/story';
 import {curtains, grandWithHer, phone as phoneTwelve, practiceCard, sickBed, staff, star, upright} from '../stories/twelve-notes/story';
@@ -71,6 +71,7 @@ export const LIBRARY: Entry[] = [
   e('kid-picture', "child's drawing (house)", 'paper & writing', 'Never Too Late', 170, () => kidPicture(-85, -150, 170, 150, 'house')),
   e('kid-picture-sun', "child's drawing (sun)", 'paper & writing', 'Never Too Late', 150, () => kidPicture(-75, -130, 150, 130, 'sun')),
   e('books', 'pile of books', 'paper & writing', 'Laid Off', 200, () => books({x: 0, y: 0})),
+  e('open-book', 'open book lying on a table', 'paper & writing', 'Still Me', 200, () => openNovel(0, 0, 200)),
   e('book-pile', 'school books', 'paper & writing', 'The Missing Piece', 260, () => bookPile(0, 0)),
   e('envelope', 'envelope', 'paper & writing', 'Laid Off', 160, () => envelope({x: 0, y: 0})),
   e('calendar', 'desk calendar', 'paper & writing', 'Laid Off', 140, () => calendar({x: 0, y: 0})),
