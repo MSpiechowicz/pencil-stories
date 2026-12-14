@@ -21,6 +21,9 @@ import ntY from '../src/stories/never-too-late/narration-youtube.json';
 import ntS from '../src/stories/never-too-late/narration-shorts.json';
 import smY from '../src/stories/still-me/narration-youtube.json';
 import smS from '../src/stories/still-me/narration-shorts.json';
+import {LOVE_MULTIPLIES_SHORT_KEVIN, LOVE_MULTIPLIES_YOUTUBE} from '../src/stories/love-multiplies/film';
+import lmY from '../src/stories/love-multiplies/narration-youtube.json';
+import lmS from '../src/stories/love-multiplies/narration-shorts.json';
 
 type Line = {id: string; text: string};
 const FPS = 30;
@@ -30,6 +33,7 @@ const CUTS: Record<string, Record<string, [BookFilm, Line[]]>> = {
   'missing-piece': {youtube: [MISSING_PIECE_YOUTUBE, mpY], shorts: [MISSING_PIECE_SHORT, mpS]},
   'never-too-late': {youtube: [NEVER_TOO_LATE_YOUTUBE, ntY], shorts: [NEVER_TOO_LATE_SHORT_SPUDS, ntS]},
   'still-me': {youtube: [STILL_ME_YOUTUBE, smY], shorts: [STILL_ME_SHORT_LAURA, smS]},
+  'love-multiplies': {youtube: [LOVE_MULTIPLIES_YOUTUBE, lmY], shorts: [LOVE_MULTIPLIES_SHORT_KEVIN, lmS]},
 };
 const plain = (t: string) => t.replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
 const ts = (f: number) => {

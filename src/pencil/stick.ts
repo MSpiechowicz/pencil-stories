@@ -56,6 +56,33 @@ export const STICK_POSES = {
   // the same seat for a child drawn with small hands (o.hands < 1): arms straight from the shoulders
   // to the table, so the upper arm never runs past a small hand like an extra finger
   atTableChild: mk(N, P(0, -140), [P(-20, -204), P(-40, -186)], [P(20, -204), P(40, -186)]),
+  // seated on the edge of a bed or a bench (seat 110 over the floor), seen from the front: knees a
+  // little apart, shins straight down to the floor, hands resting on the knees
+  // kneeling on the floor, seen from the front, the front hand reaching down and out to the side
+  // (to something lying on the floor beside him): knees on the floor, the back arm hanging
+  // dozing off where he sits on a bed's edge: the head dropped to one side, both hands in the lap
+  // (holding the open book he was reading)
+  sitDoze: mk(P(0, -222), P(0, -112), [P(-40, -170), P(-16, -126)], [P(40, -170), P(16, -126)], [P(-30, -98), P(-32, -8)], [P(30, -98), P(32, -8)]),
+  // sitting on the floor, seen from the front, the legs stretched out towards us (short, ending in
+  // the shoes' soles), the
+  // back hand in the lap, the front hand reaching out and a little down to the side
+  crossLegReach: mk(P(0, -118), P(0, -12), [P(-40, -70), P(-24, -30)], [P(62, -94), P(120, -94)], [P(-24, -8), P(-46, -4)], [P(24, -8), P(46, -4)]),
+  // a grown-up kneeling to a child's height and hugging him with both arms (he stands on her right,
+  // -x): one arm round his shoulders, one round his middle, both hands at his far side
+  kneelHug: mk(P(0, -176), P(0, -70), [P(-50, -128), P(-118, -112)], [P(-44, -92), P(-116, -78)], [P(-30, -32), P(-36, -6)], [P(30, -32), P(36, -6)]),
+  // a grown-up kneeling just behind a child standing 50 to her right (-x), her cheek by his: the far
+  // arm behind his back and out round his far side, the near one round his front, both hands on his
+  // tummy; legs hidden behind him (draw her clipped round him, see Love Multiplies' hug)
+  kneelBehind: mk(P(0, -150), P(0, -54), [P(-100, -128), P(-64, -98)], [P(8, -106), P(-36, -96)]),
+  // sitting on the floor, legs out towards us (as crossLegReach), the hands resting by the knees
+  sitFloor: mk(P(0, -118), P(0, -12), [P(-40, -70), P(-36, -30)], [P(40, -70), P(36, -30)], [P(-24, -8), P(-46, -4)], [P(24, -8), P(46, -4)]),
+  // a grown-up sitting on the floor with a child on her lap (between her legs): her legs out to both
+  // sides of him, ending in their soles; draw her with noArms and her arms round him by hand
+  sitFloorBehind: mk(P(0, -140), P(0, -24), [P(-60, -100), P(-30, -60)], [P(60, -100), P(30, -60)], [P(-56, -16), P(-92, -6)], [P(56, -16), P(92, -6)]),
+  // a grown-up kneeling with both arms open wide and up, ready to catch a child in a hug
+  kneelOpen: mk(P(0, -176), P(0, -70), [P(-52, -190), P(-90, -212)], [P(52, -190), P(90, -212)], [P(-30, -32), P(-36, -6)], [P(30, -32), P(36, -6)]),
+  kneelReach: mk(P(0, -172), P(0, -66), [P(-40, -128), P(-44, -86)], [P(60, -150), P(100, -130)], [P(-30, -30), P(-36, -6)], [P(30, -30), P(36, -6)]),
+  sitEdge: mk(P(0, -222), P(0, -112), [P(-44, -170), P(-34, -118)], [P(44, -170), P(34, -118)], [P(-30, -98), P(-32, -8)], [P(30, -98), P(32, -8)]),
   atDesk: mk(N, P(0, -140), [P(-52, -176), P(-30, -150)], [P(52, -176), P(30, -150)]),
   walk: mk(P(6, -235), H, [P(-14, -180), P(-30, -134)], [P(24, -182), P(36, -138)], [P(-14, -64), P(-34, -8)], [P(18, -64), P(32, -6)], true),
   carry: mk(P(4, -235), H, [P(30, -190), P(70, -176)], [P(36, -186), P(76, -170)], [P(-14, -64), P(-30, -8)], [P(18, -64), P(30, -6)], true),
@@ -64,7 +91,7 @@ export const STICK_POSES = {
   slump: mk(P(6, -124), P(0, -14), [P(14, -68), P(34, -24)], [P(22, -70), P(44, -26)], [P(70, -34), P(132, -8)], [P(80, -42), P(146, -8)], true, P(16, 16)),
 } satisfies Record<string, Pose>;
 
-export type StickMood = 'smile' | 'grin' | 'sad' | 'crushed' | 'neutral' | 'determined' | 'worried' | 'closed';
+export type StickMood = 'laugh' | 'smile' | 'grin' | 'sad' | 'crushed' | 'neutral' | 'determined' | 'worried' | 'closed';
 
 /* face parts, authored for head radius 46 centred at 0,0 */
 const faceFront = (m: StickMood): {eyes: string; lines: string} => {
@@ -72,6 +99,7 @@ const faceFront = (m: StickMood): {eyes: string; lines: string} => {
   const closed = 'M-22 -2 Q-15 5 -8 -2 M8 -2 Q15 5 22 -2';
   switch (m) {
     case 'smile': return {eyes: eyesOpen, lines: 'M-24 -24 Q-15 -31 -6 -25 M6 -25 Q15 -31 24 -24 M-22 14 Q0 32 22 14'};
+    case 'laugh': return {eyes: '', lines: 'M-26 -4 Q-16 -18 -6 -4 M6 -4 Q16 -18 26 -4 M-23 10 Q0 46 23 10 Z'};
     case 'grin': return {eyes: eyesOpen, lines: 'M-24 -25 Q-15 -33 -6 -26 M6 -26 Q15 -33 24 -25 M-24 12 Q0 40 24 12 Z'};
     case 'sad': return {eyes: eyesOpen, lines: 'M-26 -20 L-7 -28 M7 -28 L26 -20 M-16 24 Q0 12 16 24'};
     case 'crushed': return {eyes: closed, lines: 'M-26 -18 L-7 -26 M7 -26 L26 -18 M-14 26 Q0 16 14 26'};
@@ -84,7 +112,7 @@ const faceFront = (m: StickMood): {eyes: string; lines: string} => {
 const faceSide = (m: StickMood): {eyes: string; lines: string} => {
   const eye = ellipse(20, -4, 5.5, 9);
   switch (m) {
-    case 'smile': case 'grin': return {eyes: eye, lines: 'M10 -24 Q20 -31 30 -24 M8 16 Q24 30 40 12'};
+    case 'laugh': case 'smile': case 'grin': return {eyes: eye, lines: 'M10 -24 Q20 -31 30 -24 M8 16 Q24 30 40 12'};
     case 'sad': case 'crushed': return {eyes: m === 'crushed' ? '' : eye, lines: `${m === 'crushed' ? 'M12 -2 Q20 5 28 -2 ' : ''}M10 -22 L30 -28 M16 24 Q26 16 38 22`};
     case 'determined': return {eyes: eye, lines: 'M10 -28 L30 -20 M16 20 L36 18'};
     case 'closed': return {eyes: '', lines: 'M12 -2 Q20 5 28 -2 M18 20 Q26 24 34 18'};
@@ -126,6 +154,10 @@ export const stick = (o: {
   cardigan?: string;
   /** a tracksuit in this colour: a zipped top, sleeves round the arms, trousers round the legs */
   tracksuit?: string;
+  /** a T-shirt in this colour (front view): a round collar, short sleeves over the upper arms, sized
+   *  to the body (a child's is a child's); `tshirtStripes` adds horizontal stripes in that colour */
+  tshirt?: string;
+  tshirtStripes?: string;
   /** only the head (face + hair), e.g. for the channel avatar */
   headOnly?: boolean;
   /** size of the hands (mittens) against the figure's own scale; 1 = as always. A child drawn
@@ -225,6 +257,7 @@ export const stick = (o: {
   if (o.skirt) out.push({d: at(`M${neck.x - 12} ${neck.y + 52 * k} L${hip.x - 42 * k} ${hip.y + 26 * k} L${hip.x + 42 * k} ${hip.y + 26 * k} L${neck.x + 12} ${neck.y + 52 * k} Z`), color: c, w: 5, fill: o.skirtFill ?? PAPER});
 
   // arms + mitten hands
+  const sleeves: {sg: number; S: Pt; u: Pt; n: Pt; hw: number}[] = [];
   for (const arm of o.noArms ? [] : [pose.armB, pose.armF]) {
     const a = arm.map(sc);
     // in a coat the arms come out of the coat's shoulders (its outer corners), not from the neck
@@ -262,12 +295,73 @@ export const stick = (o: {
       if (Math.abs(a[2].x - neck.x) < 54) a[2] = P(neck.x + sg * 56, a[2].y);
     }
     if (o.tracksuit && pose.side) a[0] = P(neck.x, neck.y + 26);
+    // in a T-shirt the arms leave its shoulder corners and hang clear of its sides
+    if (o.tshirt && !pose.side) {
+      const sg = a[1].x < neck.x ? -1 : 1, sw = 40 * k;
+      a[0] = P(neck.x + sg * sw, neck.y + 10 * k);
+      if (Math.abs(a[1].x - neck.x) < sw + 18 * k) a[1] = P(neck.x + sg * (sw + 18 * k), a[1].y);
+      if (Math.abs(a[2].x - neck.x) < sw + 22 * k && o.pose !== 'cradle') a[2] = P(neck.x + sg * (sw + 24 * k), a[2].y);
+      // arms raised over the head: the hands well out to the sides, clear of the (big) child's head
+      const raised = a[2].y < neck.y - r;
+      if (raised && Math.abs(a[2].x - neck.x) < r + 40 * k) {
+        // a wide "hooray" V: the elbow out to the side at the shoulders, the hand up and well out
+        a[1] = P(neck.x + sg * (sw + 40 * k), neck.y - 8 * k);
+        a[2] = P(neck.x + sg * (r + 72 * k), neck.y - r * 1.6);
+      }
+      // the sleeve runs from the shoulder corner along the upper arm; its top edge leaves the corner,
+      // the arm itself leaves the sleeve's middle (hidden in it, out of its open end)
+      // the sleeve follows the upper arm; with the elbow close to the shoulder (an arm held straight
+      // out) it aims at the hand instead, so it lies along the arm and doesn't droop below it
+      const S = a[0], near = Math.hypot(a[1].x - S.x, a[1].y - S.y) < 60 * k, T = near ? a[2] : a[1];
+      const L = Math.hypot(T.x - S.x, T.y - S.y) || 1;
+      // a raised arm: the sleeve still goes out (a little up) from the shoulder, not up past the
+      // chin; the arm rises out of its open end (the sleeve, drawn after, hides the arm inside it)
+      let u = P((T.x - S.x) / L, (T.y - S.y) / L);
+      if (u.y < -0.3) u = P(sg * Math.sqrt(1 - 0.09), -0.3);
+      const cands = [P(-u.y, u.x), P(u.y, -u.x)];
+      const n = cands.sort((p1, p2) => (p2.x * sg - p2.y * 0.01) - (p1.x * sg - p1.y * 0.01))[0];
+      const hw = 15 * k;
+      sleeves.push({sg, S, u, n, hw});
+      a[0] = P(S.x - n.x * hw, S.y - n.y * hw);
+      // a raised arm leaves through the sleeve's open end (not up through the shoulder): it starts
+      // just inside the end, bends at an elbow out past it, and rises to the hand
+      if (raised) {
+        const end = P(a[0].x + u.x * 38 * k, a[0].y + u.y * 38 * k);
+        a[0] = end;
+        a[1] = P(end.x + sg * 18 * k, end.y - 22 * k);
+      }
+    }
     const drawn = [line(a), ...(o.tracksuit ? tube(a, 0.8) : []), {d: at(mitten(a[2], a[1], o.hands ?? 1)), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45}];
     // seen from the side, the far arm swings behind the cardigan: only the near one crosses it
     // in the tracksuit both sleeves go in under the top from the front; from the side only the far one
     if (o.tracksuit && (!pose.side || arm === pose.armB)) out.splice(suitAt, 0, ...drawn);
     else if (o.cardigan && !o.coat && pose.side && arm === pose.armB) out.splice(cardAt, 0, ...drawn);
     else out.push(...drawn);
+  }
+  // the T-shirt over the arms' tops, as one outline: collar, shoulder, along the top of the sleeve,
+  // across its open end, back under it to the armpit, down the side to the hem, and the same on the
+  // other side. Filled first, the stripes (clipped to it) next, the outline last, over the stripes.
+  if (o.tshirt && !pose.side) {
+    const sw = 40 * k, top = neck.y + 4 * k, hem = hip.y + 14 * k, hw = 34 * k, len = 44 * k;
+    const side = (sg: number) => {
+      const sl = sleeves.find((x) => x.sg === sg);
+      const S = P(neck.x + sg * sw, neck.y + 10 * k);
+      if (!sl) return {out: [S], back: [] as Pt[]};
+      const {u, n} = sl, h2 = 2 * sl.hw;
+      const Et = P(S.x + u.x * len, S.y + u.y * len), Eb = P(Et.x - n.x * h2, Et.y - n.y * h2);
+      // the armpit: under the shoulder on the body's side, at least a sleeve's width down
+      const A = P(neck.x + sg * (sw - 4 * k), Math.max(S.y + h2 * 0.9, Math.min(Eb.y, S.y + h2 * 1.6)));
+      return {out: [S, Et, Eb, A], back: []};
+    };
+    const L = side(-1).out, Rt = side(1).out;
+    const pt = (q: Pt) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+    const shirt = `M${pt(P(neck.x - 12 * k, top))} L${[...L].map(pt).join(' L')} L${pt(P(hip.x - hw, hem))} L${pt(P(hip.x + hw, hem))} L${[...Rt].reverse().map(pt).join(' L')} L${pt(P(neck.x + 12 * k, top))} Q${pt(P(neck.x, top + 14 * k))} ${pt(P(neck.x - 12 * k, top))} Z`;
+    out.push({d: at(shirt), color: o.tshirt, w: 0.1, fill: o.tshirt, speed: o.speed});
+    if (o.tshirtStripes) {
+      const ys = [0.34, 0.58, 0.82].map((t) => top + (hem - top) * t);
+      out.push({d: at(ys.map((y) => `M${neck.x - sw - 30} ${y.toFixed(1)} L${neck.x + sw + 30} ${y.toFixed(1)}`).join(' ')), color: o.tshirtStripes, w: 7 * k + 2, clip: at(shirt), speed: o.speed});
+    }
+    out.push({d: at(shirt), color: c, w: 4.5, speed: o.speed});
   }
   // legs + shoes
   for (const [leg, back] of [[pose.legB, true], [pose.legF, false]] as const) {
@@ -282,6 +376,15 @@ export const stick = (o: {
     } else if (o.tracksuit) {
       // seen from the side: the trouser legs go in under the top's hem too
       out.splice(suitAt, 0, line(l), ...tube(l, 0.82));
+    } else if (o.pose === 'crossLegReach' || o.pose === 'sitFloor' || o.pose === 'sitFloorBehind') {
+      // sitting with the legs out in front, towards us: each short (foreshortened) leg from its own side
+      // of the hips, ending in the sole of its shoe, an upright oval facing us
+      const sg = l[1].x < hip.x ? -1 : 1;
+      l[0] = P(hip.x + sg * 14 * k, hip.y);
+      out.push(line(l));
+      const fx = l[2].x + sg * 6 * k, fy = l[2].y - 16 * k, rx = 18 * k, ry = 26 * k;
+      out.push({d: at(`M${fx - rx} ${fy} A${rx} ${ry} 0 1 0 ${fx + rx} ${fy} A${rx} ${ry} 0 1 0 ${fx - rx} ${fy} Z`), color: c, w: 4.5, fill: PAPER, speed: o.speed ?? 45});
+      continue;
     } else out.push(line(l));
     const dir = pose.side ? 1 : back ? -1 : 1;
     // a foot kicked up behind (the run's back leg) points its toe down, as a foot pushing off does

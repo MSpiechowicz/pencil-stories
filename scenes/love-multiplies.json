@@ -1,0 +1,438 @@
+{
+  "name": "love-multiplies",
+  "savedAt": "2026-12-14T10:12:21.777Z",
+  "layout": "wide",
+  "atmosphere": true,
+  "proposedBy": "agent",
+  "settings": {
+    "mainObject": {
+      "kind": "notebook",
+      "coverColor": "forest",
+      "coverMaterial": "card",
+      "coverScuffs": false,
+      "elasticBand": false,
+      "ribbonMarker": false,
+      "ribbonOffset": 36,
+      "sheetsInBook": 0,
+      "paper": "margin"
+    },
+    "mainPlace": {
+      "x": 0,
+      "y": 0,
+      "size": 1,
+      "locked": false
+    },
+    "pageMoves": {
+      "moves": [
+        {
+          "move": "page change",
+          "direction": "forward",
+          "spreads": 1,
+          "framesPerTurn": 34,
+          "framesBetweenTurns": 2,
+          "asOneBlock": false,
+          "camera": {
+            "camera": "as the film"
+          }
+        }
+      ],
+      "firstPage": {
+        "camera": {
+          "camera": "as the film"
+        }
+      },
+      "holdAfterDrawing": 45,
+      "pauseBeforeDrawing": 10,
+      "endFrames": 30,
+      "endCard": {
+        "on": false,
+        "title": "Day one. Again.",
+        "subtitle": ""
+      }
+    },
+    "drawing": {
+      "character": "man",
+      "expression": "neutral",
+      "pose": "stand",
+      "size": 1,
+      "mirror": false,
+      "inkColour": "ink",
+      "characterPage": "left",
+      "handwriting": "",
+      "handwritingSize": 80,
+      "handwritingColour": "ink",
+      "drawingSpeed": 1,
+      "shakiness": 0,
+      "shakinessAtEnd": -1,
+      "tool": "pencil",
+      "toolSize": 1,
+      "hair": "as the character",
+      "glasses": false,
+      "tie": false,
+      "coat": false,
+      "staffBadge": false,
+      "objects": [],
+      "speech": {
+        "kind": "none",
+        "who": "main character",
+        "line1": "",
+        "line2": "",
+        "size": 48,
+        "lastLineRed": false
+      },
+      "companions": [],
+      "characterX": 0,
+      "characterY": 0,
+      "skirt": "as the character",
+      "child": "as the character",
+      "tieColour": "ink",
+      "lineWeight": "as the stories",
+      "headOnly": false,
+      "rightPageFirst": false,
+      "handwritingTilt": 0,
+      "handwritingX": 150,
+      "handwritingY": 300,
+      "handwritingCentred": false,
+      "handwritingWeight": "bold",
+      "moreLines": []
+    },
+    "pencilTricks": {
+      "onPage": 0,
+      "eraser": {
+        "on": false,
+        "target": "character",
+        "pattern": "chaotic",
+        "seed": 4,
+        "trace": true,
+        "crumbs": true,
+        "frames": 140,
+        "onPage": -1,
+        "areaPage": "left",
+        "areaX": 120,
+        "areaY": 540,
+        "areaW": 500,
+        "areaH": 250,
+        "writeOver": ""
+      },
+      "highlighter": {
+        "on": false,
+        "part": "",
+        "colour": "#ffe14d",
+        "frames": 60,
+        "onPage": -1,
+        "partFrom": 0,
+        "partTo": 0
+      },
+      "wash": {
+        "on": false,
+        "shape": "ground under the feet",
+        "colour": "#f4b53f",
+        "from": "left",
+        "seed": 0,
+        "strength": 0.5,
+        "roughEdge": false,
+        "frames": 100,
+        "onPage": -1
+      },
+      "scribble": {
+        "on": false,
+        "target": "character",
+        "shakeFrame": false,
+        "seed": 5,
+        "colour": "as the target",
+        "frames": 56,
+        "onPage": -1,
+        "areaPage": "left",
+        "areaX": 120,
+        "areaY": 540,
+        "areaW": 500,
+        "areaH": 250
+      }
+    },
+    "camera": {
+      "mode": "locked"
+    },
+    "framing": {
+      "zoom": 1,
+      "x": 0,
+      "y": 0
+    },
+    "light": {
+      "light": "mood light",
+      "look": {
+        "mood": "day"
+      },
+      "comesFrom": {
+        "place": "varied"
+      },
+      "aim": {
+        "aim": "auto"
+      },
+      "change": {
+        "change": "none"
+      },
+      "moreChanges": []
+    },
+    "desk": {
+      "desk": "walnut",
+      "top": {
+        "texture": "linen",
+        "colour": "dusty"
+      },
+      "objects": {
+        "layout": "by hand",
+        "placed": [
+          {
+            "object": "crayon-red",
+            "x": -1210,
+            "y": 140,
+            "turnDegrees": 68
+          },
+          {
+            "object": "crayon-yellow",
+            "x": -1130,
+            "y": 300,
+            "turnDegrees": 52
+          },
+          {
+            "object": "crayon-blue",
+            "x": -1247,
+            "y": 706,
+            "turnDegrees": -24
+          },
+          {
+            "object": "hospital-band",
+            "x": -1188,
+            "y": 1075,
+            "turnDegrees": -79,
+            "size": 1.85
+          },
+          {
+            "object": "baby-socks",
+            "x": 1180,
+            "y": 180,
+            "turnDegrees": 70,
+            "size": 1.24
+          },
+          {
+            "object": "rattle",
+            "x": 1214,
+            "y": 610,
+            "turnDegrees": 83,
+            "size": 1.58
+          },
+          {
+            "object": "crayon-green",
+            "x": 1160,
+            "y": 1170,
+            "turnDegrees": 104
+          }
+        ],
+        "named": [],
+        "seed": 1
+      },
+      "tallObjects": "above and below",
+      "sketchSmudges": "as drawn",
+      "sketchCreased": "as drawn",
+      "badgePhoto": "man",
+      "coffeeSpill": false,
+      "waxSpill": false,
+      "waxSeed": 1,
+      "watchDial": "cream",
+      "watchStrap": "tan",
+      "caneStripes": "red",
+      "presentPaper": "red",
+      "presentRibbon": "gold",
+      "sprigCone": true,
+      "baubleColour": "red",
+      "lightBulbs": "multicolour",
+      "lightsOn": true,
+      "lightsTwinkle": true,
+      "glassesFrame": "tortoiseshell",
+      "glassesPose": "open",
+      "envelopeStamp": "domestic",
+      "envelopeAddress": "handwritten",
+      "envelopeSeal": "sealed",
+      "keysCount": "3",
+      "keysFob": "house tag",
+      "plantKind": "succulent",
+      "plantPot": "terracotta",
+      "moneyCoins": "6",
+      "moneyNote": "20",
+      "moneyCurrency": "euro",
+      "postcardSide": "picture",
+      "postcardPicture": "sea",
+      "calculatorReceipt": "short",
+      "calculatorDisplay": "128.50",
+      "exerciseCover": "blue",
+      "exerciseOpen": false,
+      "exercisePaper": "squared",
+      "exerciseGrade": "5",
+      "exerciseScale": "polish",
+      "matchboxBox": "open",
+      "matchboxBurnt": true,
+      "hourglassSand": "gold",
+      "hourglassAmount": "even",
+      "ultrasoundFrames": "3",
+      "ultrasoundCurl": true,
+      "testLines": "two",
+      "sockKind": "booties",
+      "sockColour": "pink",
+      "pacifierColour": "mint",
+      "rattleKind": "flower",
+      "bottleMilk": "half",
+      "bandColour": "pink",
+      "onesieColour": "white",
+      "onesiePrint": "star",
+      "hatColour": "yellow",
+      "toyKind": "bunny"
+    },
+    "ambient": {
+      "steam": {
+        "on": false,
+        "strength": 1
+      },
+      "shavings": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 6,
+          "seed": 1
+        },
+        "radius": 230
+      },
+      "window": {
+        "on": true,
+        "at": {
+          "place": "preset",
+          "preset": "top right"
+        },
+        "shape": "round",
+        "strength": 0.16,
+        "colour": {
+          "from": "the mood's glow"
+        },
+        "rain": "none",
+        "seed": 23,
+        "weather": "rain",
+        "snowAmount": "medium",
+        "wind": "gentle",
+        "flakeSize": "mixed",
+        "settle": true,
+        "snowSeed": 1
+      },
+      "storm": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 2,
+          "seed": 1
+        },
+        "strength": 1
+      },
+      "teaLight": {
+        "on": false,
+        "strength": 1
+      },
+      "moth": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 1,
+          "seed": 1
+        },
+        "frames": 300
+      },
+      "watch": {
+        "time": "21:40",
+        "seconds": "tick"
+      },
+      "beam": {
+        "on": false,
+        "from": "top left",
+        "angle": 34,
+        "width": 560,
+        "strength": 0.5,
+        "colour": "#ffe7bf"
+      },
+      "dust": {
+        "on": true,
+        "count": 30,
+        "size": 1,
+        "drift": "slow",
+        "nearMotes": true,
+        "seed": 3
+      },
+      "phone": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 1,
+          "seed": 1
+        },
+        "message": "message",
+        "buzz": true,
+        "glow": 0.35,
+        "litFrames": 96,
+        "clock": true
+      },
+      "cloud": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 1
+        },
+        "size": "big",
+        "strength": 0.24,
+        "speed": "slow",
+        "from": "left",
+        "seed": 3
+      },
+      "flicker": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 1
+        },
+        "kind": "flicker",
+        "depth": 0.6,
+        "seed": 1
+      },
+      "draught": {
+        "on": false,
+        "when": {
+          "timing": "spread over the film",
+          "count": 1
+        },
+        "what": "a loose sheet",
+        "sheet": "first one that fits",
+        "corner": "top right",
+        "lift": 0.5,
+        "size": 1,
+        "gust": "one lift",
+        "seed": 1
+      },
+      "coffee": {
+        "on": false,
+        "from": 0.92,
+        "to": 0,
+        "drain": "with the story's time",
+        "emptyAt": "keep",
+        "sipOn": "both",
+        "steam": true,
+        "cools": "slow",
+        "tide": true,
+        "ring": true,
+        "ringWhen": {
+          "timing": "spread over the film",
+          "count": 1
+        },
+        "ringSeed": 1
+      },
+      "change": {
+        "change": "none"
+      },
+      "moreChanges": []
+    }
+  }
+}

@@ -152,14 +152,15 @@ export const motherHead = (cx: number, cy: number, R: number, o: StickO & {hairS
  * a ball on a sausage; the face sits in the hood's opening, turned along the body: the top of the head
  * points away from the blanket, the chin towards it. Closed eyes by default (asleep), dots when awake.
  */
-export const baby = (x: number, y: number, o: {s?: number; flip?: boolean; rot?: number; awake?: boolean; crying?: boolean; blanket?: string} = {}): DrawItem[] => {
+export const baby = (x: number, y: number, o: {s?: number; flip?: boolean; rot?: number; awake?: boolean; crying?: boolean; smile?: boolean; blanket?: string} = {}): DrawItem[] => {
   const s = o.s ?? 1;
   const P = (d: string) => place(place(d, {rot: o.rot ?? 0}), {x, y, s, flip: o.flip});
   // the face, top of the head to the right (+x): eyes nearer the forehead, mouth nearer the chin
   const eyes = o.crying ? 'M58 -16 L52 -10 M58 4 L52 10'
     : o.awake ? `${circ(55, -9, 2.6)} ${circ(55, 9, 2.6)}`
     : 'M57 -15 Q52 -10 57 -5 M57 5 Q52 10 57 15';
-  const mouth = o.crying ? 'M40 -6 Q30 0 40 6 Q44 0 40 -6 Z' : 'M40 -5 Q35 0 40 5';
+  // a smile: a wider curve, its corners turned up towards the forehead
+  const mouth = o.crying ? 'M40 -6 Q30 0 40 6 Q44 0 40 -6 Z' : o.smile ? 'M43 -10 Q27 0 43 10' : 'M40 -5 Q35 0 40 5';
   return [
     // the cocoon: body and hood in one outline
     {d: P('M-72 4 C-76 -26 -40 -40 12 -40 C54 -40 88 -30 90 -2 C92 26 58 40 12 38 C-40 36 -68 30 -72 4 Z'), fill: o.blanket ?? BLANKET, w: 5},
@@ -180,7 +181,7 @@ const PAPER_SKIN = '#fffdf8';
  * The mother holding the baby across her chest (stick.ts pose 'cradle'): her body, the bundle over
  * her arms, and her front forearm over the bundle, its hand on the blanket.
  */
-export const babyInArms = (x: number, y: number, o: StickO & {outfit?: MomOutfit; sleeve?: string; awake?: boolean; crying?: boolean; hairStyle?: MomHairStyle; who?: (x: number, y: number, o: StickO) => DrawItem[]} = {}): DrawItem[] => {
+export const babyInArms = (x: number, y: number, o: StickO & {outfit?: MomOutfit; sleeve?: string; awake?: boolean; crying?: boolean; blanket?: string; hairStyle?: MomHairStyle; who?: (x: number, y: number, o: StickO) => DrawItem[]} = {}): DrawItem[] => {
   const s = o.s ?? 1;
   const m = o.flip ? -1 : 1;
   const who = o.who ?? mother;
@@ -201,7 +202,7 @@ export const babyInArms = (x: number, y: number, o: StickO & {outfit?: MomOutfit
   return [
     ...who(x, y, {...o, pose: 'cradle', noArms: true}),
     ...arm(arms),
-    ...baby(x - m * 4 * s, y - 180 * s, {s: 0.78 * s, flip: o.flip, rot: -4, awake: o.awake, crying: o.crying}),
+    ...baby(x - m * 4 * s, y - 180 * s, {s: 0.78 * s, flip: o.flip, rot: -4, awake: o.awake, crying: o.crying, blanket: o.blanket}),
     {d: P(`${circ(-34, -150, 10)} ${circ(34, -150, 10)}`), fill: PAPER, w: 4.5, color: c},
   ];
 };

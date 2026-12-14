@@ -1,0 +1,194 @@
+[
+ {
+  "id": "hook",
+  "mark": "open",
+  "text": "[warmly] He was five, and his whole world had three people in it.",
+  "gap": 0.42
+ },
+ {
+  "id": "hook2",
+  "mark": "hook2",
+  "text": "[warmly] Mom. Dad. And him.",
+  "gap": 1.4
+ },
+ {
+  "id": "drew",
+  "mark": "drew",
+  "text": "[fondly] And every evening, he drew his family. Three people, holding hands.",
+  "gap": 1.12
+ },
+ {
+  "id": "news",
+  "mark": "news",
+  "text": "[softly] Then Mom told him a secret.",
+  "gap": 0.28
+ },
+ {
+  "id": "news2",
+  "mark": "news2",
+  "text": "[warmly] \"You're going to have a little sister.\"",
+  "gap": 0.56
+ },
+ {
+  "id": "home",
+  "mark": "home",
+  "text": "[warmly] In spring, his sister came home.",
+  "gap": 0.28
+ },
+ {
+  "id": "loud",
+  "mark": "loud",
+  "text": "[amused] She was tiny, red, and very, very loud.",
+  "gap": 0.98
+ },
+ {
+  "id": "shh",
+  "mark": "shh",
+  "text": "[quietly] \"Hush, the baby's sleeping.\" He heard it more often than his own name.",
+  "gap": 1.12
+ },
+ {
+  "id": "cake",
+  "mark": "cake",
+  "text": "[thoughtful] He knew how it worked. It was like his birthday cake.",
+  "gap": 0.35
+ },
+ {
+  "id": "slice",
+  "mark": "slice",
+  "text": "[plainly] The more people at the table, the smaller your slice.",
+  "gap": 0.42
+ },
+ {
+  "id": "small",
+  "mark": "small",
+  "text": "[sad] And his slice was getting very, very small.",
+  "gap": 1.12
+ },
+ {
+  "id": "evening",
+  "mark": "evening",
+  "text": "[sad] That evening, he drew his family again.",
+  "gap": 0.28
+ },
+ {
+  "id": "middle",
+  "mark": "middle",
+  "text": "[sad] Mom. Dad. The baby, right in the middle.",
+  "gap": 0.42
+ },
+ {
+  "id": "corner",
+  "mark": "corner",
+  "text": "[sadly] And himself... in the corner of the page. Small. On his own.",
+  "gap": 1.4
+ },
+ {
+  "id": "found",
+  "mark": "found",
+  "text": "[gently] Mom found the drawing. She sat on his bed for a long time.",
+  "gap": 0.56
+ },
+ {
+  "id": "love",
+  "mark": "love",
+  "text": "[tenderly] \"Love is the only thing,\" she said, \"that multiplies when you share it.\"",
+  "gap": 0.84
+ },
+ {
+  "id": "crying",
+  "mark": "crying",
+  "text": "[tense] One morning, the baby was crying, and Mom was in the shower.",
+  "gap": 0.35
+ },
+ {
+  "id": "sang",
+  "mark": "sang",
+  "text": "[softly] So he sang her the only song he knew. The one Mom used to sing to him.",
+  "gap": 0.7
+ },
+ {
+  "id": "stopped",
+  "mark": "stopped",
+  "text": "[hushed] She stopped crying.",
+  "gap": 0.98
+ },
+ {
+  "id": "smile",
+  "mark": "smile",
+  "text": "[amazed] And then she smiled. Her very first smile... and it was for him.",
+  "gap": 1.4
+ },
+ {
+  "id": "grab",
+  "mark": "grab",
+  "text": "[delighted] She grabbed his finger. And held on.",
+  "gap": 0.7
+ },
+ {
+  "id": "nobody",
+  "mark": "nobody",
+  "text": "[moved] Nobody had ever held on to him like that.",
+  "gap": 1.4
+ },
+ {
+  "id": "away",
+  "mark": "away",
+  "text": "[gently] She hadn't taken his love away.",
+  "gap": 0.42
+ },
+ {
+  "id": "new",
+  "mark": "new",
+  "text": "[warmly] She was someone new to love.",
+  "gap": 0.42
+ },
+ {
+  "id": "loved",
+  "mark": "loved",
+  "text": "[tenderly] And someone new... who loved him.",
+  "gap": 1.4
+ },
+ {
+  "id": "again2",
+  "mark": "again2",
+  "text": "[brightly] That night, he drew his family again. Four people this time.",
+  "gap": 0.42
+ },
+ {
+  "id": "lines",
+  "mark": "lines",
+  "text": "[warmly] Then he drew a line from each person to every other. One line for every love.",
+  "gap": 0.98
+ },
+ {
+  "id": "count",
+  "mark": "count",
+  "text": "[thoughtful] Before, there were three lines.",
+  "gap": 0.35
+ },
+ {
+  "id": "six",
+  "mark": "six",
+  "text": "[joyful] Now there were six.",
+  "gap": 0.98
+ },
+ {
+  "id": "knows",
+  "mark": "knows",
+  "text": "[excited] \"Mom,\" he said. \"I know what multiplies means.\"",
+  "gap": 1.54
+ },
+ {
+  "id": "nobody2",
+  "mark": "nobody2",
+  "text": "[warmly] When someone new joins your family... nobody's slice gets smaller.",
+  "gap": 0.7
+ },
+ {
+  "id": "end",
+  "mark": "end",
+  "text": "[softly] Love doesn't divide. It multiplies.",
+  "gap": 1.4
+ }
+]

@@ -1,0 +1,302 @@
+[
+ {
+  "id": "hook",
+  "mark": "open",
+  "text": "He was five, and his whole world had three people in it.",
+  "gap": 0.6
+ },
+ {
+  "id": "hook2",
+  "mark": "hook2",
+  "text": "Mom. Dad. And him.",
+  "gap": 2.0
+ },
+ {
+  "id": "stories",
+  "mark": "stories",
+  "text": "Every night, Dad read him two stories. Sometimes three.",
+  "gap": 1.0
+ },
+ {
+  "id": "park",
+  "mark": "park",
+  "text": "On Saturdays, Mom took him to the park. Just the two of them.",
+  "gap": 1.0
+ },
+ {
+  "id": "drew",
+  "mark": "drew",
+  "text": "And every evening, he drew his family. Three people, holding hands.",
+  "gap": 1.6
+ },
+ {
+  "id": "news",
+  "mark": "news",
+  "text": "Then Mom told him a secret.",
+  "gap": 0.4
+ },
+ {
+  "id": "news2",
+  "mark": "news2",
+  "text": "\"You're going to have a little sister.\"",
+  "gap": 0.8
+ },
+ {
+  "id": "smiled",
+  "mark": "smiled",
+  "text": "He didn't know what that meant. But everyone smiled... so he smiled too.",
+  "gap": 1.6
+ },
+ {
+  "id": "home",
+  "mark": "home",
+  "text": "In spring, his sister came home.",
+  "gap": 0.4
+ },
+ {
+  "id": "loud",
+  "mark": "loud",
+  "text": "She was tiny, red, and very, very loud.",
+  "gap": 1.4
+ },
+ {
+  "id": "feeding",
+  "mark": "feeding",
+  "text": "Now Mom was always feeding her.",
+  "gap": 1.0
+ },
+ {
+  "id": "asleep",
+  "mark": "asleep",
+  "text": "Dad fell asleep in the middle of the first story.",
+  "gap": 1.0
+ },
+ {
+  "id": "saturday",
+  "mark": "saturday",
+  "text": "\"Next Saturday,\" they said about the park.",
+  "gap": 0.5
+ },
+ {
+  "id": "again",
+  "mark": "again",
+  "text": "And then again... \"Next Saturday.\"",
+  "gap": 1.2
+ },
+ {
+  "id": "shh",
+  "mark": "shh",
+  "text": "\"Hush, the baby's sleeping.\" He heard it more often than his own name.",
+  "gap": 1.6
+ },
+ {
+  "id": "cake",
+  "mark": "cake",
+  "text": "He knew how it worked. It was like his birthday cake.",
+  "gap": 0.5
+ },
+ {
+  "id": "slice",
+  "mark": "slice",
+  "text": "The more people at the table, the smaller your slice.",
+  "gap": 0.6
+ },
+ {
+  "id": "small",
+  "mark": "small",
+  "text": "And his slice was getting very, very small.",
+  "gap": 1.6
+ },
+ {
+  "id": "evening",
+  "mark": "evening",
+  "text": "That evening, he drew his family again.",
+  "gap": 0.4
+ },
+ {
+  "id": "middle",
+  "mark": "middle",
+  "text": "Mom. Dad. The baby, right in the middle.",
+  "gap": 0.6
+ },
+ {
+  "id": "corner",
+  "mark": "corner",
+  "text": "And himself... in the corner of the page. Small. On his own.",
+  "gap": 2.0
+ },
+ {
+  "id": "found",
+  "mark": "found",
+  "text": "Mom found the drawing. She sat on his bed for a long time.",
+  "gap": 0.8
+ },
+ {
+  "id": "love",
+  "mark": "love",
+  "text": "\"Love is the only thing,\" she said, \"that multiplies when you share it.\"",
+  "gap": 1.2
+ },
+ {
+  "id": "meaning",
+  "mark": "meaning",
+  "text": "He didn't know what \"multiplies\" meant.",
+  "gap": 1.0
+ },
+ {
+  "id": "arms",
+  "mark": "arms",
+  "text": "\"But you only have two arms,\" he said. \"And she's always in them.\"",
+  "gap": 0.8
+ },
+ {
+  "id": "laughed",
+  "mark": "laughed",
+  "text": "Mom laughed... and opened both arms for him.",
+  "gap": 2.0
+ },
+ {
+  "id": "crying",
+  "mark": "crying",
+  "text": "One morning, the baby was crying, and Mom was in the shower.",
+  "gap": 0.5
+ },
+ {
+  "id": "crumpled",
+  "mark": "crumpled",
+  "text": "He looked into the crib. Her little face was red and crumpled.",
+  "gap": 1.2
+ },
+ {
+  "id": "sang",
+  "mark": "sang",
+  "text": "So he sang her the only song he knew. The one Mom used to sing to him.",
+  "gap": 1.0
+ },
+ {
+  "id": "stopped",
+  "mark": "stopped",
+  "text": "She stopped crying.",
+  "gap": 1.4
+ },
+ {
+  "id": "smile",
+  "mark": "smile",
+  "text": "And then she smiled. Her very first smile... and it was for him.",
+  "gap": 2.0
+ },
+ {
+  "id": "grab",
+  "mark": "grab",
+  "text": "She grabbed his finger. And held on.",
+  "gap": 1.0
+ },
+ {
+  "id": "nobody",
+  "mark": "nobody",
+  "text": "Nobody had ever held on to him like that.",
+  "gap": 2.0
+ },
+ {
+  "id": "looked",
+  "mark": "looked",
+  "text": "After that, she always looked for him.",
+  "gap": 0.4
+ },
+ {
+  "id": "kicked",
+  "mark": "kicked",
+  "text": "When he came home, she kicked her legs and squealed.",
+  "gap": 1.0
+ },
+ {
+  "id": "faces",
+  "mark": "faces",
+  "text": "She laughed at his funny faces. Only his.",
+  "gap": 0.6
+ },
+ {
+  "id": "taught",
+  "mark": "taught",
+  "text": "He taught her to clap. She taught him to be gentle.",
+  "gap": 1.0
+ },
+ {
+  "id": "only",
+  "mark": "only",
+  "text": "And when she cried, sometimes... only he could make it stop.",
+  "gap": 2.0
+ },
+ {
+  "id": "away",
+  "mark": "away",
+  "text": "She hadn't taken his love away.",
+  "gap": 0.6
+ },
+ {
+  "id": "new",
+  "mark": "new",
+  "text": "She was someone new to love.",
+  "gap": 0.6
+ },
+ {
+  "id": "loved",
+  "mark": "loved",
+  "text": "And someone new... who loved him.",
+  "gap": 2.0
+ },
+ {
+  "id": "again2",
+  "mark": "again2",
+  "text": "That night, he drew his family again. Four people this time.",
+  "gap": 0.6
+ },
+ {
+  "id": "lines",
+  "mark": "lines",
+  "text": "Then he drew a line from each person to every other. One line for every love.",
+  "gap": 1.4
+ },
+ {
+  "id": "count",
+  "mark": "count",
+  "text": "Before, there were three lines.",
+  "gap": 0.5
+ },
+ {
+  "id": "six",
+  "mark": "six",
+  "text": "Now there were six.",
+  "gap": 1.4
+ },
+ {
+  "id": "knows",
+  "mark": "knows",
+  "text": "\"Mom,\" he said. \"I know what multiplies means.\"",
+  "gap": 2.2
+ },
+ {
+  "id": "lost",
+  "mark": "lost",
+  "text": "He lost a few bedtime stories. A few Saturdays in the park.",
+  "gap": 0.8
+ },
+ {
+  "id": "gained",
+  "mark": "gained",
+  "text": "But he gained a sister. And more love than his page could hold.",
+  "gap": 1.8
+ },
+ {
+  "id": "nobody2",
+  "mark": "nobody2",
+  "text": "When someone new joins your family... nobody's slice gets smaller.",
+  "gap": 1.0
+ },
+ {
+  "id": "end",
+  "mark": "end",
+  "text": "Love doesn't divide. It multiplies.",
+  "gap": 2.0
+ }
+]

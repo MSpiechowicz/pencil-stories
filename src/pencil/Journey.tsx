@@ -112,7 +112,9 @@ const strokeOf = (s: Slot, frame: number, idPrefix: string): React.ReactNode => 
     it.clip ? (
       <g key={s.i}>
         <clipPath id={`${idPrefix}clip${s.i}`}><path d={it.clip} /></clipPath>
-        <path {...common} fill="none" stroke={color} strokeWidth={it.w ?? 6.5} clipPath={`url(#${idPrefix}clip${s.i})`} />
+        <path {...common} fill={done && it.fill ? it.fill : 'none'}
+          fillOpacity={(it.fillOpacity ?? 1) * Math.min(1, Math.max(0, (frame - s.end) / FILL_FADE))}
+          stroke={color} strokeWidth={it.w ?? 6.5} clipPath={`url(#${idPrefix}clip${s.i})`} />
       </g>
     ) :
     <path key={s.i} {...common} fill={done && it.fill ? it.fill : 'none'}
