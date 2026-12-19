@@ -81,7 +81,7 @@ const GROUPS: Partial<Record<SecId, [string, string[]][]>> = {
     ['Placement', ['characterPage', 'characterX', 'characterY', 'rightPageFirst']],
     ['Handwriting', ['handwriting', 'handwritingSize', 'handwritingColour', 'handwritingWeight', 'handwritingTilt', 'handwritingX', 'handwritingY', 'handwritingCentred', 'moreLines']],
     ['Companions', ['companions']],
-    ['Tool', ['tool', 'toolSize']]],
+    ['Tool', ['tool', 'toolSize']], ['Paint', ['paint', 'paintLine', 'brushWidth', 'brushTaper', 'brushPressure', 'bristles', 'dryBrush', 'paintOpacity', 'paintEdge', 'impasto', 'paintFills', 'paintSeed']]],
   pageMoves: [['Moves', ['moves']], ['Timing', ['firstPage', 'holdAfterDrawing', 'pauseBeforeDrawing', 'endFrames']], ['End card', ['endCard']]],
   pencilTricks: [['Tricks', ['eraser', 'highlighter', 'wash', 'scribble']], ['Where', ['onPage']]],
   ambient: [['Effects', ['steam', 'shavings', 'window', 'storm', 'teaLight', 'moth']], ['Changes during the film', ['change', 'moreChanges']]],
@@ -157,7 +157,7 @@ const LABELS: Record<string, string> = {
   'desk.desk': 'Type', 'desk.top': 'Material', 'desk.top.texture': 'Material', 'desk.badgePhoto': 'Badge photo', 'desk.tallObjects': 'Objects', 'desk.sketchSmudges': 'Smudges', 'desk.sketchCreased': 'Creases', 'mainObject.kind': 'Kind', 'camera.mode': 'Mode', 'light.light': 'Mood light',
   'desk.objects.layout': 'Layout', 'drawing.drawingSpeed': 'Speed', 'drawing.shakiness': 'Shakiness', 'drawing.shakinessAtEnd': 'At the last move',
   // never the name of the group they sit in
-  'drawing.character': 'Who', 'drawing.handwriting': 'Text', 'drawing.tool': 'Kind', 'drawing.toolSize': 'Size',
+  'drawing.character': 'Who', 'drawing.handwriting': 'Text', 'drawing.tool': 'Kind', 'drawing.toolSize': 'Size', 'drawing.paint': 'Kind', 'drawing.paintLine': 'Line colour', 'drawing.paintSeed': 'Seed', 'drawing.paintFills': 'Fills', 'drawing.paintOpacity': 'Opacity', 'drawing.paintEdge': 'Edge', 'drawing.brushWidth': 'Width', 'drawing.brushTaper': 'Taper', 'drawing.brushPressure': 'Pressure',
 };
 const SECTION_WORDS: Record<string, string> = {mainObject: 'main object', drawing: 'drawing', pencilTricks: 'pencil tricks', pageMoves: 'page moves', camera: 'camera', light: 'light', desk: 'desk', ambient: 'ambient'};
 /** a field's label: its own name in words, renamed where it would echo its section (Desk inside Desk) */

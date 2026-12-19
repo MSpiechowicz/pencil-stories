@@ -24,6 +24,9 @@ import smS from '../src/stories/still-me/narration-shorts.json';
 import {LOVE_MULTIPLIES_SHORT_KEVIN, LOVE_MULTIPLIES_YOUTUBE} from '../src/stories/love-multiplies/film';
 import lmY from '../src/stories/love-multiplies/narration-youtube.json';
 import lmS from '../src/stories/love-multiplies/narration-shorts.json';
+import {ONE_MORE_PLATE_SHORT_BRIAN, ONE_MORE_PLATE_YOUTUBE} from '../src/stories/one-more-plate/film';
+import ompY from '../src/stories/one-more-plate/narration-youtube.json';
+import ompS from '../src/stories/one-more-plate/narration-shorts.json';
 
 type Line = {id: string; text: string};
 const FPS = 30;
@@ -34,6 +37,7 @@ const CUTS: Record<string, Record<string, [BookFilm, Line[]]>> = {
   'never-too-late': {youtube: [NEVER_TOO_LATE_YOUTUBE, ntY], shorts: [NEVER_TOO_LATE_SHORT_SPUDS, ntS]},
   'still-me': {youtube: [STILL_ME_YOUTUBE, smY], shorts: [STILL_ME_SHORT_LAURA, smS]},
   'love-multiplies': {youtube: [LOVE_MULTIPLIES_YOUTUBE, lmY], shorts: [LOVE_MULTIPLIES_SHORT_KEVIN, lmS]},
+  'one-more-plate': {youtube: [ONE_MORE_PLATE_YOUTUBE, ompY], shorts: [ONE_MORE_PLATE_SHORT_BRIAN, ompS]},
 };
 const plain = (t: string) => t.replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
 const ts = (f: number) => {

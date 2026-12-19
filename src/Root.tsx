@@ -25,6 +25,7 @@ import {StillMeCover, StillMeThumb} from './stories/still-me/ReleaseArt';
 import {LoveMultipliesCover, LoveMultipliesThumb} from './stories/love-multiplies/ReleaseArt';
 import {STILL_ME, STILL_ME_KOKORO, STILL_ME_SHORT_KOKORO, STILL_ME_SHORT_LAURA, STILL_ME_YOUTUBE} from './stories/still-me/film';
 import {STILL_ME_MOCKUPS} from './stories/still-me/mockup';
+import {ONE_MORE_PLATE, ONE_MORE_PLATE_KOKORO, ONE_MORE_PLATE_COVER, ONE_MORE_PLATE_SHORT_BRIAN, ONE_MORE_PLATE_SHORT_KOKORO, ONE_MORE_PLATE_THUMB, ONE_MORE_PLATE_YOUTUBE} from './stories/one-more-plate/film';
 import {LOVE_MULTIPLIES, LOVE_MULTIPLIES_KOKORO, LOVE_MULTIPLIES_SHORT_KOKORO, LOVE_MULTIPLIES_SHORT_KEVIN, LOVE_MULTIPLIES_YOUTUBE} from './stories/love-multiplies/film';
 import {Sandbox, SandboxTall, sandboxMetadata} from './book/Sandbox';
 import {SANDBOX_DEFAULTS, sandboxSchema} from './book/sandboxSchema';
@@ -83,6 +84,25 @@ export const RemotionRoot: React.FC = () => (
       <Composition key={k} id={`StillMeMockup-${k}`} component={Book} defaultProps={{film: f}}
         width={2560} height={1440} fps={30} durationInFrames={f.total} />
     ))}
+    <Composition id="OneMorePlate" component={Book}
+      defaultProps={{film: ONE_MORE_PLATE, outroText: {title: 'One more plate.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={ONE_MORE_PLATE.total} />
+    <Composition id="OneMorePlateKokoro" component={Book}
+      defaultProps={{film: ONE_MORE_PLATE_KOKORO, outroText: {title: 'One more plate.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={ONE_MORE_PLATE_KOKORO.total} />
+    <Composition id="OneMorePlateShortKokoro" component={Book}
+      defaultProps={{film: ONE_MORE_PLATE_SHORT_KOKORO, layout: 'tall' as const, outroText: {title: 'One more plate.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={1440} height={2560} fps={30} durationInFrames={ONE_MORE_PLATE_SHORT_KOKORO.total} />
+    <Composition id="OneMorePlateYoutube" component={Book}
+      defaultProps={{film: ONE_MORE_PLATE_YOUTUBE, outroText: {title: 'One more plate.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={2560} height={1440} fps={30} durationInFrames={ONE_MORE_PLATE_YOUTUBE.total} />
+    <Composition id="OneMorePlateThumb" component={Book} defaultProps={{film: ONE_MORE_PLATE_THUMB}}
+      width={2560} height={1440} fps={30} durationInFrames={ONE_MORE_PLATE_THUMB.total} />
+    <Composition id="OneMorePlateCover" component={Book} defaultProps={{film: ONE_MORE_PLATE_COVER, layout: 'tall' as const}}
+      width={1440} height={2560} fps={30} durationInFrames={ONE_MORE_PLATE_COVER.total} />
+    <Composition id="OneMorePlateShortsBrian" component={Book}
+      defaultProps={{film: ONE_MORE_PLATE_SHORT_BRIAN, layout: 'tall' as const, outroText: {title: 'One more plate.', sub: 'Follow for one reason a day to keep going.'}}}
+      width={1440} height={2560} fps={30} durationInFrames={ONE_MORE_PLATE_SHORT_BRIAN.total} />
     <Composition id="LoveMultiplies" component={Book}
       defaultProps={{film: LOVE_MULTIPLIES, outroText: {title: 'Love multiplies.', sub: 'Follow for one reason a day to keep going.'}}}
       width={2560} height={1440} fps={30} durationInFrames={LOVE_MULTIPLIES.total} />

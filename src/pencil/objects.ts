@@ -578,3 +578,222 @@ export const sketchbookShut = (x: number, y: number, s = 1, o: {thump?: boolean}
   if (o.thump !== false) out.push({d: P('M-104 -10 L-124 -14 M-104 -22 L-122 -34 M104 -10 L124 -14 M104 -22 L122 -34'), w: 3.5, opacity: 0.7});
   return out;
 };
+
+/* ---------------- One More Plate (Christmas, 2026-12) ---------------- */
+
+/** a dinner plate (its middle at x, the table top at y; s its size), in one of two views:
+ * - 'side' (default): at eye level, as the films draw a table from the front: a flat lens of a plate
+ *   standing on the table top (a thin rim, the curve of its underside down to a low foot); `food`
+ *   a mound of it on top; no cutlery (lying flat, it would not show from there);
+ * - 'above': seen from a little above, on its own (a title, a close look): the rim and a faint
+ *   well, a fork on the left and a knife on the right, each a clear shape.
+ * `glow`: the plate that waits: three short warm rays over it (not a ring round it). Fine lines:
+ * a brush (paint.ts) doubles a line's width, so the plate keeps light outlines. */
+export const plateSet = (x: number, y: number, s = 1, o: {food?: boolean; cutlery?: boolean; glow?: boolean; view?: 'side' | 'above'} = {}): DrawItem[] => {
+  const P = (d: string) => place(d, {x, y, s});
+  const out: DrawItem[] = [];
+  if ((o.view ?? 'side') === 'side') {
+    out.push(
+      // the underside and the foot, then the rim over it
+      // seen a little from above: the underside down to a low foot, the rim an open oval, a faint well
+      {d: P('M-110 -22 C-100 -6 -60 0 -40 0 L40 0 C60 0 100 -6 110 -22 Z'), fill: PAPER, w: 3.5},
+      {d: P(ellipse(0, -22, 110, 16)), fill: PAPER, w: 3.5},
+      {d: P(ellipse(0, -22, 66, 8)), w: 2, opacity: 0.4},
+    );
+    if (o.food) out.push({d: P('M-54 -24 C-46 -58 46 -58 54 -24 C30 -16 -30 -16 -54 -24 Z'), fill: '#c98b4a', w: 3});
+    if (o.glow) out.push({d: P('M-72 -50 L-86 -74 M0 -56 L0 -86 M72 -50 L86 -74'), color: AMBER, w: 4.5, opacity: 0.85});
+    return out;
+  }
+  if (o.glow) out.push({d: P('M-90 -86 L-108 -112 M0 -98 L0 -130 M90 -86 L108 -112'), color: AMBER, w: 5, opacity: 0.85});
+  out.push(
+    {d: P(ellipse(0, -32, 104, 32)), fill: PAPER, w: 3.5},
+    {d: P(ellipse(0, -33, 64, 18)), w: 2, opacity: 0.4},
+  );
+  if (o.food) out.push({d: P('M-40 -34 C-34 -56 34 -56 40 -34 C26 -24 -26 -24 -40 -34 Z'), fill: '#c98b4a', w: 3});
+  if (o.cutlery !== false) out.push(
+    // the fork: a handle, the neck widening into a head, three tines
+    {d: P('M-146 -2 L-146 -50'), w: 4},
+    {d: P('M-156 -50 C-156 -40 -136 -40 -136 -50 M-156 -50 L-156 -76 M-146 -50 L-146 -78 M-136 -50 L-136 -76'), w: 3},
+    // the knife: a handle and a long blade, its edge on the right
+    {d: P('M146 -2 L146 -40'), w: 5},
+    {d: P('M142 -40 L142 -84 C152 -80 154 -56 150 -40 Z'), fill: '#d7dbe0', w: 2.5},
+  );
+  return out;
+};
+
+/** a painter's easel (its feet on the floor at y, its middle at x; s its size): three legs (two in
+ *  front splayed, one behind), the ledge, the top clamp and a canvas on it. `canvas`: 'blank', or
+ *  'painted' (a table with two plates on it, as the story's painting), or 'none'. */
+export const easel = (x: number, y: number, s = 1, o: {canvas?: 'blank' | 'painted' | 'family' | 'none'} = {}): DrawItem[] => {
+  const P = (d: string) => place(d, {x, y, s});
+  const WOOD = '#c99a66';
+  const out: DrawItem[] = [
+    // the back leg first (behind the canvas), then the two front ones meeting at the top
+    // a slat like the front ones (a single line tapers to a spike under the brush), darker: it stands back
+    {d: P('M-5 -470 L32 0 L46 0 L7 -470 Z'), fill: '#a87a4c', w: 5},
+    {d: P('M-14 -500 L-100 0 L-86 0 L-2 -500 Z'), fill: WOOD, w: 5},
+    {d: P('M14 -500 L100 0 L86 0 L2 -500 Z'), fill: WOOD, w: 5},
+    // the crossbar low down
+    {d: P('M-80 -110 L80 -110'), w: 6},
+  ];
+  const c = o.canvas ?? 'blank';
+  if (c !== 'none') {
+    out.push({d: P(rr(-120, -440, 240, 190, 3)), fill: '#f6f1e6', w: 6});
+    if (c === 'painted') out.push(
+      // the painting: a table with a cloth, two plates, a candle
+      {d: P('M-96 -300 L96 -300 L84 -278 L-84 -278 Z'), fill: '#f1e3c8', w: 3.5},
+      {d: P(ellipse(-46, -306, 26, 6)), fill: PAPER, w: 3},
+      {d: P(ellipse(46, -306, 26, 6)), fill: PAPER, w: 3},
+      {d: P('M-4 -312 L-4 -350 L4 -350 L4 -312'), fill: '#f6f1e6', w: 3},
+      {d: P('M0 -354 C-6 -362 0 -372 0 -372 C0 -372 6 -362 0 -354 Z'), color: AMBER, fill: AMBER, w: 3},
+    );
+    if (c === 'family') {
+      // the finished painting: three people behind the table (him with his tufts, Mum with her bun,
+      // his brother with side-parted hair), four plates, and the fourth one empty and glowing
+      const figure = (fx: number, hair: string) => [
+        {d: P(`M${fx - 17} -300 C${fx - 17} -322 ${fx + 17} -322 ${fx + 17} -300`), fill: '#c9b48e', w: 3},
+        {d: P(circ(fx, -336, 13)), fill: '#f6f1e6', w: 3},
+        {d: P(`${circ(fx - 4.5, -338, 1.6)} ${circ(fx + 4.5, -338, 1.6)}`), fill: INK, w: 1.5},
+        {d: P(`M${fx - 5} -331 Q${fx} -327 ${fx + 5} -331`), w: 2},
+        {d: P(hair), w: 2.6},
+      ];
+      out.push(
+        ...figure(-75, 'M-79 -349 L-81 -357 M-75 -349 L-75 -358 M-71 -349 L-68 -357'),
+        ...figure(-25, `${circ(-25, -353, 5)}`),
+        ...figure(25, 'M13 -340 C13 -352 22 -351 37 -343 C33 -350 24 -353 15 -347'),
+        {d: P('M-112 -300 L112 -300 L100 -278 L-100 -278 Z'), fill: '#f1e3c8', w: 3.5},
+        ...[-75, -25, 25, 75].map((px) => ({d: P(ellipse(px, -305, 17, 4.5)), fill: PAPER, w: 2.6})),
+        {d: P('M60 -318 L54 -328 M75 -320 L75 -332 M90 -318 L96 -328'), color: AMBER, w: 2.6, opacity: 0.9},
+      );
+    }
+  }
+  // the ledge the canvas stands on, and the clamp holding its top
+  out.push(
+    {d: P(rr(-140, -252, 280, 16, 3)), fill: WOOD, w: 5},
+    {d: P(rr(-18, -462, 36, 26, 3)), fill: WOOD, w: 4.5},
+  );
+  return out;
+};
+
+/** snow falling over an area (its bottom middle at x, y; w by h; s its size): flakes as small
+ *  six-pointed stars and dots, set out by a fixed pattern (`seed`), with a soft drift of snow along
+ *  the bottom. Pure: the same seed always gives the same snow. */
+export const snowfall = (x: number, y: number, w = 600, h = 420, o: {seed?: number; drift?: boolean; flakes?: number} = {}): DrawItem[] => {
+  let sd = (o.seed ?? 7) * 7919 + 13;
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const n = o.flakes ?? 26;
+  const out: DrawItem[] = [];
+  const stars: string[] = [], dots: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const fx = x - w / 2 + rnd() * w, fy = y - h + rnd() * (h - 60);
+    if (rnd() < 0.45) {
+      const r = 9 + rnd() * 7;
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI) / 3 + 0.3;
+        stars.push(`M${(fx - Math.cos(a) * r).toFixed(1)} ${(fy - Math.sin(a) * r).toFixed(1)} L${(fx + Math.cos(a) * r).toFixed(1)} ${(fy + Math.sin(a) * r).toFixed(1)}`);
+      }
+    } else dots.push(circ(fx, fy, 3 + rnd() * 3));
+  }
+  out.push({d: stars.join(' '), color: '#8fa9c4', w: 3});
+  out.push({d: dots.join(' '), color: '#8fa9c4', fill: '#eef4fa', w: 2.5});
+  if (o.drift !== false) out.push({d: `M${x - w / 2} ${y} C${x - w / 4} ${y - 34} ${x - w / 8} ${y - 8} ${x} ${y - 22} C${x + w / 6} ${y - 40} ${x + w / 3} ${y - 6} ${x + w / 2} ${y} Z`, fill: '#f4f8fc', color: '#8fa9c4', w: 4});
+  return out;
+};
+
+/** a small car side on (its wheels on the road at y, its middle at x; s its size; facing right,
+ *  `flip` for left): body, roof and windows, two wheels with hubs, a headlight. `snow`: a cap of
+ *  snow on the roof and the bonnet. */
+export const car = (x: number, y: number, s = 1, o: {colour?: string; snow?: boolean; lights?: boolean} = {}): DrawItem[] => {
+  const P = (d: string) => place(d, {x, y, s});
+  const body = o.colour ?? '#b8463a';
+  const out: DrawItem[] = [
+    {d: P('M-170 -40 L-170 -86 C-170 -96 -160 -100 -150 -100 L-96 -100 L-60 -150 L60 -150 L104 -100 L156 -96 C170 -94 176 -84 176 -72 L176 -40 Z'), fill: body, w: 6},
+    {d: P('M-86 -104 L-54 -142 L-4 -142 L-4 -104 Z M6 -104 L6 -142 L54 -142 L88 -104 Z'), fill: '#d8e6f2', w: 4},
+    {d: P('M-4 -100 L-4 -46'), w: 3.5, opacity: 0.7},
+    {d: P(circ(-104, -36, 34)), fill: '#3e3a36', w: 5},
+    {d: P(circ(108, -36, 34)), fill: '#3e3a36', w: 5},
+    {d: P(circ(-104, -36, 12) + ' ' + circ(108, -36, 12)), fill: '#b9bcc0', w: 3},
+    {d: P(rr(160, -84, 16, 14, 4)), fill: o.lights ? '#ffe7a3' : PAPER, w: 3},
+  ];
+  if (o.lights) out.push({d: P('M184 -84 L260 -102 M184 -76 L264 -76 M184 -68 L260 -50'), color: AMBER, w: 4, opacity: 0.7});
+  if (o.snow) out.push({d: P('M-62 -150 C-40 -166 40 -168 62 -150 Z M104 -100 C120 -110 150 -106 160 -96 Z'), fill: '#f4f8fc', color: '#8fa9c4', w: 3.5});
+  return out;
+};
+
+/**
+ * The Christmas wafer (oplatek), lying flat, seen from the front (its middle at x, its bottom at y;
+ * s its size; 300 x 180 at s 1): thin and white, an embossed scalloped border inside its edge and an
+ * embossed nativity in the middle (a stable roof, the manger, the star over it), all pressed into
+ * it, so drawn faint. `broken`: snapped across, the right piece pulled a little away and turned, its
+ * jagged edge matching the left piece's.
+ */
+export const christmasWafer = (x: number, y: number, s = 1, o: {broken?: boolean} = {}): DrawItem[] => {
+  const W = 150, H = 180;
+  // the break: a jagged line from the top to the bottom, a little right of the middle
+  const crack = [[34, -H], [22, -150], [40, -122], [18, -92], [36, -60], [16, -30], [30, 0]];
+  const crackD = (rev: boolean) => (rev ? [...crack].reverse() : crack).map(([cx, cy]) => `L${cx} ${cy}`).join(' ');
+  const whole = `M${-W} ${-H} L${W} ${-H} L${W} 0 L${-W} 0 Z`;
+  const left = `M${-W} ${-H} ${crackD(false)} L${-W} 0 Z`;
+  const right = `M${W} ${-H} L${W} 0 ${crackD(true)} Z`;
+  // the embossing: scallops along an inner border, then the nativity
+  let sc = '';
+  const ix = W - 16, top = -H + 16, bot = -16, r = 8;
+  for (let px = -ix; px < ix - 1; px += 2 * r) sc += `M${px} ${top} A${r} ${r} 0 0 1 ${px + 2 * r} ${top} M${px} ${bot} A${r} ${r} 0 0 0 ${px + 2 * r} ${bot} `;
+  for (let py = top; py < bot - 1; py += 2 * r) sc += `M${-ix} ${py} A${r} ${r} 0 0 0 ${-ix} ${py + 2 * r} M${ix} ${py} A${r} ${r} 0 0 1 ${ix} ${py + 2 * r} `;
+  const frame = `M${-ix} ${top} L${ix} ${top} L${ix} ${bot} L${-ix} ${bot} Z`;
+  const stable = 'M-62 -40 L-62 -96 L0 -126 L62 -96 L62 -40 M-76 -90 L0 -134 L76 -90';
+  const manger = 'M-30 -62 L30 -62 L22 -44 L-22 -44 Z M-26 -44 L-34 -36 M26 -44 L34 -36 M-14 -70 C-6 -80 6 -80 14 -70';
+  const starD = 'M0 -168 L4 -156 L16 -156 L6 -149 L10 -137 L0 -144 L-10 -137 L-6 -149 L-16 -156 L-4 -156 Z';
+  const emboss = (xf: {x: number; y: number; s: number; rot?: number}, clipD: string): DrawItem[] => {
+    const P = (d: string) => place(place(d, {rot: xf.rot ?? 0}), {x: xf.x, y: xf.y, s: xf.s});
+    const clip = P(clipD);
+    return [
+      {d: P(clipD), fill: '#f8f3e6', color: '#9c8a6c', w: 2.5},
+      {d: P(sc), color: '#b7a684', w: 1.4, opacity: 0.55, clip},
+      {d: P(frame), color: '#b7a684', w: 1.2, opacity: 0.4, clip},
+      {d: P(`${stable} ${manger}`), color: '#a8966f', w: 1.8, opacity: 0.5, clip},
+      {d: P(starD), color: '#a8966f', w: 1.4, opacity: 0.55, fill: '#efe4c8', clip},
+    ];
+  };
+  if (!o.broken) return emboss({x, y, s}, whole);
+  // the right piece pulled 16 right and 4 up, turned 4 degrees about the bottom of the break
+  return [
+    ...emboss({x: x - 8 * s, y, s}, left),
+    ...emboss({x: x + 8 * s, y: y - 4 * s, s, rot: 4}, right),
+  ];
+};
+
+/**
+ * A front door in its frame, at the scale of the films' people (its sill's middle at x, y; s its
+ * size; 240 x 490 at s 1, a head taller than a grown-up at the stories' 1.2): the frame, and either
+ * the door shut (two panels, a knob) or `open`: swung in on its left hinge, seen edge-on, the warm
+ * light of the hall inside, a little of it spilling onto the step.
+ */
+export const doorway = (x: number, y: number, s = 1, o: {open?: boolean; swing?: boolean} = {}): DrawItem[] => {
+  const P = (d: string) => place(d, {x, y, s});
+  const FRAME = '#a8784c', LEAF = '#d9a874', PANEL = '#cf9a64';
+  // `swing`: only what changes when a shut door opens (painted over the shut one, its frame kept):
+  // no frame of its own, so the brush never goes round the frame a second time
+  const out: DrawItem[] = o.swing ? [] : [
+    // the frame: the opening 200 x 470 inside a 20-wide surround
+    {d: P('M-120 0 L-120 -490 L120 -490 L120 0 L100 0 L100 -470 L-100 -470 L-100 0 Z'), fill: FRAME, w: 5},
+  ];
+  if (!o.open && !o.swing) {
+    out.push(
+      {d: P(rr(-100, -470, 200, 470, 2)), fill: LEAF, w: 5},
+      {d: P(`${rr(-76, -446, 152, 190, 4)} ${rr(-76, -226, 152, 196, 4)}`), fill: PANEL, w: 3.5},
+      {d: P(circ(78, -240, 8)), fill: '#7a4a26', w: 3},
+    );
+    return out;
+  }
+  out.push(
+    // the lit hall, the door swung in against the left jamb (the same wood and panels as shut,
+    // seen edge-on), the light on the step
+    {d: P(rr(-100, -470, 200, 470, 2)), fill: '#fbe3a6', color: '#d9b36a', w: 3},
+    {d: P('M-96 -466 L-44 -446 L-44 -22 L-96 -2 Z'), fill: LEAF, w: 5},
+    {d: P('M-88 -438 L-52 -424 L-52 -270 L-88 -262 Z M-88 -240 L-52 -248 L-52 -44 L-88 -30 Z'), fill: PANEL, w: 3},
+    {d: P(circ(-50, -238, 5)), fill: '#7a4a26', w: 2.5},
+    {d: P('M-100 4 L100 4 L170 34 L-170 34 Z'), fill: '#fbe3a6', color: '#fbe3a6', w: 1, opacity: 0.55},
+  );
+  return out;
+};

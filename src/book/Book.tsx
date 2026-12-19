@@ -12,7 +12,8 @@ import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame,
 import {handOff, pencilAt, type Slot} from '../pencil/draw';
 import {INK, PAPER} from '../pencil/art';
 import {HAND_FONT} from '../pencil/fonts';
-import {Strokes} from '../pencil/Journey';
+import {PaintCtx, Strokes} from '../pencil/Journey';
+import {brushInk} from '../pencil/paint';
 import {ToolAt, ToolCtx, type Tool} from './tool';
 import {fxTip} from '../pencil/FxLayer';
 import {Tools} from '../pencil/Tools';
@@ -166,9 +167,12 @@ const ToolPoint: React.FC<{x: number; y: number}> = ({x, y}) => {
   if (c) c.pts.push({x, y});
   return null;
 };
+/** the paint a film's tool lays the drawings down in, if it paints */
+const paintOn = (tool?: Tool) => (tool?.kind === 'brush' && tool.paint ? tool.paint : null);
+
 /** the drawing tool wherever the pages put it this frame, over the pages (rendered after them) */
 const ToolLayer: React.FC<{c: {pts: {x: number; y: number}[]}; tool?: Tool; turn: number}> = ({c, tool, turn}) => (
-  <>{c.pts.map((pt, i) => <ToolAt key={i} x={pt.x} y={pt.y} tool={tool} turn={turn} />)}</>
+  <>{c.pts.map((pt, i) => <ToolAt key={i} x={pt.x} y={pt.y} tool={tool} turn={turn} {...(paintOn(tool) ? {ink: brushInk(paintOn(tool)!)} : {})} />)}</>
 );
 
 /** One page with everything drawn on it up to `frame`, placed at its slot in the open book.
@@ -663,6 +667,11 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
   const placeTf = isPlaced(film.place) ? placeTransform(film.place) : undefined;
   // where the pages put the drawing tool this frame (collected as they render, drawn after them)
   const tools: {pts: {x: number; y: number}[]} = {pts: []};
+  // a brush in paint lays every drawing down in paint (pencil/paint.ts); one object per film, so the
+  // strokes' memo holds
+  const paintKey = JSON.stringify(paintOn(film.tool) ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const paint = React.useMemo(() => paintOn(film.tool), [paintKey]);
   // the folded flap's shadow is a centred blur under the default light; a moved light pushes it
   // away from itself by the difference
   const flapShift = turn ? `translate(${14 * (Math.cos(SHADOW0 + turn) - Math.cos(SHADOW0))} ${14 * (Math.sin(SHADOW0 + turn) - Math.sin(SHADOW0))})` : undefined;
@@ -818,6 +827,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         <g transform={placeTf}><Raw svg={scene.book} /></g>
         {/* the shavings, the tea light's flame, the watch's hands and a buzzing phone lie on the desk, under the pages */}
         {amb && <Raw svg={ambientDesk(amb, frame, turn, film.propOptions)} />}
+        <PaintCtx.Provider value={paint}>
         <ToolCtx.Provider value={tools}>
         <g transform={placeTf}>
         {/* another surface draws itself where the notebook lies */}
@@ -842,6 +852,7 @@ export const Book: React.FC<{film: BookFilm; outroText?: {title: string; sub?: s
         <ToolLayer c={tools} tool={film.tool} turn={turn} />
         </g>
         </ToolCtx.Provider>
+        </PaintCtx.Provider>
         {/* steam and the moth are in the air, over the pages */}
         {amb && <Raw svg={ambientAir(amb, frame, turn)} />}
         {/* the desk's edge darkening: over the drawn desk, stretched further wherever a tall

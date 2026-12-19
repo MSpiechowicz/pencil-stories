@@ -191,6 +191,19 @@ export const drawingSchema = z.object({
   shakinessAtEnd: num(-1, 1, 0.05, -1, '(new) how shaky the last page move draws, the moves between eased from shakiness to it (a hand getting steadier page by page); -1 = the same as shakiness'),
   tool: choice(['pencil', 'brush'], 'pencil', '(new) what draws: the pencil (like the desk\'s) or a fine brush'),
   toolSize: num(0.5, 2, 0.05, 1, '(new) how big the drawing tool is (1: as the films have it)'),
+  // the brush's paint (pencil/paint.ts): each paint's own defaults where a value is -1
+  paint: choice(['pencil lines', 'watercolour', 'gouache', 'oil'], 'gouache', "(new) the brush only: what it lays down: the pencil's lines as before, or paint (see-through watercolour, matt gouache, thick oil)"),
+  paintLine: choice(['umber', 'indigo', 'ivory black', 'sepia', 'as drawn'], 'umber', "(new) what the pencil-grey lines become in paint (other colours stay as drawn)"),
+  brushWidth: num(-1, 5, 0.1, -1, "(new) how wide the brush strokes are against the pencil line (1: as wide); -1 = the paint's own (watercolour 2.2, gouache 2, oil 2.5)"),
+  brushTaper: num(-1, 1, 0.05, -1, "(new) how pointed the strokes' ends are (0 round, 1 long points); -1 = the paint's own"),
+  brushPressure: num(-1, 1, 0.05, -1, '(new) how much each stroke swells and thins along its way; -1 = the paint\'s own'),
+  bristles: num(-1, 1, 0.05, -1, '(new) how many bristle streaks show in a stroke; -1 = the paint\'s own'),
+  dryBrush: num(-1, 1, 0.05, -1, '(new) how soon a long stroke runs dry and breaks into strands; -1 = the paint\'s own'),
+  paintOpacity: num(-1, 1, 0.05, -1, '(new) how thickly the paint covers (watercolour is see-through); -1 = the paint\'s own'),
+  paintEdge: num(-1, 1, 0.05, -1, "(new) the darker rim where the pigment collects (watercolour's look); -1 = the paint's own"),
+  impasto: num(-1, 1, 0.05, -1, "(new) thick paint standing off the canvas: a light edge towards the light, a dark one away (oil's look); -1 = the paint's own"),
+  paintFills: choice(['brushed', 'flat'], 'brushed', '(new) filled shapes painted in strokes across them, or laid flat'),
+  paintSeed: num(1, 99, 1, 1, '(new) another pattern of the same strokes'),
   // the stick figure's own options (stick.ts), over the character's
   hair: choice(['as the character', 'tufts', 'long', 'pigtails', 'side', 'none'], 'as the character', "the main character's hair"),
   glasses: flag(false, 'round glasses'),
@@ -330,6 +343,7 @@ export const cameraSchema = z.discriminatedUnion('mode', [
     arc: num(0, 3, 0.1, 1, 'how much a sideways move breathes out and dips; 0 = straight slide'),
     drift: num(0, 3, 0.1, 1, 'the slow float while holding; 0 = still'),
     leadFrames: num(0, 60, 1, 10, 'frames the camera looks ahead of the pencil'),
+    stayInForWipes: z.boolean().default(false).describe('stay in while a canvas is wiped, instead of pulling back to the whole desk each time'),
     focus: z.discriminatedUnion('frames', [
       z.object({frames: z.literal('the pencil')}),
       z.object({frames: z.literal('the character')}),

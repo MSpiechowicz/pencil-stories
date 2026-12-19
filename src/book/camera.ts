@@ -21,7 +21,7 @@ const W_TEXT = 1660; // a handwritten line
 const W_DRAW = 1960; // a drawing
 const SPEED = {slow: 26, normal: 16, fast: 9} as const; // the smoothing width, frames at 30 fps
 const MIN_IN = 40; // frames: a shorter chance to push in between two pull-backs is skipped
-const DEFAULTS: Required<Omit<Camera, 'focus'>> = {zoom: 'auto', angle: 1.5, speed: 'normal', arc: 1, drift: 1, lead: 10};
+const DEFAULTS: Required<Omit<Camera, 'focus'>> = {zoom: 'auto', angle: 1.5, speed: 'normal', arc: 1, drift: 1, lead: 10, throughTears: false};
 
 /** Box blur with edge clamping. */
 export const blur = (a: number[], r: number) => a.map((_, i) => {
@@ -90,7 +90,7 @@ export const wideCamera = (S: Schedule, total: number, film?: Camera, pages?: Pa
     for (let f = Math.max(0, a - pad); f < Math.min(total, b + pad); f++) out[f] = true;
   };
   for (const t of S.turns) block(t.start, t.end);
-  for (const t of S.tears) block(t.start, t.end);
+  if (!film?.throughTears) for (const t of S.tears) block(t.start, t.end);
   // the film opens in the locked frame and pushes in from rest as the pencil gets going
   block(0, 1);
   block(S.end, total);

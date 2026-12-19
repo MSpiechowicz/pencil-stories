@@ -79,6 +79,10 @@ export type Camera = {
   /** frame this instead of the pencil: a drawn item's `mark` on the open spread, or a point on a
    *  page in that page's own coordinates (x defaults to the page's middle) */
   focus?: {mark: string} | {side: Side; y: number; x?: number};
+  /** stay in through a tear (a canvas wiped clean) instead of pulling back to the whole-desk frame
+   *  for it: with a fixed zoom and a page-point focus, the camera then does not move between
+   *  pictures at all. Default false. */
+  throughTears?: boolean;
 };
 
 /**

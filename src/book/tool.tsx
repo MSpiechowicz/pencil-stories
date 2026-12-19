@@ -11,9 +11,11 @@
 import React from 'react';
 import {shadowAt} from './desk';
 import {INK} from '../pencil/art';
+import type {Paint} from '../pencil/paint';
 
-/** which tool, and how big (1: the pencil as the films have it, 0.5 to 2) */
-export type Tool = {kind?: 'pencil' | 'brush'; size?: number};
+/** which tool, and how big (1: the pencil as the films have it, 0.5 to 2); a brush with `paint`
+ *  lays the drawings down in paint (pencil/paint.ts) instead of pencil lines */
+export type Tool = {kind?: 'pencil' | 'brush'; size?: number; paint?: Paint};
 export type ToolPt = {x: number; y: number};
 /** the points the pages put the tool at this frame (book units), collected while they render */
 export const ToolCtx = React.createContext<{pts: ToolPt[]} | null>(null);

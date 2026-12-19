@@ -11,7 +11,7 @@ import type {DrawItem} from './draw';
 import {place} from './geo';
 import {books, box, calendar, cloud, clock, desk, door, envelope, heart, house, lamp, laptop, monitor, moon, mug, officeChair, photoFrame, plant, sun, windowFrame} from './art';
 import {armchair, cupboardOpen, fridge, frame, kitchenTable, shelfWithBooks, table} from './furniture';
-import {bakery, bench, bridge, cottage, days, dog, feederWindow, kidPicture, loop, newspaper, openNovel, pencil, present, sketchbookClosed, sketchbookOpen, sparrow, teacup, television, windowView} from './objects';
+import {bakery, bench, bridge, car, christmasWafer, cottage, doorway, easel, plateSet, snowfall, days, dog, feederWindow, kidPicture, loop, newspaper, openNovel, pencil, present, sketchbookClosed, sketchbookOpen, sparrow, teacup, television, windowView} from './objects';
 import {bed, glass, nightWindow as nightWindowDayOne, phone as phoneDayOne, scoreboard, stairs, storm, tally, wallCalendar} from '../stories/day-one/story';
 import {nightWindow as nightWindowMP, alarm, basket, bookPile, dinnerTable, loosePiece, puzzle, stopSign, stove, tooth, towels, washer} from '../stories/missing-piece/story';
 import {curtains, grandWithHer, phone as phoneTwelve, practiceCard, sickBed, staff, star, upright} from '../stories/twelve-notes/story';
@@ -31,6 +31,9 @@ export const LIBRARY: Entry[] = [
   e('night-window', 'night window (moon)', 'home', 'The Missing Piece', 240, () => nightWindowMP(0, 0, 1)),
   e('night-window-storm', 'night window', 'home', 'Day One', 240, () => nightWindowDayOne(0, 0)),
   e('door', 'door', 'home', 'Laid Off', 160, () => door({x: 0, y: 0})),
+  e('doorway', 'front door in its frame (people-sized)', 'home', 'One More Plate', 240, () => doorway(0, 0)),
+  e('doorway-open', 'front door open, the hall lit', 'home', 'One More Plate', 340, () => doorway(0, 0, 1, {open: true})),
+  e('doorway-swing', 'the shut door opening: hall, swung door and light only, painted over \'doorway\' (place at G+34)', 'home', 'One More Plate', 340, () => doorway(0, 0, 1, {swing: true})),
   e('curtains', 'stage curtains', 'home', 'Twelve Notes', 600, () => curtains(-300, 300, 0)),
   e('bed', 'bed', 'home', 'Day One', 520, () => bed(0, 0)),
   e('sick-bed', 'bed with someone ill in it', 'home', 'Twelve Notes', 520, () => sickBed(0, 0)),
@@ -76,12 +79,28 @@ export const LIBRARY: Entry[] = [
   e('envelope', 'envelope', 'paper & writing', 'Laid Off', 160, () => envelope({x: 0, y: 0})),
   e('calendar', 'desk calendar', 'paper & writing', 'Laid Off', 140, () => calendar({x: 0, y: 0})),
   e('wall-calendar', 'wall calendar, days crossed', 'paper & writing', 'Day One', 420, () => wallCalendar(0, 0, 420, {days: 14, cross: 9})),
+  e('calendar-christmas', 'wall calendar, December, the 24th marked', 'paper & writing', 'One More Plate', 420, () => wallCalendar(0, 0, 420, {month: 'DECEMBER', strokes: Array.from({length: 23}, (_, i) => i), crosses: [23]})),
   e('days', 'a week, every day crossed', 'paper & writing', 'Never Too Late', 630, () => days(0, 0, 7, 7, 90)),
   e('practice-card', 'practice chart with stars', 'paper & writing', 'Twelve Notes', 640, () => practiceCard(0, 0, 80, 'sssssss')),
   e('staff', 'music staff, notes', 'music', 'Twelve Notes', 700, () => staff(0, 0, 700)),
   e('scoreboard', 'scoreboard', 'symbols', 'Day One', 360, () => scoreboard(0, 0, 3, 2)),
   e('tally', 'tally marks', 'symbols', 'Day One', 200, () => tally(0, 0, 7)),
   e('present', 'wrapped present', 'home', 'Never Too Late', 320, () => present(0, 0)),
+  // One More Plate (Christmas)
+  e('plate', 'plate on a table (seen from the side, empty)', 'kitchen', 'One More Plate', 224, () => plateSet(0, 0)),
+  e('plate-waiting', 'the empty plate that waits (side, warm rays)', 'kitchen', 'One More Plate', 224, () => plateSet(0, 0, 1, {glow: true})),
+  e('plate-food', 'plate with food (side)', 'kitchen', 'One More Plate', 224, () => plateSet(0, 0, 1, {food: true})),
+  e('plate-above', 'plate, fork and knife (from above)', 'kitchen', 'One More Plate', 312, () => plateSet(0, 0, 1, {view: 'above'})),
+  e('plate-waiting-above', 'the plate that waits, from above (warm rays)', 'kitchen', 'One More Plate', 312, () => plateSet(0, 0, 1, {view: 'above', glow: true})),
+  e('wafer', 'Christmas wafer (oplatek)', 'kitchen', 'One More Plate', 300, () => christmasWafer(0, 0)),
+  e('wafer-broken', 'Christmas wafer, broken in two', 'kitchen', 'One More Plate', 316, () => christmasWafer(0, 0, 1, {broken: true})),
+  e('easel', 'easel with a blank canvas', 'furniture', 'One More Plate', 280, () => easel(0, 0)),
+  e('easel-painted', 'easel, the table painted on its canvas', 'furniture', 'One More Plate', 280, () => easel(0, 0, 1, {canvas: 'painted'})),
+  e('easel-family', 'easel, three people and four plates (one empty) painted on its canvas', 'furniture', 'One More Plate', 280, () => easel(0, 0, 1, {canvas: 'family'})),
+  e('snow', 'falling snow with a drift', 'outdoors', 'One More Plate', 600, () => snowfall(0, 0)),
+  e('snow-falling', 'falling snow (no drift)', 'outdoors', 'One More Plate', 600, () => snowfall(0, 0, 600, 420, {drift: false})),
+  e('car', 'small car', 'outdoors', 'One More Plate', 360, () => car(0, 0)),
+  e('car-snow', 'small car in the snow, lights on', 'outdoors', 'One More Plate', 400, () => car(0, 0, 1, {snow: true, lights: true})),
   e('puzzle', 'jigsaw puzzle, a piece missing', 'home', 'The Missing Piece', 420, () => puzzle(0, 0, 100, 4)),
   e('puzzle-piece', 'one jigsaw piece', 'home', 'The Missing Piece', 120, () => loosePiece(0, 0, 100, 0)),
   e('box', 'cardboard box', 'office', 'Laid Off', 220, () => box({x: 0, y: 0})),

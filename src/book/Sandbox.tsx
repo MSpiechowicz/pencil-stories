@@ -6,6 +6,7 @@
 // pencil tricks), then each page move plays in order and lands on a page that is drawn again.
 // No narration, no music.
 import {shaky} from '../pencil/shaky';
+import type {Paint} from '../pencil/paint';
 import React from 'react';
 import {getBoundingBox} from '@remotion/paths';
 import type {CalculateMetadataFunction} from 'remotion';
@@ -285,7 +286,7 @@ const cameraOf = (c: P['camera']): Camera | undefined => {
   const f = c.focus;
   const focus: Camera['focus'] = f.frames === 'the pencil' ? undefined : f.frames === 'a page point' ? {side: f.page, x: f.x, y: f.y}
     : {mark: f.frames === 'the character' ? 'character' : 'handwriting'};
-  return {zoom: c.zoom.zoom === 'auto' ? 'auto' : c.zoom.magnification, angle: c.tiltDegrees, speed: c.speed, arc: c.arc, drift: c.drift, lead: c.leadFrames, ...(focus ? {focus} : {})};
+  return {zoom: c.zoom.zoom === 'auto' ? 'auto' : c.zoom.magnification, angle: c.tiltDegrees, speed: c.speed, arc: c.arc, drift: c.drift, lead: c.leadFrames, ...(c.stayInForWipes ? {throughTears: true} : {}), ...(focus ? {focus} : {})};
 };
 
 /** a move's (or the first page's) own camera, over the film's, or none. Every field it sets
@@ -647,8 +648,19 @@ export const sandboxFilm = (input: unknown): BookFilm => {
     S, spreads: Math.max(...used.map((s) => s.spread)) + 1, outro: p.pageMoves.endFrames, total: S.end + p.pageMoves.endFrames,
     ...sceneOf(p, {atmosphere: true, animated: true}),
     // the drawing tool: the pencil as always, or a fine brush, at its size
-    ...(p.drawing.tool !== 'pencil' || p.drawing.toolSize !== 1 ? {tool: {kind: p.drawing.tool, size: p.drawing.toolSize}} : {}),
+    ...(p.drawing.tool !== 'pencil' || p.drawing.toolSize !== 1 ? {tool: {kind: p.drawing.tool, size: p.drawing.toolSize, ...paintFrom(p.drawing)}} : {}),
   };
+};
+
+/** the brush's paint from the drawing settings (none for 'pencil lines'); -1 keeps the paint's own value */
+const paintFrom = (d: P['drawing']): {paint?: Paint} => {
+  if (d.tool !== 'brush' || d.paint === 'pencil lines') return {};
+  const own = (v: number) => (v < 0 ? undefined : v);
+  const paint: Paint = {style: d.paint, line: d.paintLine, fills: d.paintFills, seed: d.paintSeed,
+    width: own(d.brushWidth), taper: own(d.brushTaper), pressure: own(d.brushPressure), bristles: own(d.bristles), dryness: own(d.dryBrush),
+    opacity: own(d.paintOpacity), edge: own(d.paintEdge), impasto: own(d.impasto)};
+  for (const k of Object.keys(paint) as (keyof Paint)[]) if (paint[k] === undefined) delete paint[k];
+  return {paint};
 };
 
 /** the composition's length follows the film these settings build */

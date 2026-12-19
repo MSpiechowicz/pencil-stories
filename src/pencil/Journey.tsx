@@ -10,6 +10,10 @@ import {Soundtrack} from './Soundtrack';
 import {hasFx} from './effects';
 import {FxStrokes} from './FxLayer';
 import {HOOK_H, HookOnPage} from './Hook';
+import {paintColour, paintedFill, paintedPath, paintOf, type Paint} from './paint';
+
+/** paint instead of pencil: set round the pages (Book.tsx) when the film draws with a brush in paint */
+export const PaintCtx = React.createContext<Paint | null>(null);
 
 const W = 1080;
 const H = 1920;
@@ -48,8 +52,36 @@ const FILL_FADE = 8;
 /** `idPrefix`: keeps clip ids unique when the same strokes are drawn twice in one SVG (book pages).
  *  A page with an erase, highlight, wash or scribble on it is drawn by FxStrokes (FxLayer.tsx), with
  *  every plain stroke drawn as here; `turn`: how far the light has turned its shadows (radians). */
-export const Strokes: React.FC<{frame: number; slots: Slot[]; idPrefix?: string; turn?: number}> = ({frame, slots, idPrefix = '', turn = 0}) =>
-  hasFx(slots) ? <FxStrokes frame={frame} slots={slots} idPrefix={idPrefix} turn={turn} stroke={strokeOf} /> : <>{slots.map((s) => strokeOf(s, frame, idPrefix))}</>;
+export const Strokes: React.FC<{frame: number; slots: Slot[]; idPrefix?: string; turn?: number}> = ({frame, slots, idPrefix = '', turn = 0}) => {
+  const paint = React.useContext(PaintCtx);
+  const stroke = React.useMemo(() => (paint ? paintedOf(paint) : strokeOf), [paint]);
+  return hasFx(slots) ? <FxStrokes frame={frame} slots={slots} idPrefix={idPrefix} turn={turn} stroke={stroke} /> : <>{slots.map((s) => stroke(s, frame, idPrefix))}</>;
+};
+
+/** one stroke laid down by the brush in paint (paint.ts) as far as it has gone at `frame`: a line
+ *  as a brush stroke, a tube (limbs, bodies) as a wide stroke of its colour with its hollow inside,
+ *  a fill painted in once the outline closes; handwriting stays the hand's, in the paint's colour */
+const paintedOf = (paint: Paint) => (s: Slot, frame: number, idPrefix: string): React.ReactNode => {
+  if (frame < s.start) return null;
+  const it = s.item;
+  if (it.text !== undefined) return strokeOf({...s, item: {...it, color: paintColour(it.color, paintOf(paint))}}, frame, idPrefix);
+  const p = progressOf(s, frame);
+  const k = p >= 1 ? Math.min(1, Math.max(0, (frame - s.end) / FILL_FADE)) : 0;
+  const w = it.w ?? 6.5;
+  let svg = '';
+  if (it.fill && k > 0) svg += paintedFill(it.d!, it.fill, k, `${idPrefix}pf${s.i}`, paint, it.fillOpacity ?? 1);
+  if (it.tube) {
+    svg += paintedPath(it.d!, p, it.tube / paintOf(paint).width, it.color, paint);
+    svg += paintedPath(it.d!, p, Math.max(1, it.tube - 2 * w * 1.3) / paintOf(paint).width, it.inner ?? PAPER, {...paint, bristles: 0, impasto: 0, dryness: 0, edge: 0});
+  } else svg += paintedPath(it.d!, p, w, it.color, paint);
+  const body = <g key={s.i} opacity={it.opacity ?? 1} dangerouslySetInnerHTML={{__html: svg}} />;
+  return it.clip ? (
+    <g key={s.i}>
+      <clipPath id={`${idPrefix}clip${s.i}`}><path d={it.clip} /></clipPath>
+      <g clipPath={`url(#${idPrefix}clip${s.i})`}>{body}</g>
+    </g>
+  ) : body;
+};
 
 /** one plain stroke (a line or a line of text) as far as the pencil has drawn it at `frame` */
 const strokeOf = (s: Slot, frame: number, idPrefix: string): React.ReactNode => {

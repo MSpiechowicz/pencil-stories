@@ -173,6 +173,42 @@ if (!ARGS.has('--no-clips') && (ARGS.has('--clips') || !existsSync(clip))) {
 }
 scene.clip = existsSync(clip) ? 'book-lab.mp4' : null;
 
+// section 7: the brush laying the drawings down in paint (src/pencil/paint.ts), rendered by the real
+// Sandbox composition on the canvas, once per paint; rendered at twice the size and cut to the
+// drawing, so the strokes show at their real detail; and the three side by side
+const PAINTS = ['watercolour', 'gouache', 'oil'];
+const paintClip = (p) => join(OUT, `paint-${p}.mp4`);
+if (!ARGS.has('--no-clips') && (ARGS.has('--clips') || PAINTS.some((p) => !existsSync(paintClip(p))))) {
+  for (const p of PAINTS) {
+    log(`paint clip: ${p}`);
+    const props = join(CACHE, `paint-${p}.json`), raw = join(CACHE, `paint-${p}-raw.mp4`);
+    writeFileSync(props, JSON.stringify({mainObject: {kind: 'canvas'}, camera: {mode: 'locked'},
+      drawing: {character: 'grandma', size: 1.5, characterX: 260, handwriting: 'One more plate.', tool: 'brush', paint: p,
+        objects: [{object: 'kitchen-table', x: 640, y: 1150, size: 1}, {object: 'present', x: 760, y: 640, size: 0.7}, {object: 'heart', x: 560, y: 470, size: 0.7}]}}));
+    execFileSync(bin('remotion'), ['render', 'Sandbox', raw, `--props=${props}`, '--scale=2', '--crf=16', '--muted', '--frames=0-224', '--log=error'], {cwd: ROOT, stdio: 'inherit'});
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-vf', 'crop=2134:1200:870:500,scale=1920:1080:flags=lanczos', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', paintClip(p)]);
+  }
+  log('paint clip: side by side');
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...PAINTS.flatMap((p) => ['-i', paintClip(p)]), '-filter_complex',
+    '[0]crop=640:1080:380:0[a];[1]crop=640:1080:380:0[b];[2]crop=640:1080:380:0[c];[a][b][c]hstack=3', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'paint-compare.mp4')]);
+}
+// and the whole scene: the Christmas desk (section 3c's objects), the canvas painted in gouache, washed
+// clean with water and a scrubbing sponge (section 6's wipe), and painted again
+const paintScene = join(OUT, 'paint-scene.mp4');
+if (!ARGS.has('--no-clips') && (ARGS.has('--clips') || !existsSync(paintScene))) {
+  log('paint clip: the whole scene');
+  const props = join(CACHE, 'paint-scene.json');
+  writeFileSync(props, JSON.stringify({mainObject: {kind: 'canvas'}, camera: {mode: 'locked'},
+    desk: {desk: 'walnut', objects: {layout: 'shuffled', seed: 3, alwaysOn: ['candy-cane', 'present', 'pine-sprig', 'bauble', 'fairy-lights'], neverOn: ['eraser', 'shavings', 'pencil']},
+      baubleColour: 'gold', presentPaper: 'green', presentRibbon: 'gold', lightBulbs: 'warm white'},
+    pageMoves: {moves: [{move: 'tear or wipe', side: 'left', wipe: {cleaner: 'sponge', style: 'scrub', water: true}}], holdAfterDrawing: 40},
+    drawing: {character: 'grandma', size: 1.5, characterX: 260, handwriting: 'One more plate.', tool: 'brush', paint: 'gouache',
+      objects: [{object: 'kitchen-table', x: 640, y: 1150, size: 1}, {object: 'present', x: 760, y: 640, size: 0.7}, {object: 'heart', x: 560, y: 470, size: 0.7}]}}));
+  execFileSync(bin('remotion'), ['render', 'Sandbox', paintScene, `--props=${props}`, '--crf=20', '--muted', '--log=error'], {cwd: ROOT, stdio: 'inherit'});
+}
+scene.paint = PAINTS.every((p) => existsSync(paintClip(p))) ? {clips: Object.fromEntries(PAINTS.map((p) => [p, `paint-${p}.mp4`])), compare: existsSync(join(OUT, 'paint-compare.mp4')) ? 'paint-compare.mp4' : null,
+  scene: existsSync(paintScene) ? 'paint-scene.mp4' : null} : null;
+
 // a tile of plain random noise for the stages' dither (uniform per pixel, no pattern: a filter's
 // noise drawn by the GPU can come out in stripes)
 const noise = join(CACHE, 'noise.png');

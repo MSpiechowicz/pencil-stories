@@ -83,7 +83,7 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <h1>Book template: <em>animation lab</em></h1>
   <p>Everything the book template can do, and everything proposed for it, on the real desk scene with real Day One and Missing Piece drawings. Click a numbered step to play just that part, or "Play all steps" to run a section through. Rows marked with a property name are settings you can change. Rebuild this page any time with <code>npm run mockups</code>.</p>
   <nav>
-    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s3c">3c Christmas on the desk</a><a href="#s3d">3d Ten new desk objects</a><a href="#s3e">3e A baby on the way</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s5d">5d Beam and dust</a><a href="#s5e">5e Cloud and lamp</a><a href="#s5f">5f Draught</a><a href="#s5g">5g Coffee</a><a href="#s6">6 Other surfaces</a>
+    <a href="#s0">0 Already there</a><a href="#s1">1 Moving camera</a><a href="#s2">2 Mood lighting</a><a href="#s2b">2b Mood across a page turn</a><a href="#s3">3 Desk themes</a><a href="#s3b">3b Props, cover and paper</a><a href="#s3c">3c Christmas on the desk</a><a href="#s3d">3d Ten new desk objects</a><a href="#s3e">3e A baby on the way</a><a href="#s4">4 Pencil tricks</a><a href="#s5">5 Ambient life</a><a href="#s5b">5b A watch</a><a href="#s5c">5c A phone</a><a href="#s5d">5d Beam and dust</a><a href="#s5e">5e Cloud and lamp</a><a href="#s5f">5f Draught</a><a href="#s5g">5g Coffee</a><a href="#s6">6 Other surfaces</a><a href="#s7">7 Paint on canvas</a>
   </nav>
 </header>
 
@@ -229,6 +229,14 @@ body.shot .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; asp
   <div class="stage"></div>
   <div class="bar"><i></i></div><div class="steps"></div><div class="props"></div><div class="cap"></div>
   <p class="how">Pick a surface, then a move, to see how each of today's four moves would look on it. In the code this would be a <code>surface</code> on the film: <code>'notebook'</code> (today), <code>'sheets'</code>, <code>'sketchbook'</code> with <code>pages: 1 | 2</code>, <code>'artbook'</code> or <code>'canvas'</code>. Each surface supplies the same four things to the renderer: where its page or pages lie, how a page change looks, what the camera frames, and which of today's moves it has an equivalent for (turn, flip-through, bulk turn, tear). These surfaces are drawn new for this page; nothing like them exists in the films yet, and the drawings on them are the same story pages as elsewhere, so sizes and layouts are approximate.</p>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span> The brush paints on the canvas <span class="tag live">in the code</span></h2>
+  <p class="lead">For the Christmas film the canvas from section 6 gets painted, not drawn: the brush follows the same lines, in the same order and at the same speed as the pencil, but lays each one down as a stroke of paint. Each stroke thickens and thins with the hand's pressure, comes to a point where the brush lands and lifts, has bristle streaks along it, and on a long stroke runs dry into separate strands. Filled shapes are painted in with strokes across them. Rendered by the real film code (the <code>Sandbox</code> composition), not drawn by this page; each paint is a set of defaults that every setting below can change.</p>
+  <div class="stage"><video muted playsinline preload="auto"></video></div>
+  <div class="steps"></div><div class="cap"></div>
+  <p class="how">In the code: <code>src/pencil/paint.ts</code>, switched on by the film's tool, <code>tool: {kind: 'brush', paint: {...}}</code>. Its settings: <code>style</code> (<code>'watercolour' | 'gouache' | 'oil'</code>), <code>width</code> (the brush against the pencil line), <code>taper</code> (how pointed the ends are), <code>pressure</code> (how much a stroke swells), <code>bristles</code>, <code>dryness</code> (how soon a long stroke runs dry), <code>opacity</code>, <code>edge</code> (watercolour's dark rim), <code>impasto</code> (oil's light and dark ridges, lit from the top left like everything on the desk), <code>line</code> (what the pencil grey becomes: umber, indigo, ivory black, sepia, or as drawn), <code>fills</code> (<code>'brushed' | 'flat'</code>) and <code>seed</code>. Every one of them is in the sandbox under <b>Drawing &gt; Paint</b> (set <b>Tool &gt; Kind</b> to <i>brush</i> and <b>Main object</b> to <i>canvas</i>), so you can tune them live. Handwriting keeps the hand's letters, in the paint's colour. Each frame is a pure function of the frame number, and a half-painted stroke is exactly the first part of the finished one, so nothing jumps when the brush lifts.</p>
 </section>
 
 <footer>Sections marked "proposed" are previews drawn by this page, not by the film renderer: narration and music are left out and timings are compressed. The desk art is the real scene from <code>src/book/desk.ts</code>. Built by <code>scripts/mockups/build.mjs</code>.</footer>
@@ -763,6 +771,43 @@ function buildExisting() {
   all.onclick = () => { btns.forEach((x) => x.classList.remove('on')); stop = Infinity; v.currentTime = 0; v.play(); cap.innerHTML = '<strong>The whole test book</strong><span>Every turn and tear the template has, one after another.</span>'; };
   chips.appendChild(all);
   cap.innerHTML = '<strong>Pick an animation</strong><span>Each button jumps to where it happens in the clip and plays just that part.</span>';
+}
+
+/* ---------------- 7. paint on the canvas ---------------- */
+function buildPaint() {
+  const root = document.getElementById('s7');
+  const v = root.querySelector('video'), chips = root.querySelector('.steps'), cap = root.querySelector('.cap');
+  if (!SCENE.paint) { cap.innerHTML = '<strong>Clips not rendered</strong><span>Run <code>npm run mockups -- --clips</code> to render the paint clips.</span>'; return; }
+  const steps = [
+    {src: SCENE.paint.clips.watercolour, label: 'Watercolour', text: 'See-through paint: where strokes cross they go darker, the pigment gathers in a darker rim at each edge, and a faint bloom spreads round every stroke. Hardly any bristle marks. Defaults: width 2.2, taper 0.7, opacity 0.75, edge 0.6.'},
+    {src: SCENE.paint.clips.gouache, label: 'Gouache', text: 'Opaque, matt paint: flat colour with soft bristle streaks, a little dry brush at the end of long strokes, and fills painted in visible strokes. Defaults: width 2, taper 0.55, bristles 0.5, dryness 0.3.'},
+    {src: SCENE.paint.clips.oil, label: 'Oil', text: 'Thick paint that stands up off the canvas: strong bristle ridges, a light edge on the side towards the light (top left) and a dark edge on the other side, and blunter ends. Defaults: width 2.5, bristles 0.8, impasto 0.75.'},
+    ...(SCENE.paint.compare ? [{src: SCENE.paint.compare, label: 'All three side by side', text: 'Watercolour, gouache and oil on the same drawing, painted at the same moment.'}] : []),
+    ...(SCENE.paint.scene ? [{src: SCENE.paint.scene, label: 'The whole scene: paint, wash, paint again', text: 'The full 16:9 picture as a film would show it: the Christmas objects of section 3c on the desk (candy cane, green present, pine sprig, gold bauble, warm white fairy lights), the canvas painted in gouache, then washed clean (section 6: water thrown on, a sponge scrubbing it off) and painted again. The fairy lights twinkle; the paint and the wash are one film, no cut.'}] : []),
+  ];
+  const play = (s, b) => {
+    btns.forEach((x) => x.classList.toggle('on', x === b));
+    if (!v.src.endsWith(s.src)) v.src = s.src;
+    v.currentTime = 0; v.play();
+    cap.innerHTML = `<strong>${s.label}</strong><span>${s.text}</span>`;
+  };
+  const btns = steps.map((s, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<b>${i + 1}</b>${s.label}`;
+    b.onclick = () => play(s, b);
+    chips.appendChild(b);
+    return b;
+  });
+  let i = -1;
+  const all = document.createElement('button');
+  all.className = 'all'; all.textContent = '▶ Play all steps';
+  all.onclick = () => { i = 0; play(steps[0], btns[0]); };
+  v.onended = () => { if (i >= 0 && i < steps.length - 1) { i++; play(steps[i], btns[i]); } else i = -1; };
+  chips.appendChild(all);
+  v.src = steps[1].src;
+  v.addEventListener('loadedmetadata', () => { v.currentTime = v.duration - 0.2; }, {once: true}); // show the finished painting
+  cap.innerHTML = '<strong>Pick a paint</strong><span>Each step plays the brush painting the same drawing in that paint.</span>';
+  btns.forEach((b) => b.addEventListener('click', () => { i = -1; }, true));
 }
 
 /* ---------------- 4. pencil tricks ---------------- */
@@ -4927,7 +4972,7 @@ function buildBaby() {
 /* ---------------- start ---------------- */
 (async () => {
   await Promise.all([document.fonts.load('700 60px Caveat'), document.fonts.load('500 60px Caveat')]);
-  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildXmas(); buildObjects(); buildBaby(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildDust(); buildCloud(); buildDraught(); buildCoffee(); buildSurfaces();
+  buildExisting(); buildCamera(); buildMood(); buildMoodTurn(); buildThemes(); buildProps(); buildXmas(); buildObjects(); buildBaby(); buildTricks(); buildAmbient(); buildWatch(); buildPhone(); buildDust(); buildCloud(); buildDraught(); buildCoffee(); buildSurfaces(); buildPaint();
   for (const S of SECTIONS) { if (S.steps[0].enter) S.steps[0].enter(S); S.show(); }
   // #shot=s4,2,1.5 freezes one section at one step and time (for checking single frames)
   const wm = decodeURIComponent(location.hash).match(/;win=([a-z ]+?)(;storm)?(?=;|$)/); // ...;win=shape[;storm] on a #shot of section 5

@@ -75,10 +75,10 @@ const strikeNum = (txt: string, cx: number, y: number, size: number): DrawItem =
 /** A wall calendar (top-left x, y; w wide, `rows` weeks): two rings, the month band, a grid with a
  *  short stroke in each of the first `days` cells and a red cross in cell `cross`. */
 /** days in each month this story uses (it starts on March 1st) */
-const MONTH_DAYS: Record<string, number> = {MARCH: 31, APRIL: 30, MAY: 31, JUNE: 30, JULY: 31, AUGUST: 31};
+const MONTH_DAYS: Record<string, number> = {MARCH: 31, APRIL: 30, MAY: 31, JUNE: 30, JULY: 31, AUGUST: 31, DECEMBER: 31};
 /** the weekday each month starts on in 2026, Monday-first (0 = Monday): the story starts on
  *  Sunday, March 1st, and every month after it begins where the one before ended */
-const MONTH_START: Record<string, number> = {MARCH: 6, APRIL: 2, MAY: 4, JUNE: 0, JULY: 2, AUGUST: 5};
+const MONTH_START: Record<string, number> = {MARCH: 6, APRIL: 2, MAY: 4, JUNE: 0, JULY: 2, AUGUST: 5, DECEMBER: 1}; // December 1st 2026: a Tuesday (One More Plate)
 export const wallCalendar = (x: number, y: number, w: number, o: {days?: number; cross?: number; month?: string; rows?: number; crosses?: number[]; strokes?: number[]; length?: number} = {}): DrawItem[] => {
   // strokes and crosses are days of the month (0 = the 1st); a cell is the day's place in the week
   const length = o.length ?? (o.month ? MONTH_DAYS[o.month] : undefined);
